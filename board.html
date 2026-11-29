@@ -272,6 +272,8 @@ textarea.inp{height:170px;padding:10px 12px;line-height:1.8;resize:vertical}
 .br-timer .pr.low{stroke:#fb923c}
 .br-num{position:absolute;inset:0;display:grid;place-items:center;font-family:'Readex Pro';font-size:96px;font-weight:800;padding-bottom:34px}
 .br-num.low{color:#fdba74}
+.br-num.long{font-size:76px}
+.br-dset{justify-content:center;margin-top:14px;font-size:15px}
 .br-lbl{position:absolute;left:0;right:0;bottom:70px;text-align:center;font-weight:800;font-size:19px;opacity:.9}
 .br-hint{margin-top:12px;font-size:21px;font-weight:700;opacity:.9;text-align:center}
 .br-opts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
@@ -312,6 +314,7 @@ textarea.inp{height:170px;padding:10px 12px;line-height:1.8;resize:vertical}
 /* شاشة الدروس */
 .sem-h{font-family:'Readex Pro';font-size:21px;font-weight:700;margin:20px 0 2px;padding-bottom:8px;border-bottom:1px dashed rgba(255,255,255,.3)}
 .sem-h:first-child{margin-top:6px}
+.sem-empty{margin-top:10px;padding:16px;border:1px dashed rgba(255,255,255,.35);border-radius:18px;text-align:center;font-weight:700;opacity:.8}
 .lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-top:10px}
 .les{border:none;text-align:start;border-radius:22px;padding:18px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.18);transition:.2s;position:relative;overflow:hidden}
 .les:hover{transform:translateY(-4px);background:rgba(255,255,255,.18)}
@@ -1892,10 +1895,9 @@ function tReset(){ tRun = false; clearInterval(tInt); tLeft = tTotal; tElapsed =
 
 /* قائمة الدروس مقسّمة حسب الفصل الدراسي (s:2 = الفصل الدراسي الثاني) */
 function semHTML(L, btn, extra = ''){
-  if (!L.some(l => l.s === 2)) return `<div class="lessons">${L.map(btn).join('')}${extra}</div>`;
   return [1,2].map(s => {
     const items = L.map((l,k) => [l,k]).filter(([l]) => (l.s || 1) === s);
-    if (!items.length) return '';
+    if (!items.length) return `<h3 class="sem-h">📘 الفصل الدراسي ${s === 1 ? 'الأول' : 'الثاني'}</h3><div class="sem-empty">ستُضاف دروس هذا الفصل لاحقًا</div>`;
     return `<h3 class="sem-h">📘 الفصل الدراسي ${s === 1 ? 'الأول' : 'الثاني'}</h3><div class="lessons">${items.map(([l,k]) => btn(l,k)).join('')}</div>`;
   }).join('') + (extra ? `<div class="lessons" style="margin-top:16px">${extra}</div>` : '');
 }
@@ -2976,9 +2978,9 @@ const BRD_ROUNDS = [
   { t:'صح أم خطأ؟', e:'✅', d:'ترسم المجموعة ✓ أو ✗ كبيرة، ونقطة إضافية لمن تصحّح العبارة الخاطئة.' },
   { t:'سباق الكلمات', e:'🏃‍♀️', d:'تمرّ السبورة بين أفراد المجموعة، وتكتب كل طالبة كلمة. نقطة لكل كلمة صحيحة!' },
 ];
-const BR = { g:4, k:0, seq:[], pos:0, sec:40, n:6, link:false, teams:[], score:[], int:null, run:false, left:40, t0:0, shown:false };
+const BR = { g:4, k:0, seq:[], pos:0, sec:40, draw:60, cur:40, n:6, link:false, teams:[], score:[], int:null, run:false, left:40, t0:0, shown:false };
 
-function openBoards(){ BR.g = stageOf(S.cur); if (S.brSec) BR.sec = S.brSec; $('brd').classList.add('on'); brLessons(); }
+function openBoards(){ BR.g = stageOf(S.cur); if (S.brSec) BR.sec = S.brSec; if (S.brDraw) BR.draw = S.brDraw; $('brd').classList.add('on'); brLessons(); }
 function brClose(){ brStop(); $('brd').classList.remove('on'); }
 function brStop(){ clearInterval(BR.int); BR.int = null; BR.run = false; }
 function brGroupsReady(){ return lastGroups.length > 1 && lastGroupsCls === S.cur; }
@@ -2993,6 +2995,9 @@ function brLessons(){
     ${semHTML(Ls, (l,k) => `<button class="les" onclick="brStart(${k})"><span class="lc">٤ جولات</span><div class="le">${l.e}</div><div class="ln">${l.n}</div><div class="lt">${l.t}</div></button>`)}
     <div class="qz-set">⏱️ وقت السؤال:
       ${[20,30,40,60].map(s => `<button class="chip ${BR.sec === s ? 'on' : ''}" onclick="BR.sec=${s};S.brSec=${s};save();brLessons()">${ar(s)}ث</button>`).join('')}
+    </div>
+    <div class="qz-set">🎨 وقت جولة «ارسمي»:
+      ${BR_DRAW.map(([s,l]) => `<button class="chip ${BR.draw === s ? 'on' : ''}" onclick="BR.draw=${s};S.brDraw=${s};save();brLessons()">${l}</button>`).join('')}
     </div>
     <div class="qz-set">👥 عدد المجموعات:
       ${[2,3,4,5,6,7,8].map(n => `<button class="chip ${!BR.link && BR.n === n ? 'on' : ''}" onclick="BR.n=${n};BR.link=false;brLessons()">${ar(n)}</button>`).join('')}
@@ -3036,7 +3041,7 @@ function brShow(){
   if (it.type === 'intro') {
     const R = BRD_ROUNDS[it.r];
     brHead('بداية الجولة');
-    $('brBody').innerHTML = `<div class="br-intro"><div class="br-rn">الجولة ${ORD[it.r + 1]}</div><div class="br-re">${R.e}</div><h3>${R.t}</h3><p>${R.d}</p><p class="br-rt">⏱️ ${ar(BR.sec)} ثانية لكل سؤال</p>
+    $('brBody').innerHTML = `<div class="br-intro"><div class="br-rn">الجولة ${ORD[it.r + 1]}</div><div class="br-re">${R.e}</div><h3>${R.t}</h3><p>${R.d}</p><p class="br-rt">⏱️ ${brWord(brSecFor(it))} لكل ${it.r === 1 ? 'رسمة' : 'سؤال'}</p>
       <button class="qbtn w big" onclick="brNext()">ابدئي الجولة ⬅</button></div>${brScoreHTML()}`;
     fanfare(); return;
   }
@@ -3050,12 +3055,12 @@ function brShow(){
   if (it.type === 'end') return brEnd();
   const R = BRD_ROUNDS[it.r];
   brHead(`${R.e} الجولة ${ORD[it.r + 1]}: ${R.t}`);
-  BR.left = BR.sec;
+  BR.cur = brSecFor(it); BR.left = BR.cur;
   $('brBody').innerHTML = `
     <div class="br-stage">
       <div class="br-timer" onclick="brToggle()" title="اضغطي لبدء المؤقت أو إيقافه">
         <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="tk"/><circle cx="60" cy="60" r="52" class="pr" id="brRing" pathLength="100"/></svg>
-        <div class="br-num" id="brNum">${ar(BR.sec)}</div><div class="br-lbl" id="brLbl">▶ ابدئي</div>
+        <div class="br-num ${BR.cur >= 60 ? 'long' : ''}" id="brNum">${brFmt(BR.cur)}</div><div class="br-lbl" id="brLbl">▶ ابدئي</div>
       </div>
       <div>
         <div class="qmeta"><span class="pill">${R.e} ${R.t}</span><span class="pill">سؤال ${ar(it.i + 1)} من ${ar(it.n)}</span></div>
@@ -3063,6 +3068,7 @@ function brShow(){
         <div class="br-hint">${esc(it.hint)}</div>
         <div class="br-opts" id="brOpts"></div>
         <div class="br-ans" id="brAns">${esc(it.a)}</div>
+        ${it.r === 1 ? `<div class="qz-set br-dset">🎨 وقت الرسم: ${BR_DRAW.map(([s,l]) => `<button class="chip ${BR.draw === s ? 'on' : ''}" onclick="brSetDraw(${s})">${l}</button>`).join('')}</div>` : ''}
         <div class="qctl">
           ${it.opts ? '<button class="qbtn" onclick="brOpts()">💡 إظهار الخيارات</button>' : ''}
           <button class="qbtn y" id="brShowBtn" onclick="brReveal()">👁️ إظهار الإجابة</button>
@@ -3077,19 +3083,33 @@ function brReveal(){ if (BR.shown) return; BR.shown = true; brStop(); brLabel('�
 function brNext(){ BR.pos = Math.min(BR.pos + 1, BR.seq.length - 1); brShow(); }
 function brLabel(t){ const l = $('brLbl'); if (l) l.textContent = t; }
 
+const BR_DRAW = [[10,'١٠ث'],[20,'٢٠ث'],[30,'٣٠ث'],[45,'٤٥ث'],[60,'١ د'],[90,'١٫٥ د'],[120,'٢ د']];
+const brSecFor = it => it.r === 1 ? BR.draw : BR.sec;
+const brFmt = s => s >= 60 ? `${ar(Math.floor(s / 60))}:${ar(String(s % 60).padStart(2, '0'))}` : ar(s);
+const brWord = s => s >= 60 ? (s === 60 ? 'دقيقة' : s === 120 ? 'دقيقتان' : brFmt(s) + ' دقيقة') : ar(s) + ' ثانية';
+function brSetDraw(s){
+  BR.draw = s; S.brDraw = s; save();
+  if (BR.run || BR.shown) return brShow();
+  BR.cur = s; BR.left = s;
+  const n = $('brNum'), r = $('brRing');
+  if (n) { n.textContent = brFmt(s); n.classList.toggle('long', s >= 60); n.classList.remove('low'); }
+  if (r) { r.style.strokeDashoffset = 0; r.classList.remove('low'); }
+  brLabel('▶ ابدئي');
+  document.querySelectorAll('.br-dset .chip').forEach(c => c.classList.toggle('on', c.getAttribute('onclick') === `brSetDraw(${s})`));
+}
 function brToggle(){
   if (BR.shown) return;
   if (BR.run) { brStop(); brLabel('▶ متابعة'); return; }
   ac();
-  if (BR.left <= 0) BR.left = BR.sec;
+  if (BR.left <= 0) BR.left = BR.cur;
   BR.run = true; brLabel('⏸ إيقاف');
   const start = performance.now(), from = BR.left; let last = Math.ceil(from);
   BR.int = setInterval(() => {
     BR.left = Math.max(0, from - (performance.now() - start) / 1000);
     const s = Math.ceil(BR.left), ring = $('brRing'), num = $('brNum');
     if (!ring) return brStop();
-    ring.style.strokeDashoffset = 100 - BR.left / BR.sec * 100;
-    num.textContent = ar(s);
+    ring.style.strokeDashoffset = 100 - BR.left / BR.cur * 100;
+    num.textContent = brFmt(s); num.classList.toggle('long', s >= 60);
     const low = s <= 10; ring.classList.toggle('low', low); num.classList.toggle('low', low);
     if (s !== last) { last = s; if (s > 0) { if (s <= 5) tone(s % 2 ? 1400 : 1000, .06, 0, 'square', .12); else tone(s % 2 ? 1500 : 1050, .035, 0, 'square', .08); } }
     if (BR.left <= 0) {
