@@ -255,6 +255,46 @@ textarea.inp{height:170px;padding:10px 12px;line-height:1.8;resize:vertical}
 #toast .tb{display:inline-block;margin-top:10px;padding:5px 14px;border-radius:999px;font-weight:800;font-size:15px}
 #toast .tb.g{background:var(--green2);color:var(--green)}#toast .tb.b{background:var(--red2);color:var(--red)}
 #toast .tl{margin-top:8px;font-weight:800;color:var(--gold);font-size:17px}
+/* ===== مسابقة ارفعي سبورتك ===== */
+#brd{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;color:#fff;
+  background:radial-gradient(circle at 12% 8%,#f59e0b 0,transparent 42%),radial-gradient(circle at 88% 92%,#0d9488 0,transparent 45%),linear-gradient(135deg,#431407,#7c2d12 50%,#134e4a);overflow:auto}
+#brd.on{display:flex;animation:fade .25s}
+#brd .qbtn.w{color:#7c2d12}
+#brd .qz-set .chip.on{color:#7c2d12}
+#brd .qend .qbtn.big{font-size:18px}
+#brd .qend .qctl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.br-stage{display:grid;grid-template-columns:300px 1fr;gap:26px;align-items:start;margin-top:6px}
+.br-timer{position:relative;width:280px;height:280px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.br-timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.br-timer circle{fill:none;stroke-width:11}
+.br-timer .tk{stroke:rgba(255,255,255,.16)}
+.br-timer .pr{stroke:#5eead4;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:0;transition:stroke .3s}
+.br-timer .pr.low{stroke:#fb923c}
+.br-num{position:absolute;inset:0;display:grid;place-items:center;font-family:'Readex Pro';font-size:96px;font-weight:800;padding-bottom:34px}
+.br-num.low{color:#fdba74}
+.br-lbl{position:absolute;left:0;right:0;bottom:70px;text-align:center;font-weight:800;font-size:19px;opacity:.9}
+.br-hint{margin-top:12px;font-size:21px;font-weight:700;opacity:.9;text-align:center}
+.br-opts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
+.br-opts span{background:rgba(255,255,255,.14);border-radius:14px;padding:8px 16px;font-size:19px;font-weight:700}
+.br-opts b{color:#fbbf24;margin-inline-end:6px}
+.br-up{margin-top:14px;text-align:center;font-family:'Readex Pro';font-size:24px;font-weight:800;color:#fde68a;animation:fade .3s}
+.br-ans{display:none;margin:16px auto 0;width:fit-content;max-width:100%;background:#0f766e;border:3px solid #5eead4;border-radius:22px;padding:14px 28px;font-family:'Readex Pro';font-size:clamp(20px,2.3vw,30px);font-weight:800;text-align:center;line-height:1.6}
+.br-ans.on{display:block;animation:brpop .45s}
+@keyframes brpop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.05);opacity:1}100%{transform:scale(1)}}
+.br-intro{text-align:center;margin:auto;max-width:760px;padding:10px 0}
+.br-rn{display:inline-block;background:rgba(255,255,255,.16);border-radius:999px;padding:6px 18px;font-weight:800;font-size:17px}
+.br-re{font-size:84px;margin-top:10px;animation:brpop .6s}
+.br-intro h3{font-family:'Readex Pro';font-size:clamp(34px,5vw,58px);margin:6px 0 10px;color:#fde68a}
+.br-intro p{font-size:22px;font-weight:700;line-height:1.7;opacity:.95}
+.br-intro .br-rt{display:inline-block;margin:14px 0 22px;background:#fbbf24;color:#431407;border-radius:999px;padding:8px 22px;font-size:19px}
+.br-score{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:26px;padding-top:18px;border-top:1px dashed rgba(255,255,255,.25)}
+.br-team{background:rgba(255,255,255,.1);border:2px solid var(--tc);border-radius:18px;padding:10px 12px;min-width:150px;text-align:center}
+.br-tn{font-weight:800;font-size:16px;white-space:nowrap}
+.br-tr{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:6px}
+.br-tr b{font-family:'Readex Pro';font-size:30px;min-width:44px}
+.br-tr button{width:40px;height:40px;border-radius:12px;border:none;background:rgba(255,255,255,.16);color:#fff;font-size:24px;font-weight:800}
+.br-tr button.p{background:var(--tc)}
+@media (max-width:820px){.br-stage{grid-template-columns:1fr}.br-timer{width:220px;height:220px;margin:0 auto}.br-num{font-size:74px}.br-lbl{bottom:54px}}
 /* ===== الأسئلة المباشرة ===== */
 #quiz{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;color:#fff;
   background:radial-gradient(circle at 15% 10%,#7c3aed 0,transparent 45%),radial-gradient(circle at 85% 90%,#db2777 0,transparent 45%),linear-gradient(135deg,#2e1065,#4c1d95 55%,#831843);overflow:auto}
@@ -359,6 +399,7 @@ body.show .layout,body.show .tools,body.show .classbar,body.show .topbar .in{max
 <div class="tools">
   <button class="tool" onclick="openAtt()"><div class="ic" style="background:var(--red2)">📋</div><div><b>التحضير</b><span id="attS">تسجيل الغائبات اليوم</span></div></button>
   <button class="tool" onclick="openQuiz()"><div class="ic" style="background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff">❓</div><div><b>أسئلة مباشرة</b><span>سؤال + اختيار طالبة</span></div></button>
+  <button class="tool" onclick="openBoards()"><div class="ic" style="background:linear-gradient(135deg,#f59e0b,#0d9488);color:#fff">🖍️</div><div><b>ارفعي سبورتك</b><span>مسابقة المجموعات بالسبورات</span></div></button>
   <button class="tool" onclick="openPicker()"><div class="ic" style="background:var(--pri2)">🎯</div><div><b>اختيار عشوائي</b><span>من طالبة إلى ٦ طالبات</span></div></button>
   <button class="tool" onclick="openGroups()"><div class="ic" style="background:var(--teal2)">👥</div><div><b>تقسيم مجموعات</b><span>بالعدد الذي تختارينه</span></div></button>
   <button class="tool" onclick="openTimer()"><div class="ic" style="background:var(--gold2)">⏱️</div><div><b>المؤقت</b><span>تنازلي وتصاعدي</span></div></button>
@@ -410,6 +451,18 @@ body.show .layout,body.show .tools,body.show .classbar,body.show .topbar .in{max
     <div class="skills" id="skills"></div>
   </div>
 </div></div>
+
+<!-- ===== مسابقة ارفعي سبورتك ===== -->
+<div id="brd">
+  <div class="sadu"></div>
+  <div class="qz-top">
+    <h2 id="brTitle">🖍️ ارفعي سبورتك</h2>
+    <button class="qbtn" id="brBack" onclick="brLessons()">📚 الدروس</button>
+    <button class="qbtn" onclick="toggleFull()">📺 ملء الشاشة</button>
+    <button class="qbtn w" onclick="brClose()">✕ إغلاق</button>
+  </div>
+  <div class="qz-body" id="brBody"></div>
+</div>
 
 <!-- ===== الأسئلة المباشرة ===== -->
 <div id="quiz">
@@ -1358,11 +1411,12 @@ function gHint(){
   const n = presentIdx().length, g = gCount(), lo = Math.floor(n / g), hi = Math.ceil(n / g);
   $('gNote').textContent = `${ar(n)} طالبة${L().length > n ? ' حاضرة' : ''} ← ${ar(g)} مجموعات، في كل مجموعة ${lo === hi ? ar(lo) : ar(lo) + ' أو ' + ar(hi)} طالبات`;
 }
-let lastGroups = [];
+let lastGroups = [], lastTeams = [], lastGroupsCls = null;
 function makeGroups(){
   S.grpDay = S.grpDay || {}; S.grpDay[S.cur] = isoDay(); save();
   if (!presentIdx().length) return;
   const g = gCount(), order = shuffle(presentIdx()), teams = shuffle(TEAMS);
+  lastTeams = Array.from({length:g}, (_, k) => { const T = teams[k % teams.length]; return { ...T, n: k < teams.length ? T.n : `${T.n} ${ar(Math.floor(k / teams.length) + 1)}` }; }); lastGroupsCls = S.cur;
   lastGroups = Array.from({length:g}, () => []);
   order.forEach((idx, k) => lastGroups[k % g].push(idx));
   $('groups').innerHTML = lastGroups.map((m, k) => {
@@ -2043,6 +2097,393 @@ async function importSite(){
     m.textContent = e && e.message === 'net' ? 'تعذّر تحميل مكتبة الاتصال، تأكدي من الإنترنت' : `حدث خطأ في خطوة «${step}»: ${(e && (e.message || e.code)) || e}`;
   }
 }
+
+/* ======================= مسابقة «ارفعي سبورتك» للمجموعات ======================= */
+/* جولتا «الكلمة السرية» و«صح أم خطأ» تُبنيان تلقائيًا من بنك الأسئلة QBANK،
+   وجولتا «ارسمي» و«سباق الكلمات» من BRD_EXTRA (مفتاحها عنوان الدرس). */
+const BRD_EXTRA = {
+  /* ===== الصف الرابع ===== */
+  'الموقع': { d:[
+    ['ارسمن وردة الجهات الأصلية الأربع، واكتبن أسماءها.', 'الشمال · الجنوب · الشرق · الغرب'],
+    ['ارسمن وردة الجهات، وأضفن إليها الجهات الفرعية الأربع.', 'الشمال الشرقي · الشمال الغربي · الجنوب الشرقي · الجنوب الغربي'],
+    ['ارسمن طالبة والشمس أمامها في الصباح، واكتبن حولها الجهات الأربع.', 'أمامها الشرق · خلفها الغرب · عن يسارها الشمال · عن يمينها الجنوب'],
+    ['ارسمن خريطة مبسطة لقارة آسيا، وظلّلن مكان وطني فيها.', 'وطني في أقصى الجنوب الغربي من قارة آسيا'],
+  ], r:[
+    ['اكتبن أكبر عدد من الجهات الأصلية والفرعية.', 'الشمال · الجنوب · الشرق · الغرب · الشمال الشرقي · الشمال الغربي · الجنوب الشرقي · الجنوب الغربي'],
+    ['اكتبن أكبر عدد من الأشياء التي تساعدنا معرفة الجهات عليها.', 'معرفة اتجاه القبلة · الوصول إلى الأماكن · معرفة المواقع · قراءة الخرائط'],
+  ]},
+  'المكان': { d:[
+    ['ارسمن منزلًا، واكتبن عليه رقمًا كأنه عنوان وطني.', 'العنوان الوطني: رموز وأسماء لمكان محدد تسهّل الوصول إليه'],
+    ['ارسمن رمزًا للمسجد الحرام، واكتبن اسم المدينة التي فيها.', 'مكة المكرمة، ويأتي إليها الملايين للحج والعمرة'],
+    ['ارسمن واحة فيها نخيل، واكتبن اسم واحة مشهورة في وطني.', 'واحة الأحساء'],
+    ['ارسمن ساحلًا وبحرًا، واكتبن اسم البحر.', 'ساحل البحر الأحمر الجميل في جازان'],
+  ], r:[
+    ['اكتبن أكبر عدد من الأماكن التي لها عنوان وطني.', 'المنزل · المدرسة · المحل التجاري · المسجد · المستشفى'],
+    ['اكتبن أكبر عدد من الأماكن الجميلة في وطني التي تستحق الزيارة.', 'واحة الأحساء · دومة الجندل · ساحل البحر الأحمر في جازان · جدة التاريخية'],
+  ]},
+  'البيئة': { d:[
+    ['ارسمن بيئة يعيش فيها الإنسان والحيوان والنبات.', 'البيئة: المنطقة التي يعيش فيها الإنسان والحيوان والنبات'],
+    ['ارسمن طريقة يتكيّف بها الإنسان مع البيئة.', 'مثل المدفأة في الشتاء والمكيف في الصيف'],
+    ['ارسمن مثالًا لتعديل الإنسان للبيئة.', 'مثل بناء الجسور للسيارات والمشاة'],
+    ['ارسمن غزالًا في محمية.', 'المحمية: منطقة تحافظ فيها الدولة على النباتات والحيوانات المعرضة للانقراض'],
+  ], r:[
+    ['اكتبن أكبر عدد من طرق التعامل السليم مع البيئة.', 'أنظف المكان قبل أن أتركه · لا أترك بقايا الطعام · لا أقطع الأشجار · لا أكتب على الأحجار والأشجار'],
+    ['اكتبن أكبر عدد من الأشياء التي يستفيد منها الإنسان من البيئة.', 'التربة الخصبة للزراعة · المعادن مثل الذهب · الماء · النباتات والحيوانات'],
+  ]},
+  'الحركة': { d:[
+    ['ارسمن طائرة تحمل مسلمين قادمين إلى وطني.', 'حركة الإنسان إلى المملكة لأداء الحج والعمرة'],
+    ['ارسمن سفينة تحمل النفط من وطني إلى دول العالم.', 'تصدير النفط: حركة البضائع من المملكة إلى العالم'],
+    ['ارسمن نخلة وصندوق تمر يُصدَّر.', 'تُصدّر المملكة التمور لكثرة النخيل فيها'],
+    ['ارسمن طريقًا بين مدينتين وعليه سيارة.', 'تصل أطوال الطرق بين المدن إلى نحو ٧٢ ألف كم'],
+  ], r:[
+    ['اكتبن أكبر عدد من البضائع التي يصدّرها وطني أو يستوردها.', 'تصدير: النفط · التمور — استيراد: الأجهزة الإلكترونية · بعض الفواكه'],
+    ['اكتبن أكبر عدد من وسائل الحركة والتنقل.', 'السيارة · الطائرة · السفينة · القطار · الحافلة'],
+  ]},
+  'مفهوم الاقتصاد': { d:[
+    ['ارسمن سلعة ضرورية.', 'مثل الأطعمة الأساسية والملابس'],
+    ['ارسمن مثالًا للإنتاج المادي (سلعة).', 'مثل صناعة السيارات وبناء المساكن'],
+    ['ارسمن مثالًا للإنتاج غير المادي (خدمة).', 'مثل العلاج في المستشفيات والتعليم والتدريب'],
+    ['ارسمن مصنعًا يحوّل مادة خام إلى منتج.', 'الإنتاج: تحويل المواد الخام إلى منتجات وتقديم الخدمات'],
+  ], r:[
+    ['اكتبن أكبر عدد من السلع الضرورية.', 'الأطعمة الأساسية · الملابس · الماء · الدواء'],
+    ['اكتبن أكبر عدد من أمثلة الخدمات (الإنتاج غير المادي).', 'التعليم · العلاج · التدريب · السياحة'],
+  ]},
+  'الموارد والاستهلاك': { d:[
+    ['ارسمن موردًا طبيعيًا.', 'مثل النفط والمعادن والمياه والتربة'],
+    ['ارسمن موردًا بشريًا.', 'مثل الطبيب والمعلمة وعامل البناء'],
+    ['ارسمن مصدرًا للطاقة الشمسية.', 'الطاقة: قدرة المواد على تحريك الآلات والمعدات'],
+    ['ارسمن حصّالة تمثّل الادخار.', 'الادخار: تخصيص جزء من المال وحفظه للمستقبل'],
+  ], r:[
+    ['اكتبن أكبر عدد من صور ترشيد الاستهلاك.', 'إغلاق الحنفية مباشرة · إطفاء الأنوار · إطفاء المكيف والغرفة فارغة · شراء ما نحتاجه فقط'],
+    ['اكتبن أكبر عدد من الموارد الطبيعية والبشرية.', 'طبيعية: النفط · المعادن · المياه · التربة — بشرية: الأطباء · المعلمون · عمال البناء'],
+  ]},
+  'التبادل التجاري': { d:[
+    ['ارسمن مقايضة بين شخصين.', 'مثل الأقط مقابل التمر'],
+    ['ارسمن عملة وطني، واكتبن اسمها.', 'الريال السعودي'],
+    ['ارسمن مبنى الجهة التي تُصدر العملات.', 'البنك المركزي، وينظم عمل البنوك أيضًا'],
+    ['ارسمن وسيلة جعلت التبادل التجاري اليوم سريعًا.', 'وسائل المواصلات الحديثة والتقنيات الجديدة'],
+  ], r:[
+    ['اكتبن أكبر عدد من طرق التبادل والدفع قديمًا وحديثًا.', 'المقايضة · العملة الورقية · العملة المعدنية · البطاقة البنكية · التحويل البنكي · الشراء من الإنترنت'],
+    ['اكتبن أكبر عدد من فوائد التبادل التجاري.', 'بيع إنتاجنا الوطني مثل النفط والتمور · الحصول على ما نحتاجه · دعم اقتصاد وطني'],
+  ]},
+
+  /* ===== الصف الخامس ===== */
+  'الموقع والحدود': { d:[
+    ['ارسمن شبه الجزيرة العربية، وظلّلن وطني فيها.', 'يشغل وطني أكثر من ثلثي شبه الجزيرة العربية'],
+    ['ارسمن خريطة وطني، وحددن عليها البحرين اللذين يطل عليهما.', 'البحر الأحمر غربًا · الخليج العربي شرقًا'],
+    ['ارسمن الكعبة المشرفة رمزًا لأهمية موقع وطني.', 'يحوي وطني قبلة المسلمين والمقدسات: مكة المكرمة والمدينة المنورة'],
+    ['ارسمن ثلاث دوائر للقارات التي تربطها شبه الجزيرة العربية، واكتبن أسماءها.', 'آسيا · أوروبا · إفريقيا'],
+  ], r:[
+    ['اكتبن أكبر عدد من الدول التي تشترك مع وطني في الحدود.', 'الأردن · العراق · الكويت · قطر · الإمارات · عُمان · اليمن'],
+    ['اكتبن أكبر عدد من مظاهر أهمية موقع وطني.', 'قبلة المسلمين · المقدسات الإسلامية · يربط بين ثلاث قارات · يطل على البحر الأحمر والخليج العربي · يتوسط دول العالم'],
+  ]},
+  'مظاهر السطح': { d:[
+    ['ارسمن جبلًا وهضبة، وبيّنّ الفرق بينهما.', 'الجبل: شديد الارتفاع ذو قمم عالية · الهضبة: أرض مرتفعة مسطحة'],
+    ['ارسمن جبال الحجاز بين هضبة نجد وسهول تهامة.', 'سُميت كذلك لأنها تحجز بين هضبة نجد وسهول تهامة'],
+    ['ارسمن حرّة بركانية.', 'الحرّات: سطوح لابية سوداء نتجت عن تدفقات بركانية قديمة'],
+    ['ارسمن جبلين، واكتبن اسميهما واسم المنطقة التي يقعان فيها.', 'جبلا أجأ وسلمى في حائل'],
+  ], r:[
+    ['اكتبن أكبر عدد من جبال وطني.', 'جبال الحجاز · جبال طويق · جبل السودة · أجأ وسلمى · جبل أحد'],
+    ['اكتبن أكبر عدد من هضاب وطني.', 'هضبة نجد · هضبة الصمان · هضبة حسمى · هضبة عسير ونجران'],
+  ]},
+  'المناطق الرملية': { d:[
+    ['ارسمن كثيبًا رمليًا، وبيّنّ بسهم اتجاه الرياح.', 'الرياح ساعدت على تجمّع الرمال العظيمة'],
+    ['ارسمن خريطة مبسطة، وظلّلن النفود الكبير والدهناء والربع الخالي.', 'النفود شمالًا · الدهناء قوس بينهما · الربع الخالي جنوبًا شرقيًا'],
+    ['ارسمن برج نفط في الصحراء، واكتبن اسم الحقل.', 'حقل الشيبة في الربع الخالي'],
+    ['ارسمن مخلوقًا قديمًا محفوظًا في الصخر.', 'الأحافير، ووُجدت في صحراء النفود'],
+  ], r:[
+    ['اكتبن أكبر عدد من أسباب التصحر.', 'الرعي الجائر · قطع الأشجار · إتلاف التربة بالسيارات · قلة الأمطار · ارتفاع درجة الحرارة'],
+    ['اكتبن أكبر عدد من الصحاري والمناطق الرملية في وطني.', 'الربع الخالي · النفود الكبير · الدهناء · الجافورة'],
+  ]},
+  'الأودية': { d:[
+    ['ارسمن واديًا تجري فيه السيول بعد المطر.', 'ليس في وطني أنهار دائمة الجريان'],
+    ['ارسمن سدًا على وادٍ، واكتبن اسم السد والوادي.', 'سد الملك فهد بن عبدالعزيز في وادي بيشة'],
+    ['ارسمن مسار أطول وادٍ في وطني، واكتبن اسمه.', 'وادي الرمة: يبدأ من جبال المدينة المنورة ويخترق القصيم، وطوله نحو ١٠٠٠ كم'],
+    ['ارسمن الدرعية على ضفة وادٍ، واكتبن اسمه.', 'وادي حنيفة'],
+  ], r:[
+    ['اكتبن أكبر عدد من أودية وطني.', 'الرمة · حنيفة · السرحان · العقيق · الدواسر · بيشة · جازان'],
+    ['اكتبن أكبر عدد من الأودية مع المكان الذي تقع فيه.', 'حنيفة: الرياض · العقيق: المدينة المنورة · السرحان: من الجوف إلى الأردن · الدواسر: جنوب نجد'],
+  ]},
+  'المناطق الساحلية والجزر': { d:[
+    ['ارسمن جزرًا قرب ساحل جازان، واكتبن اسمها.', 'جزر فرسان، وفيها مهرجان الحريد'],
+    ['ارسمن شعبًا مرجانية تحت الماء.', 'الشعب المرجانية: كائنات حية تتكون في المياه الضحلة'],
+    ['ارسمن جزيرتين عند مدخل خليج العقبة، واكتبن اسميهما.', 'تيران وصنافر'],
+    ['ارسمن أسماكًا متنوعة في البحر.', 'في البحر الأحمر والخليج العربي أكثر من ١٢٠٠ نوع من الأسماك'],
+  ], r:[
+    ['اكتبن أكبر عدد من الجزر السعودية.', 'فرسان · تيران · صنافر · أم القماري · جنا · كران'],
+    ['اكتبن أكبر عدد من الكائنات والأشياء التي نجدها في بحارنا.', 'الأسماك · سمك الحريد · الشعب المرجانية · الجزر'],
+  ]},
+  'المناطق الإدارية': { d:[
+    ['ارسمن خريطة مبسطة لوطني مقسّمة إلى مناطق، واكتبن عددها.', '١٣ منطقة إدارية'],
+    ['ارسمن رمزًا تشتهر به المنطقة الشرقية.', 'النفط، وفيها أكبر حقول النفط في العالم'],
+    ['ارسمن غابة، واكتبن اسم المنطقة المشهورة بالغابات الطبيعية.', 'منطقة الباحة'],
+    ['ارسمن نخلة، واكتبن اسم منطقة تشتهر بالتمور.', 'منطقة القصيم'],
+  ], r:[
+    ['اكتبن أكبر عدد من المناطق الإدارية في وطني.', 'الرياض · مكة المكرمة · المدينة المنورة · القصيم · الشرقية · عسير · تبوك · حائل · الحدود الشمالية · جازان · نجران · الباحة · الجوف'],
+    ['اكتبن أكبر عدد من المناطق مع مقر إمارتها.', 'الشرقية: الدمام · القصيم: بريدة · عسير: أبها · الحدود الشمالية: عرعر · الجوف: سكاكا'],
+  ]},
+  'مفهوم مؤسسات الدولة': { d:[
+    ['ارسمن مبنى لمؤسسة عامة، واكتبن اسمها.', 'مثل وزارة التعليم أو وزارة الصحة أو وزارة الداخلية'],
+    ['ارسمن مؤسسة خاصة.', 'مثل السوق التجاري أو شركة السيارات'],
+    ['ارسمن مدرسة، واكتبن الوزارة المسؤولة عنها.', 'وزارة التعليم'],
+    ['ارسمن طريقًا، واكتبن من يشيّده ويصونه.', 'مؤسسات الدولة'],
+  ], r:[
+    ['اكتبن أكبر عدد من الوزارات.', 'التعليم · الصحة · الدفاع · الداخلية · العدل · الثقافة · الحج والعمرة'],
+    ['اكتبن أكبر عدد من وظائف مؤسسات الدولة.', 'افتتاح المدارس · علاج المرضى · تجهيز الجيش · تشييد الطرق وصيانتها · حفظ الأمن'],
+  ]},
+  'الخدمات الحكومية': { d:[
+    ['ارسمن سيارة إطفاء، واكتبن رقم الطوارئ للحريق.', 'الدفاع المدني ٩٩٨'],
+    ['ارسمن بطاقة هوية وطنية، واكتبن الجهة التي تصدرها.', 'الأحوال المدنية'],
+    ['ارسمن إشارة مرور، واكتبن الجهة التي تنظم السير.', 'الإدارة العامة للمرور'],
+    ['ارسمن جواز سفر، واكتبن الجهة التي تصدره.', 'المديرية العامة للجوازات'],
+  ], r:[
+    ['اكتبن أكبر عدد من الجهات الحكومية التي تخدمنا.', 'الشرطة · المرور · الدفاع المدني · الجوازات · الأحوال المدنية · حرس الحدود · إمارة المنطقة'],
+    ['اكتبن أكبر عدد من الجهات مع عملها.', 'المرور: تنظيم السير · الدفاع المدني: إطفاء الحرائق والإنقاذ · حرس الحدود: حماية الحدود · الشرطة: حفظ الأمن'],
+  ]},
+  'الحماية الاجتماعية والصحية': { d:[
+    ['ارسمن سيارة إسعاف، واكتبن اسم الجهة.', 'هيئة الهلال الأحمر السعودي'],
+    ['ارسمن مركزًا صحيًا في الحي، واكتبن اسمه.', 'مراكز الرعاية الصحية الأولية'],
+    ['ارسمن مستشفى كبيرًا، واكتبن اسم مدينة طبية.', 'مدينة الملك فيصل الطبية في عسير · مدينة الملك عبدالله الطبية في مكة المكرمة'],
+    ['ارسمن لوحة توعية ضد التسول، واكتبن الوزارة.', 'وزارة الموارد البشرية والتنمية الاجتماعية'],
+  ], r:[
+    ['اكتبن أكبر عدد من الجهات التي تقدم الحماية الصحية والاجتماعية.', 'وزارة الصحة · وزارة الموارد البشرية والتنمية الاجتماعية · الهلال الأحمر · مراكز الرعاية الصحية الأولية · المدن الطبية'],
+    ['اكتبن أكبر عدد من الخدمات الصحية.', 'العلاج · الإسعاف · نقل المرضى والمصابين · الخدمات الوقائية'],
+  ]},
+
+  /* ===== الصف السادس ===== */
+  'الملك عبدالعزيز بن عبدالرحمن آل سعود': { d:[
+    ['ارسمن قصر المصمك.', 'بناه الإمام عبدالله بن فيصل بن تركي'],
+    ['ارسمن خطًا زمنيًا: ولادة الملك عبدالعزيز ثم استرداد الرياض.', 'وُلد ١٢٩٣هـ · استرد الرياض ٥ شوال ١٣١٩هـ'],
+    ['ارسمن خيمة في الصحراء، واكتبن اسمها والمدة.', 'صحراء الجافورة، ٥٠ يومًا'],
+    ['ارسمن رمزًا لصفات الملك عبدالعزيز.', 'الشجاعة والحكمة والصبر'],
+  ], r:[
+    ['اكتبن أكبر عدد من صفات الملك عبدالعزيز.', 'الشجاعة · الحكمة · الصبر'],
+    ['اكتبن أكبر عدد من الأرقام المهمة في حياة الملك عبدالعزيز مع معناها.', '١٢٩٣هـ ولادته · ١٦ سنة مغادرته إلى الكويت · ٢٦ سنة عند استرداد الرياض · ٦٣ رجلًا · ٣٢ سنة في التوحيد · ١٣٧٣هـ وفاته'],
+  ]},
+  'توحيد المملكة العربية السعودية': { d:[
+    ['ارسمن علم المملكة، واكتبن تاريخ يوم العلم.', '١١ مارس'],
+    ['ارسمن قطارًا بين مدينتين، واكتبن اسميهما.', 'سكة حديد بين الرياض والدمام'],
+    ['ارسمن بئر نفط، واكتبن اسم أول بئر منتجة.', 'بئر الدمام'],
+    ['ارسمن الكعبة المشرفة وكسوتها.', 'أنشأ الملك عبدالعزيز مصنعًا لكسوة الكعبة في مكة المكرمة'],
+  ], r:[
+    ['اكتبن أكبر عدد من المناسبات الوطنية مع تواريخها.', 'اليوم الوطني ٢٣ سبتمبر · يوم التأسيس ٢٢ فبراير · يوم العلم ١١ مارس'],
+    ['اكتبن أكبر عدد من إنجازات الملك عبدالعزيز.', 'وزارة الداخلية · مديرية المعارف · كلية الشريعة · طريق مكة وجدة · سكة حديد الرياض والدمام · مصنع كسوة الكعبة · هجرة الأرطاوية'],
+  ]},
+  'الملك سعود والملك فيصل': { d:[
+    ['ارسمن جامعة، واكتبن اسم أول جامعة في المملكة.', 'جامعة الملك سعود في الرياض'],
+    ['ارسمن جهاز تلفزيون، واكتبن من افتتح محطة التلفزيون بالرياض.', 'الملك فيصل'],
+    ['ارسمن ميناء وسفينة، واكتبن اسم الميناء.', 'ميناء جدة الإسلامي في عهد الملك فيصل'],
+    ['ارسمن مزرعة وقنوات ماء، واكتبن اسم المشروع ومكانه.', 'مشروع الري والصرف في الأحساء'],
+  ], r:[
+    ['اكتبن أكبر عدد من إنجازات الملك سعود.', 'جامعة الملك سعود · وزارة المعارف ١٣٧٣هـ · الرئاسة العامة لتعليم البنات'],
+    ['اكتبن أكبر عدد من إنجازات الملك فيصل.', 'محطة التلفزيون بالرياض · ميناء جدة الإسلامي · جامعة الإمام محمد بن سعود · جامعة الملك عبدالعزيز · مشروع ري الأحساء · التضامن الإسلامي'],
+  ]},
+  'الملوك خالد وفهد وعبدالله': { d:[
+    ['ارسمن مصحفًا، واكتبن اسم مجمع طباعته ومكانه.', 'مجمع الملك فهد لطباعة المصحف الشريف في المدينة المنورة'],
+    ['ارسمن مصنعًا في مدينة صناعية، واكتبن اسمي المدينتين.', 'الجبيل وينبع، في عهد الملك خالد'],
+    ['ارسمن قطارًا ينقل الحجاج، واكتبن اسمه.', 'قطار المشاعر، من إنجازات الملك عبدالله'],
+    ['ارسمن تاجًا، واكتبن عليه اللقب الذي اتخذه الملك فهد.', 'خادم الحرمين الشريفين'],
+  ], r:[
+    ['اكتبن أكبر عدد من الجامعات مع الملك الذي أُنشئت في عهده.', 'أم القرى والملك فيصل: الملك خالد · الأميرة نورة بنت عبدالرحمن: الملك عبدالله'],
+    ['اكتبن أكبر عدد من إنجازات الملوك خالد وفهد وعبدالله.', 'الهيئة الملكية للجبيل وينبع · مجمع الملك فهد · النظام الأساسي للحكم · مجلس الشورى · جامعة الأميرة نورة · منشأة الجمرات · قطار المشاعر'],
+  ]},
+  'نشأة الملك سلمان بن عبدالعزيز': { d:[
+    ['ارسمن مدرسة، واكتبن اسم المدرسة التي تعلّم فيها الملك سلمان.', 'مدرسة الأمراء بالرياض'],
+    ['ارسمن خطًا زمنيًا: ولادة الملك سلمان ثم مبايعته.', 'وُلد ١٣٥٤هـ · بويع ٣ ربيع الآخر ١٤٣٦هـ'],
+    ['ارسمن درعًا رمزًا لمنصب تولاه قبل ولاية العهد.', 'وزير الدفاع'],
+    ['ارسمن خريطة منطقة، واكتبن المنطقة التي كان أميرًا لها ومدة ذلك.', 'منطقة الرياض، نحو ٥٨ سنة'],
+  ], r:[
+    ['اكتبن أكبر عدد من المعلومات عن الملك سلمان بالأرقام.', '١٣٥٤هـ ولادته · الابن الخامس والعشرون · الملك السابع · ٥٨ سنة أميرًا للرياض · ١٤٣٦هـ مبايعته'],
+    ['اكتبن أكبر عدد من المناصب التي تولاها الملك سلمان.', 'أمير منطقة الرياض · وزير الدفاع · ولي العهد · ملك المملكة العربية السعودية'],
+  ]},
+  'شخصية ومواقف الملك سلمان': { d:[
+    ['ارسمن مكتبة فيها كتب.', 'يداوم الملك سلمان على القراءة يوميًا ولديه مكتبة غنية'],
+    ['ارسمن يدًا تساعد يتيمًا، واكتبن اسم الجمعية.', 'الجمعية الخيرية لرعاية الأيتام (إنسان)'],
+    ['ارسمن مبنى تاريخيًا، واكتبن اسم موقع سُجّل في اليونسكو.', 'الدرعية التاريخية'],
+    ['ارسمن صندوق تبرعات، واكتبن لمن جُمعت عام ١٣٧٥هـ.', 'لمنكوبي السويس'],
+  ], r:[
+    ['اكتبن أكبر عدد من صفات الملك سلمان.', 'الإنسانية · حب القراءة والثقافة · العناية بالتاريخ الوطني'],
+    ['اكتبن أكبر عدد من الجهات التاريخية والثقافية المرتبطة بالملك سلمان.', 'مركز الملك عبدالعزيز التاريخي · دارة الملك عبدالعزيز · الهيئة الملكية لمحافظة العلا · هيئة تطوير بوابة الدرعية'],
+  ]},
+  'إنجازات الملك سلمان': { d:[
+    ['ارسمن مدينة المستقبل، واكتبن اسم المشروع.', 'مدينة نيوم'],
+    ['ارسمن طائرة إغاثة، واكتبن اسم المركز.', 'مركز الملك سلمان للإغاثة والأعمال الإنسانية'],
+    ['ارسمن منزلًا، واكتبن اسم البرنامج الذي خُصص له ٢٠ مليار ريال.', 'برنامج الإسكان'],
+    ['ارسمن طاولة اجتماع لقادة العالم، واكتبن اسم القمة وعامها.', 'قمة مجموعة العشرين ٢٠٢٠م'],
+  ], r:[
+    ['اكتبن أكبر عدد من إنجازات الملك سلمان.', 'رؤية ٢٠٣٠ · نيوم · مركز الإغاثة · اعتدال · التحالف الإسلامي العسكري · قمة العشرين · علاج مصابي كورونا'],
+    ['اكتبن أكبر عدد من المراكز والبرامج مع عملها.', 'اعتدال: مكافحة الفكر المتطرف · مركز الملك سلمان: الإغاثة · التحالف الإسلامي: مكافحة الإرهاب · الإسكان: مساكن المواطنين'],
+  ]},
+};
+
+const BRD_ROUNDS = [
+  { t:'الكلمة السرية', e:'🔑', d:'أقرأ السؤال، فتكتب المجموعة الإجابة على سبورتها.' },
+  { t:'ارسمي ولا تتكلمي', e:'🎨', d:'ترسم المجموعة المطلوب، ونقطة إضافية لأوضح رسم وأجمل شرح.' },
+  { t:'صح أم خطأ؟', e:'✅', d:'ترسم المجموعة ✓ أو ✗ كبيرة، ونقطة إضافية لمن تصحّح العبارة الخاطئة.' },
+  { t:'سباق الكلمات', e:'🏃‍♀️', d:'تمرّ السبورة بين أفراد المجموعة، وتكتب كل طالبة كلمة. نقطة لكل كلمة صحيحة!' },
+];
+const BR = { g:4, k:0, seq:[], pos:0, sec:40, n:6, link:false, teams:[], score:[], int:null, run:false, left:40, t0:0, shown:false };
+
+function openBoards(){ BR.g = stageOf(S.cur); if (S.brSec) BR.sec = S.brSec; $('brd').classList.add('on'); brLessons(); }
+function brClose(){ brStop(); $('brd').classList.remove('on'); }
+function brStop(){ clearInterval(BR.int); BR.int = null; BR.run = false; }
+function brGroupsReady(){ return lastGroups.length > 1 && lastGroupsCls === S.cur; }
+
+function brLessons(){
+  brStop();
+  const st = STAGES[BR.g], Ls = QBANK[BR.g] || [], gr = brGroupsReady();
+  if (!gr) BR.link = false;
+  $('brTitle').innerHTML = `🖍️ ارفعي سبورتك — الصف ${st.t}<small>فصل ${CLASSES[S.cur]} · مسابقة المجموعات على السبورات · اختاري الدرس</small>`;
+  $('brBack').style.display = 'none';
+  $('brBody').innerHTML = `
+    <div class="lessons">
+      ${Ls.map((l,k) => `<button class="les" onclick="brStart(${k})"><span class="lc">٤ جولات</span><div class="le">${l.e}</div><div class="ln">${l.n}</div><div class="lt">${l.t}</div></button>`).join('')}
+    </div>
+    <div class="qz-set">⏱️ وقت السؤال:
+      ${[20,30,40,60].map(s => `<button class="chip ${BR.sec === s ? 'on' : ''}" onclick="BR.sec=${s};S.brSec=${s};save();brLessons()">${ar(s)}ث</button>`).join('')}
+    </div>
+    <div class="qz-set">👥 عدد المجموعات:
+      ${[2,3,4,5,6,7,8].map(n => `<button class="chip ${!BR.link && BR.n === n ? 'on' : ''}" onclick="BR.n=${n};BR.link=false;brLessons()">${ar(n)}</button>`).join('')}
+      ${gr ? `<button class="chip ${BR.link ? 'on' : ''}" onclick="BR.link=true;brLessons()">🔗 مجموعات اليوم المقسّمة (${ar(lastGroups.length)})</button>` : `<span style="opacity:.8;font-weight:600">لربط النقاط بأسماء الطالبات: قسّمي الفصل أولًا من «تقسيم مجموعات»</span>`}
+    </div>`;
+}
+
+function brStart(k){
+  const les = QBANK[BR.g][k], ex = BRD_EXTRA[les.t] || { d:[], r:[] };
+  BR.k = k; BR.les = les;
+  const mcq = shuffle(les.q.filter(q => q.length > 2)), tf = shuffle(les.q.filter(q => q.length === 2));
+  const r1n = Math.max(4, Math.min(6, mcq.length - Math.max(0, 5 - tf.length))), r1 = mcq.slice(0, r1n), rest = mcq.slice(r1n);
+  const seq = [];
+  const add = (r, list) => { if (!list.length) return; seq.push({ type:'intro', r }); list.forEach((x, i) => seq.push({ type:'q', r, i, n:list.length, ...x })); };
+  add(0, r1.map(q => ({ q:q[0], hint:'اكتبن الإجابة', a:q[1], opts:shuffle(q.slice(1)) })));
+  add(1, ex.d.map(([q,a]) => ({ q, hint:'رسم فقط، بلا كلام', a:'نبحث عن: ' + a })));
+  const tfItems = tf.map(q => ({ q:q[0], a:q[1] ? 'صح ✓' : 'خطأ ✗' }));
+  for (const q of rest) {
+    if (tfItems.length >= 5) break;
+    const truth = Math.random() < .5, wrong = q.slice(2), opt = truth ? q[1] : wrong[Math.floor(Math.random() * wrong.length)];
+    const text = q[0].includes('...') ? q[0].replace('...', opt) : q[0].replace(/[:：]\s*$/, '') + ': ' + opt;
+    tfItems.push({ q:text, a:truth ? 'صح ✓' : `خطأ ✗ — الصحيح: ${q[1]}` });
+  }
+  add(2, shuffle(tfItems).slice(0, 5).map(x => ({ ...x, hint:'ارسمن ✓ أو ✗' })));
+  add(3, ex.r.map(([q,a]) => ({ q, hint:'كلمة واحدة لكل طالبة، ثم تمرّ السبورة', a:'أمثلة: ' + a })));
+  seq.push({ type:'exit' }, { type:'end' });
+  BR.seq = seq; BR.pos = 0;
+  const cnt = BR.link ? lastGroups.length : BR.n;
+  BR.teams = (BR.link ? lastTeams : TEAMS).slice(0, cnt).map((T, i) => ({ ...T, m: BR.link ? lastGroups[i] : null }));
+  BR.score = BR.teams.map(() => 0);
+  $('brBack').style.display = '';
+  brShow();
+}
+
+function brHead(sub){ $('brTitle').innerHTML = `${BR.les.e} ${esc(BR.les.t)}<small>الصف ${STAGES[BR.g].t} · فصل ${CLASSES[S.cur]}${sub ? ' · ' + sub : ''}</small>`; }
+
+function brShow(){
+  brStop();
+  const it = BR.seq[BR.pos]; if (!it) return;
+  BR.shown = false;
+  if (it.type === 'intro') {
+    const R = BRD_ROUNDS[it.r];
+    brHead('بداية الجولة');
+    $('brBody').innerHTML = `<div class="br-intro"><div class="br-rn">الجولة ${ORD[it.r + 1]}</div><div class="br-re">${R.e}</div><h3>${R.t}</h3><p>${R.d}</p><p class="br-rt">⏱️ ${ar(BR.sec)} ثانية لكل سؤال</p>
+      <button class="qbtn w big" onclick="brNext()">ابدئي الجولة ⬅</button></div>${brScoreHTML()}`;
+    fanfare(); return;
+  }
+  if (it.type === 'exit') {
+    brHead('تحدي الختام');
+    $('brBody').innerHTML = `<div class="br-intro"><div class="br-re">🎯</div><h3>تحدي الختام</h3>
+      <p>تكتب كل مجموعة سؤالًا عن الدرس، وتتحدى به المجموعة المجاورة. السؤال الأذكى يربح نقطتين، والإجابة الصحيحة تربح نقطتين.</p>
+      <button class="qbtn w big" onclick="brNext()">🏆 النتيجة النهائية</button></div>${brScoreHTML()}`;
+    return;
+  }
+  if (it.type === 'end') return brEnd();
+  const R = BRD_ROUNDS[it.r];
+  brHead(`${R.e} الجولة ${ORD[it.r + 1]}: ${R.t}`);
+  BR.left = BR.sec;
+  $('brBody').innerHTML = `
+    <div class="br-stage">
+      <div class="br-timer" onclick="brToggle()" title="اضغطي لبدء المؤقت أو إيقافه">
+        <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="tk"/><circle cx="60" cy="60" r="52" class="pr" id="brRing" pathLength="100"/></svg>
+        <div class="br-num" id="brNum">${ar(BR.sec)}</div><div class="br-lbl" id="brLbl">▶ ابدئي</div>
+      </div>
+      <div>
+        <div class="qmeta"><span class="pill">${R.e} ${R.t}</span><span class="pill">سؤال ${ar(it.i + 1)} من ${ar(it.n)}</span></div>
+        <div class="qcard">${esc(it.q)}</div>
+        <div class="br-hint">${esc(it.hint)}</div>
+        <div class="br-opts" id="brOpts"></div>
+        <div class="br-ans" id="brAns">${esc(it.a)}</div>
+        <div class="qctl">
+          ${it.opts ? '<button class="qbtn" onclick="brOpts()">💡 إظهار الخيارات</button>' : ''}
+          <button class="qbtn y" id="brShowBtn" onclick="brReveal()">👁️ إظهار الإجابة</button>
+          <button class="qbtn w" onclick="brNext()">التالي ⬅</button>
+        </div>
+      </div>
+    </div>${brScoreHTML()}`;
+}
+
+function brOpts(){ const it = BR.seq[BR.pos]; $('brOpts').innerHTML = it.opts.map((o,i) => `<span><b>${KEYS[i]}</b> ${esc(o)}</span>`).join(''); }
+function brReveal(){ if (BR.shown) return; BR.shown = true; brStop(); brLabel('—'); $('brAns').classList.add('on'); tone(784,.12,0,'triangle'); tone(1175,.2,.08,'triangle'); }
+function brNext(){ BR.pos = Math.min(BR.pos + 1, BR.seq.length - 1); brShow(); }
+function brLabel(t){ const l = $('brLbl'); if (l) l.textContent = t; }
+
+function brToggle(){
+  if (BR.shown) return;
+  if (BR.run) { brStop(); brLabel('▶ متابعة'); return; }
+  ac();
+  if (BR.left <= 0) BR.left = BR.sec;
+  BR.run = true; brLabel('⏸ إيقاف');
+  const start = performance.now(), from = BR.left; let last = Math.ceil(from);
+  BR.int = setInterval(() => {
+    BR.left = Math.max(0, from - (performance.now() - start) / 1000);
+    const s = Math.ceil(BR.left), ring = $('brRing'), num = $('brNum');
+    if (!ring) return brStop();
+    ring.style.strokeDashoffset = 100 - BR.left / BR.sec * 100;
+    num.textContent = ar(s);
+    const low = s <= 10; ring.classList.toggle('low', low); num.classList.toggle('low', low);
+    if (s !== last) { last = s; if (s > 0) { if (s <= 5) tone(s % 2 ? 1400 : 1000, .06, 0, 'square', .12); else tone(s % 2 ? 1500 : 1050, .035, 0, 'square', .08); } }
+    if (BR.left <= 0) {
+      brStop(); num.textContent = '٠'; brLabel('انتهى الوقت!');
+      [[880,0],[1320,.05],[880,.45],[1320,.5]].forEach(([f,t]) => tone(f, .7, t, 'sine', .2));
+      $('brAns').insertAdjacentHTML('beforebegin', '<div class="br-up">⏰ انتهى الوقت! ٣، ٢، ١… ارفعن السبورات!</div>');
+    }
+  }, 100);
+}
+
+function brScoreHTML(){
+  const mx = Math.max(...BR.score);
+  return `<div class="br-score">${BR.teams.map((T,i) => `
+    <div class="br-team" style="--tc:${T.c}">
+      <div class="br-tn">${T.e} ${esc(T.n)}${mx > 0 && BR.score[i] === mx ? ' 👑' : ''}</div>
+      <div class="br-tr"><button onclick="brPts(${i},-1)">−</button><b id="brS${i}">${ar(BR.score[i])}</b><button class="p" onclick="brPts(${i},1)">+</button></div>
+    </div>`).join('')}</div>`;
+}
+function brPts(i, d){
+  BR.score[i] = Math.max(0, BR.score[i] + d);
+  if (d > 0) { tone(988,.08,0,'triangle'); tone(1319,.14,.06,'triangle'); const b = $('brS' + i).getBoundingClientRect(); confetti(b.left + b.width / 2, b.top, 26); }
+  const sc = document.querySelector('#brBody .br-score'); if (sc) sc.outerHTML = brScoreHTML();
+}
+
+function brEnd(){
+  brStop(); brHead('النتيجة النهائية');
+  const order = BR.teams.map((T,i) => ({ T, i, s:BR.score[i] })).sort((a,b) => b.s - a.s);
+  const top = order[0].s, win = order.filter(o => o.s === top && top > 0);
+  $('brBody').innerHTML = `<div class="qend"><div class="big">🏆</div>
+    <h3>${win.length ? (win.length > 1 ? 'تعادل! الفائزات: ' : 'الفائزة: ') + win.map(o => esc(o.T.n)).join(' و') : 'انتهت المسابقة!'}</h3>
+    <ol>${order.map(o => `<li>${o.T.e} ${esc(o.T.n)} — ${ar(o.s)} نقطة</li>`).join('')}</ol>
+    <div class="qctl">
+      ${win.filter(o => o.T.m && o.T.m.length).map(o => `<button class="qbtn y big" onclick="brAward(${o.i})">⭐ تعزيز ${esc(o.T.n)}</button>`).join('')}
+      <button class="qbtn w big" onclick="brStart(${BR.k})">🔁 إعادة الدرس</button>
+      <button class="qbtn big" onclick="brLessons()">📚 درس آخر</button>
+    </div></div>`;
+  if (win.length) { chime(); confetti(innerWidth / 2, innerHeight / 3, 260); }
+}
+function brAward(i){ const m = BR.teams[i].m; brClose(); openAward(m, 'تعزيز المجموعة الفائزة'); }
+
+addEventListener('keydown', e => {
+  if (!$('brd').classList.contains('on') || /input|textarea/i.test(e.target.tagName)) return;
+  if (e.key === ' ') { e.preventDefault(); if (BR.seq[BR.pos] && BR.seq[BR.pos].type === 'q') brToggle(); }
+  else if (e.key === 'ArrowLeft') brNext();
+  else if (e.key === 'Enter') brReveal();
+});
 
 render();
 </script>
