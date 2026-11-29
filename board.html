@@ -310,6 +310,8 @@ textarea.inp{height:170px;padding:10px 12px;line-height:1.8;resize:vertical}
 .qbtn:disabled{opacity:.4;cursor:default}
 .qz-body{flex:1;width:100%;max-width:1200px;margin:0 auto;padding:6px 22px 28px;display:flex;flex-direction:column}
 /* شاشة الدروس */
+.sem-h{font-family:'Readex Pro';font-size:21px;font-weight:700;margin:20px 0 2px;padding-bottom:8px;border-bottom:1px dashed rgba(255,255,255,.3)}
+.sem-h:first-child{margin-top:6px}
 .lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-top:10px}
 .les{border:none;text-align:start;border-radius:22px;padding:18px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.18);transition:.2s;position:relative;overflow:hidden}
 .les:hover{transform:translateY(-4px);background:rgba(255,255,255,.18)}
@@ -1075,7 +1077,7 @@ const QBANK = {
     ['من المناطق ذات الكثافة السكانية العالية نسبة إلى مساحتها:', 'منطقة جازان', 'منطقة الحدود الشمالية', 'منطقة الجوف', 'منطقة تبوك'],
     ['تقع منطقة مكة المكرمة في غرب المملكة، وفيها المسجد الحرام والمشاعر المقدسة.', true],
   ]},
-  { n:'الدرس السابع عشر', t:'مفهوم مؤسسات الدولة', e:'🏛️', q:[
+  { n:'الدرس السابع عشر', t:'مفهوم مؤسسات الدولة', s:2, e:'🏛️', q:[
     ['مؤسسات الدولة هي:', 'الأجهزة الحكومية المكلفة بمهام لخدمة الوطن والمواطن', 'المحلات التجارية الخاصة', 'الشركات الأجنبية فقط', 'الأسواق الشعبية'],
     ['النوعان الرئيسان للمؤسسات هما:', 'مؤسسات عامة ومؤسسات خاصة', 'مؤسسات كبيرة وصغيرة', 'مؤسسات قديمة وحديثة', 'مؤسسات برية وبحرية'],
     ['وزارة الداخلية مؤسسة:', 'عامة', 'خاصة', 'تجارية', 'أجنبية'],
@@ -1086,7 +1088,7 @@ const QBANK = {
     ['من وظائف مؤسسات الدولة:', 'تشييد الطرق وصيانتها', 'بيع الألعاب', 'إغلاق المدارس', 'إهمال الأمن'],
     ['شركة السيارات من المؤسسات العامة.', false],
   ]},
-  { n:'الدرس الثامن عشر', t:'الخدمات الحكومية', e:'🚓', q:[
+  { n:'الدرس الثامن عشر', t:'الخدمات الحكومية', s:2, e:'🚓', q:[
     ['الخدمات الحكومية هي:', 'الأعمال التي تقوم بها الدولة من خلال مؤسساتها لمصلحة المجتمع', 'الأعمال التجارية الخاصة', 'الرحلات السياحية', 'الهدايا بين الناس'],
     ['يستقبل المواطنين ويستمع إلى طلباتهم ويتولى إدارة شؤون المنطقة:', 'أمير المنطقة', 'مدير المدرسة', 'إمام المسجد', 'صاحب المتجر'],
     ['عندما يحدث حريق – لا سمح الله – نتصل بالرقم:', '٩٩٨', '٩٩٩', '٩٩٧', '٩٣٧'],
@@ -1097,7 +1099,7 @@ const QBANK = {
     ['الجهة التي تتولى حماية حدود الوطن ومساعدة العابرين:', 'حرس الحدود', 'المرور', 'الشرطة', 'الأحوال المدنية'],
     ['الشرطة تتولى المحافظة على الأمن وتطبيق الأنظمة.', true],
   ]},
-  { n:'الدرس التاسع عشر', t:'الحماية الاجتماعية والصحية', e:'🏥', q:[
+  { n:'الدرس التاسع عشر', t:'الحماية الاجتماعية والصحية', s:2, e:'🏥', q:[
     ['الوزارة التي تقدم خدمات الحماية الاجتماعية:', 'وزارة الموارد البشرية والتنمية الاجتماعية', 'وزارة الدفاع', 'وزارة الثقافة', 'وزارة الحج والعمرة'],
     ['الوزارة التي تقدم خدمات الحماية الصحية:', 'وزارة الصحة', 'وزارة التعليم', 'وزارة العدل', 'وزارة الداخلية'],
     ['مراكز صحية تنشأ في الأحياء لتقديم الخدمات الصحية والوقائية:', 'مراكز الرعاية الصحية الأولية', 'المدن الطبية', 'دور الملاحظة', 'الهلال الأحمر'],
@@ -1888,6 +1890,16 @@ function tTick(){
 }
 function tReset(){ tRun = false; clearInterval(tInt); tLeft = tTotal; tElapsed = 0; tLastBeep = -1; tPrevSec = null; tDraw(); }
 
+/* قائمة الدروس مقسّمة حسب الفصل الدراسي (s:2 = الفصل الدراسي الثاني) */
+function semHTML(L, btn, extra = ''){
+  if (!L.some(l => l.s === 2)) return `<div class="lessons">${L.map(btn).join('')}${extra}</div>`;
+  return [1,2].map(s => {
+    const items = L.map((l,k) => [l,k]).filter(([l]) => (l.s || 1) === s);
+    if (!items.length) return '';
+    return `<h3 class="sem-h">📘 الفصل الدراسي ${s === 1 ? 'الأول' : 'الثاني'}</h3><div class="lessons">${items.map(([l,k]) => btn(l,k)).join('')}</div>`;
+  }).join('') + (extra ? `<div class="lessons" style="margin-top:16px">${extra}</div>` : '');
+}
+
 /* ======================= الأسئلة المباشرة ======================= */
 const QZ = { g:4, les:null, list:[], pos:0, cur:null, who:null, answered:false, sec:20, left:0, int:null, used:new Set(), hits:{}, tries:0, right:0 };
 const KEYS = ['أ','ب','ج','د'];
@@ -1902,10 +1914,8 @@ function qzLessons(){
   $('qzBack').style.display = 'none';
   const total = L.reduce((a,l) => a + l.q.length, 0);
   $('qzBody').innerHTML = `
-    <div class="lessons">
-      ${L.map((l,k) => `<button class="les" onclick="qzStart(${k})"><span class="lc">${ar(l.q.length)} سؤال</span><div class="le">${l.e}</div><div class="ln">${l.n}</div><div class="lt">${l.t}</div></button>`).join('')}
-      <button class="les all" onclick="qzStart(-1)"><span class="lc">${ar(total)} سؤال</span><div class="le">🎲</div><div class="ln">مراجعة شاملة</div><div class="lt">كل الدروس</div></button>
-    </div>
+    ${semHTML(L, (l,k) => `<button class="les" onclick="qzStart(${k})"><span class="lc">${ar(l.q.length)} سؤال</span><div class="le">${l.e}</div><div class="ln">${l.n}</div><div class="lt">${l.t}</div></button>`,
+      `<button class="les all" onclick="qzStart(-1)"><span class="lc">${ar(total)} سؤال</span><div class="le">🎲</div><div class="ln">مراجعة شاملة</div><div class="lt">كل الدروس</div></button>`)}
     <div class="qz-set">⏱️ وقت السؤال:
       ${[[10,'١٠ث'],[20,'٢٠ث'],[30,'٣٠ث'],[45,'٤٥ث'],[0,'بدون']].map(([s,l]) => `<button class="chip ${QZ.sec === s ? 'on' : ''}" onclick="QZ.sec=${s};S.qzSec=${s};save();qzLessons()">${l}</button>`).join('')}
       <span style="opacity:.8;font-weight:600;margin-inline-start:8px">الإجابة الصحيحة = 💡 «إجابة مميزة» +٢${S.sync ? ' ودرجة مشاركة في المنصة' : ''}</span>
@@ -2980,9 +2990,7 @@ function brLessons(){
   $('brTitle').innerHTML = `🖍️ ارفعي سبورتك — الصف ${st.t}<small>فصل ${CLASSES[S.cur]} · مسابقة المجموعات على السبورات · اختاري الدرس</small>`;
   $('brBack').style.display = 'none';
   $('brBody').innerHTML = `
-    <div class="lessons">
-      ${Ls.map((l,k) => `<button class="les" onclick="brStart(${k})"><span class="lc">٤ جولات</span><div class="le">${l.e}</div><div class="ln">${l.n}</div><div class="lt">${l.t}</div></button>`).join('')}
-    </div>
+    ${semHTML(Ls, (l,k) => `<button class="les" onclick="brStart(${k})"><span class="lc">٤ جولات</span><div class="le">${l.e}</div><div class="ln">${l.n}</div><div class="lt">${l.t}</div></button>`)}
     <div class="qz-set">⏱️ وقت السؤال:
       ${[20,30,40,60].map(s => `<button class="chip ${BR.sec === s ? 'on' : ''}" onclick="BR.sec=${s};S.brSec=${s};save();brLessons()">${ar(s)}ث</button>`).join('')}
     </div>
