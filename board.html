@@ -2994,7 +2994,7 @@ function brLessons(){
   $('brBody').innerHTML = `
     ${semHTML(Ls, (l,k) => `<button class="les" onclick="brStart(${k})"><span class="lc">٤ جولات</span><div class="le">${l.e}</div><div class="ln">${l.n}</div><div class="lt">${l.t}</div></button>`)}
     <div class="qz-set">⏱️ وقت السؤال:
-      ${[20,30,40,60].map(s => `<button class="chip ${BR.sec === s ? 'on' : ''}" onclick="BR.sec=${s};S.brSec=${s};save();brLessons()">${ar(s)}ث</button>`).join('')}
+      ${BR_DRAW.map(([s,l]) => `<button class="chip ${BR.sec === s ? 'on' : ''}" onclick="BR.sec=${s};S.brSec=${s};save();brLessons()">${l}</button>`).join('')}
     </div>
     <div class="qz-set">🎨 وقت جولة «ارسمي»:
       ${BR_DRAW.map(([s,l]) => `<button class="chip ${BR.draw === s ? 'on' : ''}" onclick="BR.draw=${s};S.brDraw=${s};save();brLessons()">${l}</button>`).join('')}
@@ -3068,7 +3068,7 @@ function brShow(){
         <div class="br-hint">${esc(it.hint)}</div>
         <div class="br-opts" id="brOpts"></div>
         <div class="br-ans" id="brAns">${esc(it.a)}</div>
-        ${it.r === 1 ? `<div class="qz-set br-dset">🎨 وقت الرسم: ${BR_DRAW.map(([s,l]) => `<button class="chip ${BR.draw === s ? 'on' : ''}" onclick="brSetDraw(${s})">${l}</button>`).join('')}</div>` : ''}
+        <div class="qz-set br-dset">${it.r === 1 ? '🎨 وقت الرسم' : '⏱️ وقت السؤال'}: ${BR_DRAW.map(([s,l]) => `<button class="chip ${BR.cur === s ? 'on' : ''}" onclick="brSetDraw(${s})">${l}</button>`).join('')}</div>
         <div class="qctl">
           ${it.opts ? '<button class="qbtn" onclick="brOpts()">💡 إظهار الخيارات</button>' : ''}
           <button class="qbtn y" id="brShowBtn" onclick="brReveal()">👁️ إظهار الإجابة</button>
@@ -3088,7 +3088,9 @@ const brSecFor = it => it.r === 1 ? BR.draw : BR.sec;
 const brFmt = s => s >= 60 ? `${ar(Math.floor(s / 60))}:${ar(String(s % 60).padStart(2, '0'))}` : ar(s);
 const brWord = s => s >= 60 ? (s === 60 ? 'دقيقة' : s === 120 ? 'دقيقتان' : brFmt(s) + ' دقيقة') : ar(s) + ' ثانية';
 function brSetDraw(s){
-  BR.draw = s; S.brDraw = s; save();
+  const it = BR.seq[BR.pos];
+  if (it && it.r === 1) { BR.draw = s; S.brDraw = s; } else { BR.sec = s; S.brSec = s; }
+  save();
   if (BR.run || BR.shown) return brShow();
   BR.cur = s; BR.left = s;
   const n = $('brNum'), r = $('brRing');
