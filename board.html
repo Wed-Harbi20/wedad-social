@@ -3083,7 +3083,7 @@ function brReveal(){ if (BR.shown) return; BR.shown = true; brStop(); brLabel('�
 function brNext(){ BR.pos = Math.min(BR.pos + 1, BR.seq.length - 1); brShow(); }
 function brLabel(t){ const l = $('brLbl'); if (l) l.textContent = t; }
 
-const BR_DRAW = [[10,'١٠ث'],[20,'٢٠ث'],[30,'٣٠ث'],[45,'٤٥ث'],[60,'١ د'],[90,'١٫٥ د'],[120,'٢ د']];
+const BR_DRAW = [[10,'١٠ث'],[20,'٢٠ث'],[30,'٣٠ث'],[40,'٤٠ث'],[60,'١ د'],[90,'١٫٥ د'],[120,'٢ د']];
 const brSecFor = it => it.r === 1 ? BR.draw : BR.sec;
 const brFmt = s => s >= 60 ? `${ar(Math.floor(s / 60))}:${ar(String(s % 60).padStart(2, '0'))}` : ar(s);
 const brWord = s => s >= 60 ? (s === 60 ? 'دقيقة' : s === 120 ? 'دقيقتان' : brFmt(s) + ' دقيقة') : ar(s) + ' ثانية';
