@@ -1,0 +1,37 @@
+# ينقل عروض الدروس المصدَّرة من Canva إلى مجلد pe-lessons
+name: جلب عروض Canva
+on:
+  push:
+    paths: ['canva-exports.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: تنزيل العروض
+        run: |
+          set -e
+          jq -r 'to_entries[] | "\(.key)\t\(.value)"' canva-exports.json | while IFS=$'\t' read -r path url; do
+            case "$path" in pe-lessons/*.pptx) ;; *) echo "مسار غير مسموح: $path"; exit 1;; esac
+            case "$url" in https://export-download.canva.com/*) ;; *) echo "رابط غير مسموح"; exit 1;; esac
+            echo "تنزيل $path"
+            curl -fsSL --retry 3 -o "$path.tmp" "$url"
+            mv "$path.tmp" "$path"
+          done
+          echo '{}' > canva-exports.json
+      - name: حفظ في المستودع
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -m "تحديث عروض الدروس من Canva"
+          git push
+      - name: إعادة نشر الموقع
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
