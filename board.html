@@ -208,6 +208,28 @@ textarea.inp{height:170px;padding:10px 12px;line-height:1.8;resize:vertical}
 
 /* الاختيار العشوائي */
 .slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-top:18px}
+/* ===== إبراز اسم الطالبة المختارة بملء الشاشة ===== */
+#spot{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;cursor:pointer;overflow:hidden;
+  background:radial-gradient(circle at 50% 45%,#7b3fe4 0%,#3b1a78 45%,#140a2e 100%)}
+#spot.on{display:flex;animation:spIn .35s ease-out}
+#spot .rays{position:absolute;width:220vmax;height:220vmax;left:50%;top:45%;margin:-110vmax 0 0 -110vmax;
+  background:repeating-conic-gradient(rgba(255,255,255,.10) 0 9deg,transparent 9deg 18deg);animation:spRot 14s linear infinite;pointer-events:none}
+#spot .lbl{position:relative;color:#ffe27a;font-family:'Readex Pro';font-weight:800;font-size:clamp(22px,4vw,40px);letter-spacing:.5px;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+#spot .names{position:relative;display:flex;flex-wrap:wrap;gap:4vmin;justify-content:center;max-width:94vw}
+#spot .one{display:flex;flex-direction:column;align-items:center;gap:2vmin;animation:spPop .7s cubic-bezier(.2,1.7,.4,1) both}
+#spot .one .av{width:min(26vmin,190px);height:min(26vmin,190px);font-size:min(14vmin,100px);box-shadow:0 0 0 8px #fff,0 0 60px 20px rgba(255,226,122,.75);animation:spPulse 1.1s ease-in-out infinite}
+#spot .nm{margin-top:1.5vmin;font-family:'Readex Pro';font-weight:900;color:#fff;line-height:1.25;text-align:center;padding:.15em .5em;border-radius:.4em;
+  background:linear-gradient(90deg,#ff4fa3,#ffb400,#ff4fa3);background-size:200% 100%;
+  animation:spBlink 1.1s ease-in-out infinite,spShine 2.2s linear infinite;box-shadow:0 0 0 6px rgba(255,255,255,.9),0 0 50px 10px rgba(255,79,163,.7)}
+#spot.n1 .nm{font-size:clamp(44px,11vw,150px)} #spot.n2 .nm{font-size:clamp(34px,7vw,100px)} #spot.n3 .nm{font-size:clamp(28px,5vw,72px)}
+#spot .hint{position:relative;color:rgba(255,255,255,.75);font-size:clamp(13px,1.6vw,17px);font-weight:700}
+@keyframes spIn{from{opacity:0}to{opacity:1}}
+@keyframes spRot{to{transform:rotate(360deg)}}
+@keyframes spPop{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes spPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+@keyframes spBlink{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.12);filter:brightness(1.35)}}
+@keyframes spShine{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){#spot .rays,#spot .nm,#spot .one .av{animation:none}}
 .slot{border:2px dashed var(--line);border-radius:20px;padding:22px 10px;text-align:center;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--soft)}
 .slot .av{width:72px;height:72px;font-size:38px}
 .slot b{font-family:'Readex Pro';font-size:clamp(17px,2vw,22px);line-height:1.4}
@@ -532,6 +554,7 @@ body.show .layout,body.show .tools,body.show .classbar,body.show .topbar .in{max
   <div class="bb">
     <div class="row" style="margin:0;justify-content:space-between">
       <div><span class="lbl" style="margin:0 0 8px">عدد الطالبات</span><div class="chips" id="pickN"></div></div>
+      <label style="display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px"><input type="checkbox" id="spotC" onchange="S.spot=this.checked;save()" style="width:18px;height:18px;accent-color:var(--pri)"> ✨ إبراز الاسم بملء الشاشة (للحصص عن بُعد)</label>
       <label style="display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px"><input type="checkbox" id="noRep" checked style="width:18px;height:18px;accent-color:var(--pri)"> بدون تكرار من اختيرت سابقًا</label>
     </div>
     <div class="slots" id="slots"></div>
@@ -1455,7 +1478,7 @@ const nextLvl = p => LEVELS.find(l => Math.max(0, p) < l.n);
 const ptsWord = n => { n = Math.abs(n); return n === 1 ? 'نقطة' : n === 2 ? 'نقطتان' : ar(n) + (n <= 10 ? ' نقاط' : ' نقطة'); };
 
 /* ======================= الحفظ ======================= */
-let S = { cur:1, sort:'name', sound:true, syncPts:true, certReset:true, sync:true, syncWork:'', voice:true, tTick:true, tVoice:true, lastPhrase:'', cls:{}, log:{}, goal:{}, picked:{} };
+let S = { cur:1, sort:'name', sound:true, syncPts:true, certReset:true, sync:true, syncWork:'', voice:true, tTick:true, tVoice:true, spot:true, lastPhrase:'', cls:{}, log:{}, goal:{}, picked:{} };
 try {
   const raw = localStorage.getItem(KEY);
   if (raw) S = Object.assign(S, JSON.parse(raw));
@@ -1755,6 +1778,7 @@ let pickN = 1, lastPicked = [];
 function openPicker(){
   if (!L().length) return openSettings();
   $('pickN').innerHTML = [1,2,3,4,5,6].map(n => `<button class="chip ${n === pickN ? 'on' : ''}" onclick="setPickN(${n})">${ar(n)}</button>`).join('');
+  $('spotC').checked = S.spot !== false;
   drawSlots(); $('pickAw').style.display = 'none'; updPickNote(); openM('mPick');
 }
 function setPickN(n){ pickN = n; openPicker(); }
@@ -1785,12 +1809,28 @@ function doPick(){
       const s = L()[idx]; el.classList.remove('spin'); el.classList.add('done');
       el.innerHTML = `${avHTML(s.name)}<b>${esc(s.name)}</b>`; pickSnd(); speak(s.name, { queue:true, delay:200 });
       const r2 = el.getBoundingClientRect(); confetti(r2.left + r2.width / 2, r2.top + r2.height / 2, 70);
-      if (k === n - 1) { picking = false; lastPicked = res; $('pickAw').style.display = ''; }
+      if (k === n - 1) { picking = false; lastPicked = res; $('pickAw').style.display = ''; setTimeout(() => spotShow(res, res.length > 1 ? '🎉 الطالبات المختارات' : '🎉 الطالبة المختارة'), 350); }
     })();
   });
   if ($('noRep').checked) { S.picked[S.cur].push(...res.map(i => L()[i].name)); save(); }
   setTimeout(updPickNote, 100);
 }
+/* ======================= إبراز الاسم بملء الشاشة ======================= */
+let spotT = null, spotCb = null;
+function spotShow(idxs, label, ms, cb){
+  if (S.spot === false) { cb && cb(); return; }
+  let el = $('spot');
+  if (!el) { el = document.createElement('div'); el.id = 'spot'; el.onclick = spotHide; document.body.appendChild(el); }
+  const n = Math.min(idxs.length, 3);
+  el.className = 'on n' + n;
+  el.innerHTML = `<div class="rays"></div><div class="lbl">${label || '🎉 الطالبة المختارة'}</div>
+    <div class="names">${idxs.map((i, k) => `<div class="one" style="animation-delay:${k * 180}ms">${avHTML(L()[i].name)}<div class="nm">${esc(L()[i].name)}</div></div>`).join('')}</div>
+    <div class="hint">اضغطي في أي مكان للإغلاق</div>`;
+  spotCb = cb || null; clearTimeout(spotT); spotT = setTimeout(spotHide, ms || 9000);
+  try { confetti(innerWidth / 2, innerHeight * .4, 160); } catch(e) {}
+}
+function spotHide(){ clearTimeout(spotT); const el = $('spot'); if (el) el.className = ''; const c = spotCb; spotCb = null; c && c(); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('spot') && $('spot').classList.contains('on')) spotHide(); });
 function awardPicked(){ closeM('mPick'); openAward(lastPicked); }
 
 /* ======================= المجموعات ======================= */
@@ -1994,7 +2034,7 @@ function qzPick(){
     QZ.who = pick; QZ.used.add(pick); qzSpinning = false; nm.classList.remove('spin');
     const s = L()[pick]; $('qzAv').innerHTML = avHTML(s.name); nm.textContent = s.name; pickSnd();
     $('qzPick').innerHTML = '🔄 طالبة أخرى';
-    if (!QZ.answered) qzTimer();
+    spotShow([pick], '🙋‍♀️ دوركِ في الإجابة', 3500, () => { if (!QZ.answered && $('quiz').classList.contains('on')) qzTimer(); });
   })();
 }
 function qzClass(){ QZ.who = null; $('qzAv').innerHTML = '<div class="av" style="background:rgba(255,255,255,.2)">👭</div>'; $('qzName').textContent = 'الفصل كله'; }
