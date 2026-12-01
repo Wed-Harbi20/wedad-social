@@ -296,6 +296,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin:24px 0 8px}
   <button class="btn pink" id="lbCh">🎯 تحدي الدرس</button>
   <button class="btn sky" id="lbRv">🧠 مراجعة الدرس</button>
   <button class="btn pink" id="lbEx">🎬 فيديو التمرين</button>
+  <button class="btn" id="lbYt" style="background:#e11d48">📺 مقطع يوتيوب</button>
   <button class="btn" id="lbQz" style="background:#ffb020">🏆 مسابقة الدرس</button>
 </div>
 
@@ -432,7 +433,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin:24px 0 8px}
 
 <!-- فيديوهات التمارين -->
 <section class="view" id="v-ex">
-  <div class="panel" style="margin-bottom:6px"><h2 class="title">🎬 فيديوهات التمارين</h2><p class="muted">رسوم متحركة لطالبة تؤدي كل تمرين خطوة بخطوة — اعرضيها على السبورة قبل التطبيق في الساحة</p></div>
+  <div class="panel" style="margin-bottom:6px"><h2 class="title">🎬 فيديوهات التمارين</h2><p class="muted">رسوم متحركة لطالبة تؤدي كل تمرين خطوة بخطوة، ومعها 📺 مقاطع يوتيوب قصيرة للأطفال — اعرضيها على السبورة قبل التطبيق في الساحة</p></div>
   <div id="exGrid"></div>
 </section>
 
@@ -539,8 +540,11 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin:24px 0 8px}
 
 <div class="modal" id="mEx"><div class="box">
   <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 class="title" id="exTitle"></h2><div class="row"><span class="chip" id="exTag" style="background:var(--sky-xl)"></span><button class="btn ghost" data-close>✕</button></div></div>
+  <div class="row" id="exTabs" style="justify-content:center;margin-bottom:10px"><button class="btn purple" data-m="anim">🎬 الرسوم المتحركة</button><button class="btn ghost" data-m="yt">📺 مقطع يوتيوب قصير</button></div>
   <canvas id="exCv"></canvas>
-  <div class="row" style="justify-content:center;margin-top:12px"><button class="btn purple big" id="exPlay">⏸️ إيقاف</button><button class="btn ghost" id="exSlow">🐢 بطيء</button><button class="btn ghost" id="exRe">🔁 من البداية</button><button class="btn sky" id="exFs">⛶ ملء الشاشة</button><span class="chip fun" id="exCnt" style="font-size:20px;background:var(--pink-xl)"></span></div>
+  <div id="exYtW" style="display:none;position:relative;width:100%;aspect-ratio:16/9;border-radius:20px;background:#1e1537"></div>
+  <div class="row" id="exYtBar" style="justify-content:center;margin-top:12px;display:none"><a class="btn sky" id="exYtOpen" target="_blank" rel="noopener" style="text-decoration:none">↗️ افتحيه في يوتيوب</a><button class="btn ghost" id="exYtEdit">✏️ تغيير المقطع</button><span class="muted" style="font-weight:700">شاهدي المقطع قبل عرضه على الطالبات</span></div>
+  <div class="row" id="exCtl" style="justify-content:center;margin-top:12px"><button class="btn purple big" id="exPlay">⏸️ إيقاف</button><button class="btn ghost" id="exSlow">🐢 بطيء</button><button class="btn ghost" id="exRe">🔁 من البداية</button><button class="btn sky" id="exFs">⛶ ملء الشاشة</button><span class="chip fun" id="exCnt" style="font-size:20px;background:var(--pink-xl)"></span></div>
   <ol id="exSteps"></ol>
 </div></div>
 
@@ -1171,17 +1175,28 @@ const EX=[
   pre:(c,G,W,H)=>{c.strokeStyle='#fff';c.lineWidth=6;c.strokeRect(W-70,G-110,60,110)}},
 ];
 /* ===== واجهة فيديوهات التمارين ===== */
+const EX_YT={"star": "Sh8JdIFZdv8", "slide": "e5vNOx3MfNc", "sit": "Wp7oLeASgpQ", "pass2": "jRKRKr1ZxDI", "hop": "9693pL31TqM", "bal": "AWiWdPQNPKM", "hurdle": "EH6PCUDxHGg", "bridge": "mTwJrplThjo", "throw1": "8I1OqFirBwc", "kick": "ERLrZVWXK5Y"};
+function exYt(id){const u=(S.yt||{})[id];return u||EX_YT[id]||''}
+function exYtId(u){const m=String(u).match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);return m?m[1]:(/^[\w-]{11}$/.test(u)?u:'')}
+let exMode='anim';
+function exSetMode(m){exMode=m;const id=exYtId(exYt(exCur.id));$('#exCv').style.display=m==='anim'?'':'none';$('#exYtW').style.display=m==='yt'?'':'none';
+ $$('#exTabs button').forEach(b=>b.className='btn '+(b.dataset.m===m?'purple':'ghost'));$('#exCtl').style.display=m==='anim'?'':'none';
+ if(m==='yt'){$('#exYtW').innerHTML=id?`<iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:20px" allow="autoplay;encrypted-media;fullscreen;picture-in-picture" allowfullscreen></iframe>`:'<div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px" class="muted"><div><div style="font-size:54px">📺</div><b>لا يوجد مقطع يوتيوب لهذا التمرين بعد</b><br>اضغطي «✏️ تغيير المقطع» وألصقي رابط مقطع من اختيارك</div></div>';
+  $('#exYtOpen').href=id?'https://www.youtube.com/watch?v='+id:'#';$('#exYtOpen').style.display=id?'':'none';exPlay=false}
+ else{$('#exYtW').innerHTML='';exPlay=true;$('#exPlay').textContent='⏸️ إيقاف'}
+ $('#exYtBar').style.display=m==='yt'?'':'none'}
+
 let exCur=null,exT=0,exLast=0,exRaf=null,exPlay=true,exSpd=1,exLoop0=0,exLoopSeen=-1,exStepSeen=-1;
 function exForLesson(i){const f=lessonF(i);return EX.filter(e=>e.les.includes(f))}
 function renderExGrid(){const box=$('#exGrid');if(!box)return;const mine=exForLesson(curLesson()).map(e=>e.id);
- const card=e=>`<div class="game ex-card" data-ex="${e.id}" style="border-color:${mine.includes(e.id)?'#ff6fae':'#c9b6f2'}"><span class="tag" style="background:${e.g==='إحماء'?'#38bdf8':'#a46cf5'}">${e.g}</span>${mine.includes(e.id)?'<span class="tag" style="background:#ff6fae;left:auto;right:12px">درس الأسبوع</span>':''}<canvas class="ex-th" width="320" height="180"></canvas><h3 class="fun" style="margin-top:8px">${e.e} ${e.n}</h3><p class="muted">${e.steps.length} خطوات · كرري ${e.reps} مرات</p></div>`;
+ const card=e=>`<div class="game ex-card" data-ex="${e.id}" style="border-color:${mine.includes(e.id)?'#ff6fae':'#c9b6f2'}"><span class="tag" style="background:${e.g==='إحماء'?'#38bdf8':'#a46cf5'}">${e.g}</span>${mine.includes(e.id)?'<span class="tag" style="background:#ff6fae;left:auto;right:12px">درس الأسبوع</span>':''}<canvas class="ex-th" width="320" height="180"></canvas><h3 class="fun" style="margin-top:8px">${e.e} ${e.n}</h3>${exYt(e.id)?'<span class="chip" style="background:#ffe4e6;color:#be123c">📺 مع مقطع يوتيوب</span>':''}<p class="muted">${e.steps.length} خطوات · كرري ${e.reps} مرات</p></div>`;
  const les=EX.filter(e=>mine.includes(e.id)),warm=EX.filter(e=>e.g==='إحماء'&&!mine.includes(e.id)),rest=EX.filter(e=>e.g!=='إحماء'&&!mine.includes(e.id));
  box.innerHTML=(les.length?`<h2 class="sec fun">⭐ تمارين درس الأسبوع</h2><div class="games">${les.map(card).join('')}</div>`:'')+`<h2 class="sec fun">🔥 تمارين الإحماء</h2><div class="games">${warm.map(card).join('')}</div><h2 class="sec fun">🤸‍♀️ مهارات الدروس</h2><div class="games">${rest.map(card).join('')}</div>`;
  $$('#exGrid .ex-card').forEach(d=>{const ex=EX.find(e=>e.id===d.dataset.ex),cv=d.querySelector('canvas');const tot=ex.k?ex.k.reduce((a,f)=>a+f.d,0):2;exRender(cv.getContext('2d'),ex,tot*.45,320,180);d.onclick=()=>exOpen(ex.id)})}
 function exOpen(id){exCur=EX.find(e=>e.id===id);if(!exCur)return;exT=0;exPlay=true;exLoopSeen=-1;exStepSeen=-1;exLoop0=0;open('#mEx');
  $('#exTitle').textContent=exCur.e+' '+exCur.n;$('#exTag').textContent=exCur.g;
  $('#exSteps').innerHTML=exCur.steps.map((s,i)=>`<li data-s="${i}"><b>${i+1}</b>${s}</li>`).join('');
- $('#exPlay').textContent='⏸️ إيقاف';exSize();exLast=performance.now();cancelAnimationFrame(exRaf);exRaf=requestAnimationFrame(exLoop);SFX.up()}
+ $('#exPlay').textContent='⏸️ إيقاف';exSetMode('anim');exSize();exLast=performance.now();cancelAnimationFrame(exRaf);exRaf=requestAnimationFrame(exLoop);SFX.up()}
 function exSize(){const cv=$('#exCv'),r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.width*9/16*dpr)}
 function exLoop(n){if(!$('#mEx').classList.contains('on')){exRaf=null;return}const dt=Math.min(.1,(n-exLast)/1000);exLast=n;if(exPlay)exT+=dt*exSpd;
  const cv=$('#exCv'),st=exRender(cv.getContext('2d'),exCur,exT,cv.width,cv.height);
@@ -1280,7 +1295,7 @@ function renderLesson(){const i=curLesson(),L=LESSONS[i];
  $('#lbSel').innerHTML=LESSONS.map((l,k)=>l.holiday?'':`<option value="${k}" ${k===i?'selected':''}>الأسبوع ${l.w}${k===thisWeek?' (الحالي)':''}</option>`).join('');
  $('#lbGame').style.display=$('#lbCh').style.display=$('#lbPpt').style.display=L.game?'':'none';
  $('#lbPpt').onclick=()=>openPpt(i);
- renderReviewCards();renderQuizCard();if($('#v-ex').classList.contains('on'))renderExGrid();$('#lbEx').style.display=exForLesson(i).length?'':'none';$('#lbRv').style.display=reviewOf(i)?'':'none';
+ renderReviewCards();renderQuizCard();if($('#v-ex').classList.contains('on'))renderExGrid();$('#lbEx').style.display=exForLesson(i).length?'':'none';$('#lbYt').style.display=exForLesson(i).some(e=>exYt(e.id))?'':'none';$('#lbRv').style.display=reviewOf(i)?'':'none';
  const lg=$('#lessonGame');lg.innerHTML='';if(L.game){const g=L.game;const d=document.createElement('div');d.className='game';d.style.borderColor='#ff6fae88';
   d.innerHTML=`<span class="tag" style="background:#ff6fae">الأسبوع ${L.w}</span><div class="ge">${g.e}</div><h3 class="fun">${g.n}</h3><p style="font-weight:700;color:#0b7fae">${L.t}</p><p class="muted" style="margin-top:4px">${g.rules}</p><p style="margin-top:8px;font-weight:700">🧰 ${g.tools} · ⏱️ ${fmt(g.t)}</p>`;d.onclick=()=>playField(g);lg.appendChild(d)}
  const ll=$('#lessonList');ll.innerHTML='';LESSONS.forEach((l,k)=>{const d=document.createElement('div');d.className='les'+(l.holiday?' hol':'')+(k===thisWeek?' cur':'')+(k===i&&k!==thisWeek?' act':'');
@@ -1289,6 +1304,9 @@ function renderLesson(){const i=curLesson(),L=LESSONS[i];
   if(!l.holiday)d.onclick=()=>{setLesson(k);SFX.up();toast('📚 تم اختيار درس الأسبوع '+l.w)};ll.appendChild(d)})}
 $('#lbQz').onclick=lqOpen;
 $('#lbEx').onclick=()=>{const l=exForLesson(curLesson());go('ex');if(l.length)exOpen(l[l.length-1].id)};
+$$('#exTabs button').forEach(b=>b.onclick=()=>{exSetMode(b.dataset.m);SFX.click()});
+$('#exYtEdit').onclick=()=>{const cur=exYt(exCur.id);const u=prompt('ألصقي رابط مقطع يوتيوب لتمرين «'+exCur.n+'»\n(اتركيه فارغًا للرجوع للمقطع المقترح)',cur?'https://youtu.be/'+exYtId(cur):'');if(u===null)return;S.yt=S.yt||{};if(!u.trim())delete S.yt[exCur.id];else{const id=exYtId(u.trim());if(!id){toast('الرابط غير صحيح — انسخيه من زر المشاركة في يوتيوب');return}S.yt[exCur.id]=id}save();exSetMode('yt');renderExGrid();toast('✅ تم حفظ المقطع')};
+$('#lbYt').onclick=()=>{const l=exForLesson(curLesson()).filter(e=>exYt(e.id));go('ex');if(l.length){exOpen(l[l.length-1].id);exSetMode('yt')}else toast('لا يوجد مقطع يوتيوب لهذا الدرس — أضيفيه من صفحة الفيديوهات')};
 $('#exPlay').onclick=()=>{exPlay=!exPlay;$('#exPlay').textContent=exPlay?'⏸️ إيقاف':'▶️ تشغيل';SFX.click()};
 $('#exSlow').onclick=()=>{exSpd=exSpd===1?.5:1;$('#exSlow').textContent=exSpd===1?'🐢 بطيء':'🐇 عادي';$('#exSlow').className='btn '+(exSpd===1?'ghost':'pink')};
 $('#exRe').onclick=()=>{exT=0;exLoopSeen=-1;exPlay=true;$('#exPlay').textContent='⏸️ إيقاف'};
@@ -1319,6 +1337,7 @@ function openPpt(i){const L=LESSONS[i],url=pptUrl(i),cv=CANVA_DECKS[lessonF(i)];
  }
  open('#mPpt');SFX.click()}
 $('#pptFs').onclick=()=>{const w=$('#pptWrap');try{(w.requestFullscreen||w.webkitRequestFullscreen).call(w)}catch(e){toast('ملء الشاشة غير متاح هنا')}};
+$('#mEx').addEventListener('click',e=>{if(e.target.matches('[data-close]')||e.target.id==='mEx')$('#exYtW').innerHTML=''});
 $('#mPpt').addEventListener('click',e=>{if(e.target.matches('[data-close]')||e.target.id==='mPpt')$('#pptWrap').innerHTML=''});
 
 /* ===================== إضافة طالبة ===================== */
