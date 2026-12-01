@@ -222,6 +222,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin:24px 0 8px}
   <button class="btn sky" id="lbGame">🎮 لعبة الدرس</button>
   <button class="btn pink" id="lbCh">🎯 تحدي الدرس</button>
   <button class="btn sky" id="lbRv">🧠 مراجعة الدرس</button>
+  <button class="btn" id="lbQz" style="background:#ffb020">🏆 مسابقة الدرس</button>
 </div>
 
 <nav id="nav">
@@ -342,6 +343,8 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin:24px 0 8px}
   <div id="gameHome">
     <h2 class="sec fun">📚 لعبة درس الأسبوع</h2>
     <div class="games" id="lessonGame"></div>
+    <div id="quizSec"><h2 class="sec fun">🏆 مسابقة الدرس</h2>
+    <div class="games" id="quizCard"></div></div>
     <div id="reviewSec"><h2 class="sec fun">🧠 ألعاب مراجعة الدرس</h2>
     <div class="games" id="reviewGames"></div></div>
     <h2 class="sec fun">📺 ألعاب على الشاشة (للعرض على السبورة)</h2>
@@ -837,6 +840,97 @@ function playReview(mode){const i=curLesson(),L=LESSONS[i],R=reviewOf(i);if(!R)r
   $('#rvSpin').click()}
 }
 
+/* ===================== مسابقة الدرس ===================== */
+const QZ_CFG={who:'st',scope:'lesson',n:10,t:20,pick:[]};
+function qzBank(scope){const i=curLesson(),idx=scope==='all'?LESSONS.map((l,k)=>k).filter(k=>k<=i&&reviewOf(k)):[i];
+ const out=[];idx.forEach(k=>{const R=reviewOf(k);if(!R)return;const tag='الأسبوع '+LESSONS[k].w;
+  R.mc.forEach(([q,o])=>out.push({k:'mc',q,opts:shuffle(o),ans:o[0],tag}));
+  R.tf.forEach(([q,v])=>out.push({k:'tf',q,opts:['صح ✅','خطأ ❌'],ans:v?'صح ✅':'خطأ ❌',tag}));
+  (R.oq||[]).forEach(([q,a])=>out.push({k:'oq',q,ans:a,tag}))});return shuffle(out)}
+function renderQuizCard(){const box=$('#quizCard');if(!box)return;const i=curLesson(),R=reviewOf(i);$('#quizSec').style.display=R?'':'none';$('#lbQz').style.display=R?'':'none';if(!R)return;
+ const n=qzBank('lesson').length,last=(S.qz||[]).slice(-3).reverse();
+ box.innerHTML='';const d=document.createElement('div');d.className='game';d.style.borderColor='#ffb02088';d.style.gridColumn='1/-1';
+ d.innerHTML=`<span class="tag" style="background:#ffb020">مسابقة · الأسبوع ${LESSONS[i].w}</span><div class="ge">🏆</div><h3 class="fun">مسابقة نجمات الحركة</h3><p style="font-weight:700;color:#0b7fae">${LESSONS[i].t}</p>
+  <p class="muted">${n} سؤالًا من معلومات الدرس نفسه · متسابقات أو فرق · مؤقت لكل سؤال · نقاط سرعة ⚡ · وسيلة مساعدة «حذف إجابتين» ✂️ · فرصة سرقة السؤال 🙋 · منصة تتويج ونجوم للفائزات</p>
+  ${last.length?`<p style="margin-top:8px;font-weight:800">🏅 آخر الفائزات: ${last.map(r=>r.w+' <span class="muted">('+r.l+')</span>').join(' · ')}</p>`:''}`;
+ d.onclick=qzSetup;box.appendChild(d)}
+function qzSetup(){const i=curLesson(),L=LESSONS[i],C=QZ_CFG;const pres=present();C.pick=C.pick.filter(x=>pres.includes(x));
+ const seg=(key,opts)=>opts.map(([v,t])=>`<button class="btn ${C[key]===v?'purple':'ghost'}" data-k="${key}" data-v="${v}">${t}</button>`).join('');
+ showPlay(rvHead('🏆 مسابقة نجمات الحركة')+`<p class="muted" style="text-align:center;margin-top:6px">📚 ${L.t}</p>
+  <div class="panel" style="margin-top:12px;display:grid;gap:14px">
+   <div class="row"><b style="min-width:120px">👭 المتسابقات:</b>${seg('who',[['st','طالبات'],['tm','فرق']])}</div>
+   <div id="qzWho"></div>
+   <div class="row"><b style="min-width:120px">📚 الأسئلة من:</b>${seg('scope',[['lesson','درس اليوم'],['all','كل الدروس حتى الآن']])}</div>
+   <div class="row"><b style="min-width:120px">🔢 عدد الأسئلة:</b>${seg('n',[[6,'٦'],[10,'١٠'],[15,'١٥'],[99,'الكل']])}</div>
+   <div class="row"><b style="min-width:120px">⏱️ وقت السؤال:</b>${seg('t',[[15,'١٥ ث'],[20,'٢٠ ث'],[30,'٣٠ ث'],[0,'بلا وقت']])}</div>
+   <div class="row" style="justify-content:center"><button class="btn pink big" id="qzGo">🚀 ابدئي المسابقة</button></div></div>`);
+ $$('#gamePlay [data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;C[k]=isNaN(+v)?v:+v;SFX.click();qzSetup()});
+ const w=$('#qzWho');
+ if(C.who==='tm'){w.innerHTML=S.teams.length>=2?`<p class="muted">سيتنافس ${S.teams.length} فرق من صفحة «الفرق»: ${S.teams.map((m,j)=>TEAMS[j].e+' '+TEAMS[j].n+' ('+m.length+')').join(' · ')}</p>`
+   :`<p class="muted">لم تُقسَّم الفرق بعد — سيتنافس 🌸 الفريق الوردي و💧 الفريق السماوي (بدون منح نجوم). <button class="btn sky" id="qzMk">👯‍♀️ قسّمي الفرق أولًا</button></p>`;
+  const mk=$('#qzMk');if(mk)mk.onclick=()=>go('teams')}
+ else{w.innerHTML=`<p class="muted" style="margin-bottom:6px">اختاري من ٢ إلى ٦ متسابقات (المختارات: <b id="qzCnt">${C.pick.length}</b>) <button class="btn sky" id="qzRnd">🎲 ٤ عشوائيًا</button> <button class="btn ghost" id="qzClr">مسح</button></p>
+   <div class="row" style="gap:6px">${pres.map(x=>`<button class="btn ${C.pick.includes(x)?'pink':'ghost'}" data-st="${x}" style="padding:8px 12px">${S.students[x].av} ${S.students[x].name}</button>`).join('')||'<span class="muted">لا توجد طالبات حاضرات</span>'}</div>`;
+  $$('#qzWho [data-st]').forEach(b=>b.onclick=()=>{const x=+b.dataset.st,j=C.pick.indexOf(x);if(j>=0)C.pick.splice(j,1);else if(C.pick.length<6)C.pick.push(x);else{toast('الحد الأقصى ٦ متسابقات');return}SFX.click();qzSetup()});
+  $('#qzRnd').onclick=()=>{C.pick=shuffle(pres).slice(0,Math.min(4,pres.length));SFX.up();qzSetup()};$('#qzClr').onclick=()=>{C.pick=[];qzSetup()}}
+ $('#qzGo').onclick=()=>{let P;
+  if(C.who==='tm')P=(S.teams.length>=2?S.teams.map((m,j)=>({e:TEAMS[j].e,n:TEAMS[j].n,c:TEAMS[j].c,mem:m})):[0,1].map(j=>({e:TEAMS[j].e,n:TEAMS[j].n,c:TEAMS[j].c,mem:[]})));
+  else{if(C.pick.length<2){toast('اختاري متسابقتين على الأقل');return}const cl=['#ff6fae','#38bdf8','#a46cf5','#ffb020','#2ecc8f','#ff7a59'];P=C.pick.map((x,j)=>({e:S.students[x].av,n:S.students[x].name,c:cl[j%6],mem:[x]}))}
+  const Q=qzBank(C.scope).slice(0,C.n);if(!Q.length){toast('لا توجد أسئلة لهذا الدرس');return}qzPlay(P,Q)}}
+function qzPlay(P,Q){const C=QZ_CFG,L=LESSONS[curLesson()];P.forEach(p=>{p.sc=0;p.ok=0;p.fifty=true});let k=-1,turn=-1,stealer=null,phase='q',left=0,raf=null,lastT=0,tries=[];
+ showPlay(rvHead('🏆 مسابقة نجمات الحركة')+`<div class="row" id="qzSc" style="justify-content:center;margin:10px 0"></div>
+  <div style="height:14px;background:#f1e9ff;border-radius:10px;overflow:hidden;margin:0 auto 10px;max-width:900px"><i id="qzBar" style="display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff6fae,#38bdf8);transition:width .1s linear"></i></div>
+  <div class="stage" style="min-height:330px"><div class="row" style="justify-content:center;gap:10px"><span class="chip" id="qzN"></span><span class="chip" id="qzTag" style="color:#0b7fae"></span><span class="chip" id="qzT" style="color:var(--pink);font-size:22px"></span></div>
+   <div class="fun" id="qzTurn" style="font-size:24px;font-weight:800"></div><div class="ch-card" id="qzQ" style="font-size:clamp(26px,4vw,44px)"></div>
+   <div id="qzO" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;width:100%;max-width:900px"></div><div id="qzMsg" class="big-name" style="min-height:40px;font-size:clamp(20px,3vw,30px)"></div></div>
+  <div class="row" style="justify-content:center;margin-top:14px"><button class="btn ghost big" id="qzFifty">✂️ حذف إجابتين</button><button class="btn sky big" id="qzSteal">🙋 فرصة للمتسابقة التالية</button><button class="btn sky big" id="qzShow">👀 الإجابة</button><button class="btn purple big" id="qzNext">التالي ⬅️</button></div>`);
+ const colors=['#ff6fae','#38bdf8','#a46cf5','#ffb020'];
+ const drawSc=()=>{$('#qzSc').innerHTML=P.map((p,j)=>`<span class="chip" style="font-size:20px;border:3px solid ${j===(stealer??turn)&&phase==='q'?p.c:'transparent'};color:${p.c}">${p.e} ${p.n}: ${p.sc}</span>`).join('')};
+ const stopT=()=>{cancelAnimationFrame(raf);raf=null};
+ const tick=n=>{if(phase!=='q'){stopT();return}const prev=Math.ceil(left);left-=(n-lastT)/1000;lastT=n;if(Math.ceil(left)!==prev&&Math.ceil(left)<=5&&left>0)SFX.tick();
+  $('#qzBar').style.width=Math.max(0,left/C.t*100)+'%';$('#qzT').textContent='⏱️ '+Math.max(0,Math.ceil(left));if(left<=0){timeUp();return}raf=requestAnimationFrame(tick)};
+ const startT=()=>{stopT();if(!C.t){$('#qzBar').style.width='100%';$('#qzT').textContent='';return}left=C.t;lastT=performance.now();raf=requestAnimationFrame(tick)};
+ const cur=()=>stealer??turn;
+ const btns=()=>{const it=Q[k];$('#qzFifty').style.display=phase==='q'&&it.k==='mc'&&it.opts.length>2&&P[cur()].fifty&&stealer==null?'':'none';
+  $('#qzSteal').style.display=phase==='wrong'&&P.length>1&&stealer==null&&it.k==='mc'?'':'none';$('#qzShow').style.display=phase==='done'?'none':'';};
+ const reveal=(msg)=>{phase='done';stopT();const it=Q[k];
+  if(it.k==='oq')$('#qzO').innerHTML=`<div class="ans" style="grid-column:1/-1;font-size:24px">✅ ${it.ans}</div>`;
+  else $$('#qzO [data-o]').forEach(x=>{if(it.opts[+x.dataset.o]===it.ans){x.style.background='#2ecc8f';x.style.opacity='1';if(!x.textContent.includes('✅'))x.textContent='✅ '+x.textContent}else x.style.opacity='.4';x.disabled=true});
+  if(msg!=null)$('#qzMsg').innerHTML=msg;drawSc();btns();$('#qzNext').textContent=k>=Q.length-1?'🏁 النتيجة':'التالي ⬅️'};
+ const award=(j,pts)=>{P[j].sc+=pts;P[j].ok++;SFX.big();confetti(70);floatAt($('#qzQ'),'+'+pts,P[j].c)};
+ const answer=(j,right)=>{const fast=C.t&&left>C.t/2;
+  if(right){const pts=stealer!=null?5:10+(fast?5:0);award(j,pts);reveal(`🎉 أحسنتِ يا ${P[j].e} ${P[j].n}! +${pts}${fast&&stealer==null?' (⚡ سرعة)':''}`)}
+  else{SFX.down();if(stealer==null&&Q[k].k==='mc'&&P.length>1){phase='wrong';stopT();$('#qzMsg').innerHTML='💡 إجابة غير صحيحة — يمكن للمتسابقة التالية أن تحاول';btns()}else reveal('💡 الإجابة الصحيحة باللون الأخضر')}};
+ const timeUp=()=>{stopT();SFX.whistle();if(stealer==null&&Q[k].k==='mc'&&P.length>1){phase='wrong';$('#qzMsg').innerHTML='⏰ انتهى الوقت! — فرصة للمتسابقة التالية';btns()}else reveal('⏰ انتهى الوقت!')};
+ const drawOpts=()=>{const it=Q[k];
+  if(it.k==='oq'){$('#qzO').innerHTML=`<p class="muted" style="grid-column:1/-1">سؤال شفهي: تجيب المتسابقة بصوتها، ثم تحكم المعلمة</p><button class="btn big" id="qzY" style="background:#2ecc8f">✅ إجابة صحيحة</button><button class="btn big" id="qzX" style="background:#ff5c74">❌ غير صحيحة</button>`;
+   $('#qzY').onclick=()=>phase==='q'&&answer(cur(),true);$('#qzX').onclick=()=>phase==='q'&&answer(cur(),false);return}
+  $('#qzO').innerHTML=it.opts.map((o,j)=>`<button class="btn big" data-o="${j}" style="background:${colors[j%4]};font-size:22px;padding:18px">${o}</button>`).join('');
+  $$('#qzO [data-o]').forEach(b=>b.onclick=()=>{if(phase!=='q'||b.disabled)return;const o=it.opts[+b.dataset.o];
+   if(o===it.ans)answer(cur(),true);else{b.disabled=true;b.style.background='#ff5c74';b.style.opacity='.55';answer(cur(),false)}})};
+ const next=()=>{stopT();if(k>=Q.length-1){finish();return}k++;turn=(turn+1)%P.length;stealer=null;phase='q';
+  const it=Q[k];$('#qzN').textContent=`السؤال ${k+1} من ${Q.length}`;$('#qzTag').textContent=(C.scope==='all'?'📚 '+it.tag:'📚 '+L.t);
+  $('#qzTurn').innerHTML=`<span style="color:${P[turn].c}">دور ${P[turn].e} ${P[turn].n}</span>`;$('#qzQ').textContent=(it.k==='tf'?'صح أم خطأ: ':'')+it.q;$('#qzMsg').textContent='';
+  drawOpts();drawSc();btns();$('#qzNext').textContent='تخطي ⬅️';SFX.up();startT()};
+ $('#qzFifty').onclick=()=>{const it=Q[k];if(phase!=='q'||it.k!=='mc')return;P[cur()].fifty=false;let rm=0;
+  shuffle($$('#qzO [data-o]')).forEach(x=>{if(rm<it.opts.length-2&&it.opts[+x.dataset.o]!==it.ans&&!x.disabled){x.disabled=true;x.style.opacity='.15';rm++}});SFX.click();btns()};
+ $('#qzSteal').onclick=()=>{if(phase!=='wrong')return;stealer=(turn+1)%P.length;phase='q';$('#qzTurn').innerHTML=`🙋 فرصة لـ <span style="color:${P[stealer].c}">${P[stealer].e} ${P[stealer].n}</span> (٥ نقاط)`;$('#qzMsg').textContent='';drawSc();btns();SFX.up();startT()};
+ $('#qzShow').onclick=()=>{SFX.up();reveal('👀 الإجابة الصحيحة')};$('#qzNext').onclick=next;
+ const finish=()=>{stopT();const R=P.map((p,j)=>j).sort((a,b)=>P[b].sc-P[a].sc);const medal=['🥇','🥈','🥉'];
+  const top=P[R[0]],tie=P.filter(p=>p.sc===top.sc).length>1;
+  S.qz=(S.qz||[]).concat([{d:today(),l:'الأسبوع '+L.w,w:top.sc?(tie?P.filter(p=>p.sc===top.sc).map(p=>p.n).join(' و '):top.e+' '+top.n):'—'}]).slice(-20);save();
+  const RK=R.map((j,pos)=>R.findIndex(x=>P[x].sc===P[j].sc));const pod=[R[1],R[0],R[2]].filter(x=>x!=null).map(j=>{const pl=RK[R.indexOf(j)],h=[210,150,110][pl];return `<div style="text-align:center;flex:1;max-width:220px"><div style="font-size:54px">${P[j].e}</div><div class="fun" style="font-weight:800;font-size:22px;color:${P[j].c}">${P[j].n}</div><div style="font-weight:800">${P[j].sc} نقطة · ${P[j].ok} صحيحة</div>
+   <div style="height:${h}px;background:linear-gradient(${P[j].c},${P[j].c}99);border-radius:18px 18px 0 0;margin-top:6px;display:grid;place-items:center;font-size:56px">${medal[pl]}</div></div>`}).join('');
+  const canGive=P.some(p=>p.mem.length)&&top.sc>0;
+  showPlay(rvHead('🏆 منصة التتويج')+`<p class="muted" style="text-align:center">📚 ${L.t} · ${Q.length} أسئلة</p>
+   <div class="fun" style="text-align:center;font-size:clamp(26px,4vw,40px);font-weight:800;margin:10px 0">${top.sc?(tie?'🤝 تعادل رائع!':'🎉 البطلة: '+top.e+' '+top.n):'💪 أحسنتن المحاولة!'}</div>
+   <div style="display:flex;align-items:flex-end;justify-content:center;gap:14px;margin:16px 0">${pod}</div>
+   ${R.length>3?`<p style="text-align:center;font-weight:700">${R.slice(3).map(j=>P[j].e+' '+P[j].n+': '+P[j].sc).join(' · ')}</p>`:''}
+   <div class="row" style="justify-content:center;margin-top:14px">${canGive?'<button class="btn pink big" id="qzGive">⭐ امنحي النجوم: الأولى +٣ · الثانية +٢ · الثالثة +١</button>':''}<button class="btn purple big" id="qzAgain">🔁 مسابقة جديدة</button></div>`);
+  SFX.fanfare();confetti(300);
+  const gv=$('#qzGive');if(gv)gv.onclick=()=>{let rank=0,prev=null;R.forEach((j,pos)=>{if(P[j].sc!==prev){rank=pos;prev=P[j].sc}const add=P[j].sc>0?[3,2,1][rank]||0:0;if(add)P[j].mem.forEach(x=>S.students[x].pts+=add)});save();renderAll();SFX.big();toast('⭐ تم منح النجوم للفائزات');gv.remove()};
+  $('#qzAgain').onclick=qzSetup;renderQuizCard()};
+ gameStop=stopT;next()}
 function backBtn(){return `<button class="btn ghost" id="gBack">↩ رجوع للألعاب</button>`}
 function showPlay(html){$('#gameHome').style.display='none';const p=$('#gamePlay');p.style.display='block';p.innerHTML=html;$('#gBack').onclick=exitGame}
 function exitGame(){gameStop&&gameStop();gameStop=null;$('#gamePlay').style.display='none';$('#gameHome').style.display='block'}
@@ -920,13 +1014,14 @@ function renderLesson(){const i=curLesson(),L=LESSONS[i];
  $('#lbSel').innerHTML=LESSONS.map((l,k)=>l.holiday?'':`<option value="${k}" ${k===i?'selected':''}>الأسبوع ${l.w}${k===thisWeek?' (الحالي)':''}</option>`).join('');
  $('#lbGame').style.display=$('#lbCh').style.display=$('#lbPpt').style.display=L.game?'':'none';
  $('#lbPpt').onclick=()=>openPpt(i);
- renderReviewCards();$('#lbRv').style.display=reviewOf(i)?'':'none';
+ renderReviewCards();renderQuizCard();$('#lbRv').style.display=reviewOf(i)?'':'none';
  const lg=$('#lessonGame');lg.innerHTML='';if(L.game){const g=L.game;const d=document.createElement('div');d.className='game';d.style.borderColor='#ff6fae88';
   d.innerHTML=`<span class="tag" style="background:#ff6fae">الأسبوع ${L.w}</span><div class="ge">${g.e}</div><h3 class="fun">${g.n}</h3><p style="font-weight:700;color:#0b7fae">${L.t}</p><p class="muted" style="margin-top:4px">${g.rules}</p><p style="margin-top:8px;font-weight:700">🧰 ${g.tools} · ⏱️ ${fmt(g.t)}</p>`;d.onclick=()=>playField(g);lg.appendChild(d)}
  const ll=$('#lessonList');ll.innerHTML='';LESSONS.forEach((l,k)=>{const d=document.createElement('div');d.className='les'+(l.holiday?' hol':'')+(k===thisWeek?' cur':'')+(k===i&&k!==thisWeek?' act':'');
   d.innerHTML=l.holiday?`<span class="wk" style="background:#ffb020">إجازة</span><h3>${l.t}</h3>`:`<span class="wk">الأسبوع ${l.w}</span><div class="muted" style="font-size:13px;margin-top:6px">${l.u}${l.note?' · '+l.note:''}</div><h3>${l.t}</h3><div style="font-weight:700;color:var(--pink)">${l.game.e} ${l.game.n}</div><button class="btn ghost ppt-open" data-k="${k}" style="margin-top:8px;font-size:14px;padding:7px 12px">📊 عرض الدرس</button>`;
   const pb=d.querySelector('.ppt-open');if(pb)pb.onclick=e=>{e.stopPropagation();openPpt(k)};
   if(!l.holiday)d.onclick=()=>{setLesson(k);SFX.up();toast('📚 تم اختيار درس الأسبوع '+l.w)};ll.appendChild(d)})}
+$('#lbQz').onclick=()=>{go('games');qzSetup()};
 $('#lbRv').onclick=()=>{go('games');setTimeout(()=>$('#reviewSec').scrollIntoView({behavior:'smooth'}),50)};
 $('#lbSel').onchange=e=>setLesson(+e.target.value);
 $('#lbGame').onclick=()=>{go('games');const L=LESSONS[curLesson()];if(L.game)playField(L.game)};
