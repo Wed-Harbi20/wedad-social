@@ -253,6 +253,13 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin:24px 0 8px}
 #exSteps li b{background:var(--purple);color:#fff;border-radius:10px;width:32px;height:32px;display:grid;place-items:center;flex-shrink:0}
 #exSteps li.on{background:#fff0f7;border-color:var(--pink);transform:scale(1.02)}
 #exSteps li.on b{background:var(--pink)}
+.ytt{width:100%;border-collapse:separate;border-spacing:0 6px;font-weight:700}
+.ytt th{text-align:start;font-size:14px;color:var(--muted);padding:4px 10px}
+.ytt td{background:#fff;padding:8px 10px;vertical-align:middle}
+.ytt td:first-child{border-radius:0 14px 14px 0}.ytt td:last-child{border-radius:14px 0 0 14px}
+.ytt select,.ytt input{font-family:Tajawal;font-weight:700;font-size:14px;border:2px solid #eadcff;border-radius:10px;padding:6px 8px;background:#fff;width:100%}
+.ytt a{color:#be123c;font-weight:800}
+.yts-ok{background:#dcfce7!important;border-color:#86efac!important}.yts-no{background:#ffe4e6!important;border-color:#fda4af!important}
 </style>
 </head>
 <body>
@@ -434,6 +441,8 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin:24px 0 8px}
 <!-- فيديوهات التمارين -->
 <section class="view" id="v-ex">
   <div class="panel" style="margin-bottom:6px"><h2 class="title">🎬 فيديوهات التمارين</h2><p class="muted">رسوم متحركة لطالبة تؤدي كل تمرين خطوة بخطوة، ومعها 📺 مقاطع يوتيوب قصيرة للأطفال — اعرضيها على السبورة قبل التطبيق في الساحة</p></div>
+  <div class="panel" style="margin:10px 0 6px"><div class="row" style="justify-content:space-between"><h2 class="title">📺 قائمة مقاطع يوتيوب</h2><button class="btn ghost" id="ytTgl">إظهار القائمة ▾</button></div>
+   <div id="ytList" style="display:none;overflow-x:auto;margin-top:8px"></div></div>
   <div id="exGrid"></div>
 </section>
 
@@ -1188,7 +1197,21 @@ function exSetMode(m){exMode=m;const id=exYtId(exYt(exCur.id));$('#exCv').style.
 
 let exCur=null,exT=0,exLast=0,exRaf=null,exPlay=true,exSpd=1,exLoop0=0,exLoopSeen=-1,exStepSeen=-1;
 function exForLesson(i){const f=lessonF(i);return EX.filter(e=>e.les.includes(f))}
-function renderExGrid(){const box=$('#exGrid');if(!box)return;const mine=exForLesson(curLesson()).map(e=>e.id);
+
+function renderYtList(){const box=$('#ytList');if(!box)return;S.ytSt=S.ytSt||{};S.ytN=S.ytN||{};
+ const wk=e=>e.g==='إحماء'?'إحماء':e.g.replace('الأسبوع ','');
+ const ST=[['','لم أشاهده بعد'],['ok','مناسب ✅'],['no','غير مناسب ❌']];
+ const n=EX.filter(e=>exYt(e.id)).length,ok=EX.filter(e=>S.ytSt[e.id]==='ok').length;
+ box.innerHTML=`<p class="muted" style="margin-bottom:6px">${n} مهارات لها مقطع · ${ok} شاهدتِها ووجدتِها مناسبة · اضغطي اسم المهارة لتشغيل مقطعها هنا</p>
+ <table class="ytt"><thead><tr><th>المهارة</th><th>الأسبوع</th><th>المقطع</th><th style="min-width:150px">الحالة</th><th style="min-width:200px">ملاحظات</th></tr></thead><tbody>${EX.map(e=>{const id=exYtId(exYt(e.id)),st=S.ytSt[e.id]||'';
+  return `<tr><td><a href="#" data-yo="${e.id}" style="color:var(--ink)">${e.e} ${e.n}</a></td><td>${wk(e)}</td>
+   <td>${id?`<a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">↗️ يوتيوب</a>`:'<span class="muted">لا يوجد مقطع</span>'}</td>
+   <td>${id?`<select data-ys="${e.id}" class="${st==='ok'?'yts-ok':st==='no'?'yts-no':''}">${ST.map(([v,t])=>`<option value="${v}" ${v===st?'selected':''}>${t}</option>`).join('')}</select>`:'<span class="muted">بالرسوم المتحركة فقط</span>'}</td>
+   <td><input data-yn="${e.id}" value="${(S.ytN[e.id]||'').replace(/"/g,'&quot;')}" placeholder="اكتبي ملاحظتك..."></td></tr>`}).join('')}</tbody></table>`;
+ $$('#ytList [data-yo]').forEach(a=>a.onclick=ev=>{ev.preventDefault();exOpen(a.dataset.yo);if(exYt(a.dataset.yo))exSetMode('yt')});
+ $$('#ytList [data-ys]').forEach(x=>x.onchange=()=>{if(x.value)S.ytSt[x.dataset.ys]=x.value;else delete S.ytSt[x.dataset.ys];save();renderYtList()});
+ $$('#ytList [data-yn]').forEach(x=>x.onchange=()=>{const v=x.value.trim();if(v)S.ytN[x.dataset.yn]=v;else delete S.ytN[x.dataset.yn];save();toast('✅ حُفظت الملاحظة')})}
+function renderExGrid(){renderYtList();const box=$('#exGrid');if(!box)return;const mine=exForLesson(curLesson()).map(e=>e.id);
  const card=e=>`<div class="game ex-card" data-ex="${e.id}" style="border-color:${mine.includes(e.id)?'#ff6fae':'#c9b6f2'}"><span class="tag" style="background:${e.g==='إحماء'?'#38bdf8':'#a46cf5'}">${e.g}</span>${mine.includes(e.id)?'<span class="tag" style="background:#ff6fae;left:auto;right:12px">درس الأسبوع</span>':''}<canvas class="ex-th" width="320" height="180"></canvas><h3 class="fun" style="margin-top:8px">${e.e} ${e.n}</h3>${exYt(e.id)?'<span class="chip" style="background:#ffe4e6;color:#be123c">📺 مع مقطع يوتيوب</span>':''}<p class="muted">${e.steps.length} خطوات · كرري ${e.reps} مرات</p></div>`;
  const les=EX.filter(e=>mine.includes(e.id)),warm=EX.filter(e=>e.g==='إحماء'&&!mine.includes(e.id)),rest=EX.filter(e=>e.g!=='إحماء'&&!mine.includes(e.id));
  box.innerHTML=(les.length?`<h2 class="sec fun">⭐ تمارين درس الأسبوع</h2><div class="games">${les.map(card).join('')}</div>`:'')+`<h2 class="sec fun">🔥 تمارين الإحماء</h2><div class="games">${warm.map(card).join('')}</div><h2 class="sec fun">🤸‍♀️ مهارات الدروس</h2><div class="games">${rest.map(card).join('')}</div>`;
@@ -1305,6 +1328,7 @@ function renderLesson(){const i=curLesson(),L=LESSONS[i];
 $('#lbQz').onclick=lqOpen;
 $('#lbEx').onclick=()=>{const l=exForLesson(curLesson());go('ex');if(l.length)exOpen(l[l.length-1].id)};
 $$('#exTabs button').forEach(b=>b.onclick=()=>{exSetMode(b.dataset.m);SFX.click()});
+$('#ytTgl').onclick=()=>{const l=$('#ytList'),o=l.style.display==='none';l.style.display=o?'':'none';$('#ytTgl').textContent=o?'إخفاء القائمة ▴':'إظهار القائمة ▾';if(o)renderYtList()};
 $('#exYtEdit').onclick=()=>{const cur=exYt(exCur.id);const u=prompt('ألصقي رابط مقطع يوتيوب لتمرين «'+exCur.n+'»\n(اتركيه فارغًا للرجوع للمقطع المقترح)',cur?'https://youtu.be/'+exYtId(cur):'');if(u===null)return;S.yt=S.yt||{};if(!u.trim())delete S.yt[exCur.id];else{const id=exYtId(u.trim());if(!id){toast('الرابط غير صحيح — انسخيه من زر المشاركة في يوتيوب');return}S.yt[exCur.id]=id}save();exSetMode('yt');renderExGrid();toast('✅ تم حفظ المقطع')};
 $('#lbYt').onclick=()=>{const l=exForLesson(curLesson()).filter(e=>exYt(e.id));go('ex');if(l.length){exOpen(l[l.length-1].id);exSetMode('yt')}else toast('لا يوجد مقطع يوتيوب لهذا الدرس — أضيفيه من صفحة الفيديوهات')};
 $('#exPlay').onclick=()=>{exPlay=!exPlay;$('#exPlay').textContent=exPlay?'⏸️ إيقاف':'▶️ تشغيل';SFX.click()};
