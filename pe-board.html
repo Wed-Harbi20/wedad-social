@@ -184,11 +184,68 @@ textarea{width:100%;min-height:260px;border-radius:16px;border:2px solid var(--p
 .les h3{font-size:17px;margin:8px 0 4px;line-height:1.35}
 .ans{background:#fff;border-radius:16px;padding:10px 16px;font-weight:800;color:#0b7fae;border:2px dashed var(--sky)}
 footer{text-align:center;color:var(--muted);font-size:13px;margin:24px 0 8px}
+/* ===== مسابقة الدرس (شاشة كاملة) ===== */
+#lq{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;color:#fff;
+  background:radial-gradient(circle at 15% 10%,#7c3aed 0,transparent 45%),radial-gradient(circle at 85% 90%,#db2777 0,transparent 45%),linear-gradient(135deg,#2e1065,#4c1d95 55%,#831843);overflow:auto}
+#lq.on{display:flex}
+#lq .stripe{height:6px;background:repeating-linear-gradient(90deg,#ff6fae 0 22px,#38bdf8 22px 44px,#ffb020 44px 66px,#a46cf5 66px 88px)}
+.lq-top{display:flex;align-items:center;gap:10px;padding:14px 22px;flex-wrap:wrap}
+.lq-top h2{font-family:'Baloo Bhaijaan 2';font-size:22px;font-weight:800;margin-inline-end:auto}
+.lq-top h2 small{display:block;font-family:Tajawal;font-size:13px;font-weight:500;opacity:.85;margin-top:2px}
+.qb{border:none;border-radius:14px;height:44px;padding:0 18px;font-weight:800;font-size:15px;background:rgba(255,255,255,.14);color:#fff;display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-family:Tajawal}
+.qb:hover{background:rgba(255,255,255,.24)}.qb.w{background:#fff;color:#4c1d95}.qb.y{background:#fbbf24;color:#3b0764}
+.qb.big{height:56px;padding:0 28px;font-size:18px;border-radius:16px}.qb.on{background:#fff;color:#4c1d95}
+.lq-body{flex:1;width:100%;max-width:1200px;margin:0 auto;padding:6px 22px 28px;display:flex;flex-direction:column}
+.lq-les{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:10px}
+.lq-l{border:1px solid rgba(255,255,255,.18);text-align:start;border-radius:22px;padding:16px;background:rgba(255,255,255,.1);color:#fff;position:relative;cursor:pointer;font-family:Tajawal;transition:.2s}
+.lq-l:hover{transform:translateY(-4px);background:rgba(255,255,255,.18)}
+.lq-l .n{font-size:13px;opacity:.8;font-weight:700;margin-top:26px}.lq-l .t{font-family:'Baloo Bhaijaan 2';font-size:18px;font-weight:700;margin-top:2px;line-height:1.4}
+.lq-l .c{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.2);border-radius:10px;padding:3px 10px;font-size:12.5px;font-weight:800}
+.lq-l.cur{outline:3px solid #fbbf24}.lq-l.all{background:linear-gradient(135deg,#fbbf24,#f472b6);color:#3b0764;border:none}
+.lq-set{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px;font-weight:800}
+.lq-set .qb{height:38px;padding:0 14px}
+.lq-stage{display:grid;grid-template-columns:250px 1fr;gap:20px;align-items:start;margin-top:6px}
+.lq-who{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:24px;padding:20px 14px;text-align:center}
+.lq-who .ws{font-size:13px;opacity:.85;margin-bottom:12px}
+.lq-who .av{width:96px;height:96px;font-size:54px;margin:0 auto;border-radius:50%;border:4px solid rgba(255,255,255,.6);display:grid;place-items:center;background:rgba(255,255,255,.2)}
+.lq-who .wn{font-family:'Baloo Bhaijaan 2';font-size:24px;font-weight:800;margin-top:12px;min-height:60px;display:flex;align-items:center;justify-content:center}
+.lq-who .qb{width:100%;justify-content:center;margin-top:8px}
+.lq-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-weight:800}
+.lq-meta .pill{background:rgba(255,255,255,.16);border-radius:999px;padding:6px 14px;font-size:14px}
+.lq-card{background:#fff;color:#1e1537;border-radius:26px;padding:26px 28px;min-height:150px;display:flex;align-items:center;justify-content:center;gap:14px;text-align:center;font-family:'Baloo Bhaijaan 2';font-size:clamp(24px,3vw,38px);font-weight:800;line-height:1.5;box-shadow:0 20px 50px -20px rgba(0,0,0,.6)}
+.lq-card .say{border:none;background:#f3e8ff;border-radius:14px;font-size:24px;width:48px;height:48px;flex-shrink:0;cursor:pointer}
+.lq-tm{display:flex;align-items:center;gap:12px;margin:14px 0}
+.lq-bar{position:relative;flex:1;height:14px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}
+.lq-bar i{position:absolute;inset:0 auto 0 0;width:100%;background:linear-gradient(90deg,#34d399,#fbbf24,#f472b6);border-radius:9px;transition:width .1s linear}
+.lq-bar.low i{background:#ef4444}
+.lq-sec{font-family:'Baloo Bhaijaan 2';font-weight:800;font-size:34px;min-width:60px;text-align:center}
+.lq-sec.low{color:#fca5a5;animation:lqp 1s infinite}@keyframes lqp{50%{transform:scale(1.25)}}
+.lq-opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lq-o{border:none;border-radius:20px;min-height:88px;padding:14px 18px;color:#fff;font-family:Tajawal;font-size:clamp(18px,2vw,25px);font-weight:800;display:flex;align-items:center;gap:14px;text-align:start;cursor:pointer;transition:transform .15s,opacity .3s,filter .3s;box-shadow:0 8px 0 rgba(0,0,0,.22)}
+.lq-o:active{transform:translateY(2px);box-shadow:0 3px 0 rgba(0,0,0,.22)}
+.lq-o .k{width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.25);display:grid;place-items:center;font-size:21px;flex-shrink:0}
+.lq-o.c0{background:#e11d48}.lq-o.c1{background:#2563eb}.lq-o.c2{background:#d97706}.lq-o.c3{background:#059669}
+.lq-o.tt{background:#059669}.lq-o.tf{background:#e11d48}
+.lq-opts.done .lq-o{opacity:.35;filter:grayscale(.6);cursor:default}
+.lq-opts.done .lq-o.right{opacity:1;filter:none;outline:5px solid #fff;transform:scale(1.03)}
+.lq-opts.done .lq-o.right::after{content:"✓";margin-inline-start:auto;font-size:32px}
+.lq-opts.done .lq-o.wrong{opacity:1;filter:none;animation:lqs .45s}
+.lq-opts.done .lq-o.wrong::after{content:"✗";margin-inline-start:auto;font-size:32px}
+@keyframes lqs{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.lq-ver{text-align:center;font-family:'Baloo Bhaijaan 2';font-size:clamp(22px,3vw,34px);font-weight:800;margin:16px 0 4px;min-height:44px}
+.lq-ctl{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.lq-end{text-align:center;margin:auto;max-width:640px}
+.lq-end .big{font-size:84px}.lq-end h3{font-family:'Baloo Bhaijaan 2';font-size:36px;margin:8px 0}
+.lq-end ol{text-align:start;background:rgba(255,255,255,.1);border-radius:18px;padding:14px 40px 14px 18px;line-height:2.1;font-weight:800;margin:16px 0;font-size:19px}
+@media (max-width:820px){.lq-stage{grid-template-columns:1fr}.lq-opts{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="bubbles" id="bubbles"></div>
 <canvas id="confetti"></canvas>
+<div id="lq"><div class="stripe"></div><div class="lq-top"><h2 id="lqTitle">🏆 مسابقة الدرس</h2>
+ <button class="qb" id="lqBack">📚 الدروس</button><button class="qb" id="lqFs">📺 ملء الشاشة</button><button class="qb w" id="lqX">✕ إغلاق</button></div>
+ <div class="lq-body" id="lqBody"></div></div>
 <div class="wrap">
 
 <header>
@@ -840,97 +897,98 @@ function playReview(mode){const i=curLesson(),L=LESSONS[i],R=reviewOf(i);if(!R)r
   $('#rvSpin').click()}
 }
 
-/* ===================== مسابقة الدرس ===================== */
-const QZ_CFG={who:'st',scope:'lesson',n:10,t:20,pick:[]};
-function qzBank(scope){const i=curLesson(),idx=scope==='all'?LESSONS.map((l,k)=>k).filter(k=>k<=i&&reviewOf(k)):[i];
- const out=[];idx.forEach(k=>{const R=reviewOf(k);if(!R)return;const tag='الأسبوع '+LESSONS[k].w;
-  R.mc.forEach(([q,o])=>out.push({k:'mc',q,opts:shuffle(o),ans:o[0],tag}));
-  R.tf.forEach(([q,v])=>out.push({k:'tf',q,opts:['صح ✅','خطأ ❌'],ans:v?'صح ✅':'خطأ ❌',tag}));
-  (R.oq||[]).forEach(([q,a])=>out.push({k:'oq',q,ans:a,tag}))});return shuffle(out)}
-function renderQuizCard(){const box=$('#quizCard');if(!box)return;const i=curLesson(),R=reviewOf(i);$('#quizSec').style.display=R?'':'none';$('#lbQz').style.display=R?'':'none';if(!R)return;
- const n=qzBank('lesson').length,last=(S.qz||[]).slice(-3).reverse();
- box.innerHTML='';const d=document.createElement('div');d.className='game';d.style.borderColor='#ffb02088';d.style.gridColumn='1/-1';
- d.innerHTML=`<span class="tag" style="background:#ffb020">مسابقة · الأسبوع ${LESSONS[i].w}</span><div class="ge">🏆</div><h3 class="fun">مسابقة نجمات الحركة</h3><p style="font-weight:700;color:#0b7fae">${LESSONS[i].t}</p>
-  <p class="muted">${n} سؤالًا من معلومات الدرس نفسه · متسابقات أو فرق · مؤقت لكل سؤال · نقاط سرعة ⚡ · وسيلة مساعدة «حذف إجابتين» ✂️ · فرصة سرقة السؤال 🙋 · منصة تتويج ونجوم للفائزات</p>
-  ${last.length?`<p style="margin-top:8px;font-weight:800">🏅 آخر الفائزات: ${last.map(r=>r.w+' <span class="muted">('+r.l+')</span>').join(' · ')}</p>`:''}`;
- d.onclick=qzSetup;box.appendChild(d)}
-function qzSetup(){const i=curLesson(),L=LESSONS[i],C=QZ_CFG;const pres=present();C.pick=C.pick.filter(x=>pres.includes(x));
- const seg=(key,opts)=>opts.map(([v,t])=>`<button class="btn ${C[key]===v?'purple':'ghost'}" data-k="${key}" data-v="${v}">${t}</button>`).join('');
- showPlay(rvHead('🏆 مسابقة نجمات الحركة')+`<p class="muted" style="text-align:center;margin-top:6px">📚 ${L.t}</p>
-  <div class="panel" style="margin-top:12px;display:grid;gap:14px">
-   <div class="row"><b style="min-width:120px">👭 المتسابقات:</b>${seg('who',[['st','طالبات'],['tm','فرق']])}</div>
-   <div id="qzWho"></div>
-   <div class="row"><b style="min-width:120px">📚 الأسئلة من:</b>${seg('scope',[['lesson','درس اليوم'],['all','كل الدروس حتى الآن']])}</div>
-   <div class="row"><b style="min-width:120px">🔢 عدد الأسئلة:</b>${seg('n',[[6,'٦'],[10,'١٠'],[15,'١٥'],[99,'الكل']])}</div>
-   <div class="row"><b style="min-width:120px">⏱️ وقت السؤال:</b>${seg('t',[[15,'١٥ ث'],[20,'٢٠ ث'],[30,'٣٠ ث'],[0,'بلا وقت']])}</div>
-   <div class="row" style="justify-content:center"><button class="btn pink big" id="qzGo">🚀 ابدئي المسابقة</button></div></div>`);
- $$('#gamePlay [data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;C[k]=isNaN(+v)?v:+v;SFX.click();qzSetup()});
- const w=$('#qzWho');
- if(C.who==='tm'){w.innerHTML=S.teams.length>=2?`<p class="muted">سيتنافس ${S.teams.length} فرق من صفحة «الفرق»: ${S.teams.map((m,j)=>TEAMS[j].e+' '+TEAMS[j].n+' ('+m.length+')').join(' · ')}</p>`
-   :`<p class="muted">لم تُقسَّم الفرق بعد — سيتنافس 🌸 الفريق الوردي و💧 الفريق السماوي (بدون منح نجوم). <button class="btn sky" id="qzMk">👯‍♀️ قسّمي الفرق أولًا</button></p>`;
-  const mk=$('#qzMk');if(mk)mk.onclick=()=>go('teams')}
- else{w.innerHTML=`<p class="muted" style="margin-bottom:6px">اختاري من ٢ إلى ٦ متسابقات (المختارات: <b id="qzCnt">${C.pick.length}</b>) <button class="btn sky" id="qzRnd">🎲 ٤ عشوائيًا</button> <button class="btn ghost" id="qzClr">مسح</button></p>
-   <div class="row" style="gap:6px">${pres.map(x=>`<button class="btn ${C.pick.includes(x)?'pink':'ghost'}" data-st="${x}" style="padding:8px 12px">${S.students[x].av} ${S.students[x].name}</button>`).join('')||'<span class="muted">لا توجد طالبات حاضرات</span>'}</div>`;
-  $$('#qzWho [data-st]').forEach(b=>b.onclick=()=>{const x=+b.dataset.st,j=C.pick.indexOf(x);if(j>=0)C.pick.splice(j,1);else if(C.pick.length<6)C.pick.push(x);else{toast('الحد الأقصى ٦ متسابقات');return}SFX.click();qzSetup()});
-  $('#qzRnd').onclick=()=>{C.pick=shuffle(pres).slice(0,Math.min(4,pres.length));SFX.up();qzSetup()};$('#qzClr').onclick=()=>{C.pick=[];qzSetup()}}
- $('#qzGo').onclick=()=>{let P;
-  if(C.who==='tm')P=(S.teams.length>=2?S.teams.map((m,j)=>({e:TEAMS[j].e,n:TEAMS[j].n,c:TEAMS[j].c,mem:m})):[0,1].map(j=>({e:TEAMS[j].e,n:TEAMS[j].n,c:TEAMS[j].c,mem:[]})));
-  else{if(C.pick.length<2){toast('اختاري متسابقتين على الأقل');return}const cl=['#ff6fae','#38bdf8','#a46cf5','#ffb020','#2ecc8f','#ff7a59'];P=C.pick.map((x,j)=>({e:S.students[x].av,n:S.students[x].name,c:cl[j%6],mem:[x]}))}
-  const Q=qzBank(C.scope).slice(0,C.n);if(!Q.length){toast('لا توجد أسئلة لهذا الدرس');return}qzPlay(P,Q)}}
-function qzPlay(P,Q){const C=QZ_CFG,L=LESSONS[curLesson()];P.forEach(p=>{p.sc=0;p.ok=0;p.fifty=true});let k=-1,turn=-1,stealer=null,phase='q',left=0,raf=null,lastT=0,tries=[];
- showPlay(rvHead('🏆 مسابقة نجمات الحركة')+`<div class="row" id="qzSc" style="justify-content:center;margin:10px 0"></div>
-  <div style="height:14px;background:#f1e9ff;border-radius:10px;overflow:hidden;margin:0 auto 10px;max-width:900px"><i id="qzBar" style="display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff6fae,#38bdf8);transition:width .1s linear"></i></div>
-  <div class="stage" style="min-height:330px"><div class="row" style="justify-content:center;gap:10px"><span class="chip" id="qzN"></span><span class="chip" id="qzTag" style="color:#0b7fae"></span><span class="chip" id="qzT" style="color:var(--pink);font-size:22px"></span></div>
-   <div class="fun" id="qzTurn" style="font-size:24px;font-weight:800"></div><div class="ch-card" id="qzQ" style="font-size:clamp(26px,4vw,44px)"></div>
-   <div id="qzO" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;width:100%;max-width:900px"></div><div id="qzMsg" class="big-name" style="min-height:40px;font-size:clamp(20px,3vw,30px)"></div></div>
-  <div class="row" style="justify-content:center;margin-top:14px"><button class="btn ghost big" id="qzFifty">✂️ حذف إجابتين</button><button class="btn sky big" id="qzSteal">🙋 فرصة للمتسابقة التالية</button><button class="btn sky big" id="qzShow">👀 الإجابة</button><button class="btn purple big" id="qzNext">التالي ⬅️</button></div>`);
- const colors=['#ff6fae','#38bdf8','#a46cf5','#ffb020'];
- const drawSc=()=>{$('#qzSc').innerHTML=P.map((p,j)=>`<span class="chip" style="font-size:20px;border:3px solid ${j===(stealer??turn)&&phase==='q'?p.c:'transparent'};color:${p.c}">${p.e} ${p.n}: ${p.sc}</span>`).join('')};
- const stopT=()=>{cancelAnimationFrame(raf);raf=null};
- const tick=n=>{if(phase!=='q'){stopT();return}const prev=Math.ceil(left);left-=(n-lastT)/1000;lastT=n;if(Math.ceil(left)!==prev&&Math.ceil(left)<=5&&left>0)SFX.tick();
-  $('#qzBar').style.width=Math.max(0,left/C.t*100)+'%';$('#qzT').textContent='⏱️ '+Math.max(0,Math.ceil(left));if(left<=0){timeUp();return}raf=requestAnimationFrame(tick)};
- const startT=()=>{stopT();if(!C.t){$('#qzBar').style.width='100%';$('#qzT').textContent='';return}left=C.t;lastT=performance.now();raf=requestAnimationFrame(tick)};
- const cur=()=>stealer??turn;
- const btns=()=>{const it=Q[k];$('#qzFifty').style.display=phase==='q'&&it.k==='mc'&&it.opts.length>2&&P[cur()].fifty&&stealer==null?'':'none';
-  $('#qzSteal').style.display=phase==='wrong'&&P.length>1&&stealer==null&&it.k==='mc'?'':'none';$('#qzShow').style.display=phase==='done'?'none':'';};
- const reveal=(msg)=>{phase='done';stopT();const it=Q[k];
-  if(it.k==='oq')$('#qzO').innerHTML=`<div class="ans" style="grid-column:1/-1;font-size:24px">✅ ${it.ans}</div>`;
-  else $$('#qzO [data-o]').forEach(x=>{if(it.opts[+x.dataset.o]===it.ans){x.style.background='#2ecc8f';x.style.opacity='1';if(!x.textContent.includes('✅'))x.textContent='✅ '+x.textContent}else x.style.opacity='.4';x.disabled=true});
-  if(msg!=null)$('#qzMsg').innerHTML=msg;drawSc();btns();$('#qzNext').textContent=k>=Q.length-1?'🏁 النتيجة':'التالي ⬅️'};
- const award=(j,pts)=>{P[j].sc+=pts;P[j].ok++;SFX.big();confetti(70);floatAt($('#qzQ'),'+'+pts,P[j].c)};
- const answer=(j,right)=>{const fast=C.t&&left>C.t/2;
-  if(right){const pts=stealer!=null?5:10+(fast?5:0);award(j,pts);reveal(`🎉 أحسنتِ يا ${P[j].e} ${P[j].n}! +${pts}${fast&&stealer==null?' (⚡ سرعة)':''}`)}
-  else{SFX.down();if(stealer==null&&Q[k].k==='mc'&&P.length>1){phase='wrong';stopT();$('#qzMsg').innerHTML='💡 إجابة غير صحيحة — يمكن للمتسابقة التالية أن تحاول';btns()}else reveal('💡 الإجابة الصحيحة باللون الأخضر')}};
- const timeUp=()=>{stopT();SFX.whistle();if(stealer==null&&Q[k].k==='mc'&&P.length>1){phase='wrong';$('#qzMsg').innerHTML='⏰ انتهى الوقت! — فرصة للمتسابقة التالية';btns()}else reveal('⏰ انتهى الوقت!')};
- const drawOpts=()=>{const it=Q[k];
-  if(it.k==='oq'){$('#qzO').innerHTML=`<p class="muted" style="grid-column:1/-1">سؤال شفهي: تجيب المتسابقة بصوتها، ثم تحكم المعلمة</p><button class="btn big" id="qzY" style="background:#2ecc8f">✅ إجابة صحيحة</button><button class="btn big" id="qzX" style="background:#ff5c74">❌ غير صحيحة</button>`;
-   $('#qzY').onclick=()=>phase==='q'&&answer(cur(),true);$('#qzX').onclick=()=>phase==='q'&&answer(cur(),false);return}
-  $('#qzO').innerHTML=it.opts.map((o,j)=>`<button class="btn big" data-o="${j}" style="background:${colors[j%4]};font-size:22px;padding:18px">${o}</button>`).join('');
-  $$('#qzO [data-o]').forEach(b=>b.onclick=()=>{if(phase!=='q'||b.disabled)return;const o=it.opts[+b.dataset.o];
-   if(o===it.ans)answer(cur(),true);else{b.disabled=true;b.style.background='#ff5c74';b.style.opacity='.55';answer(cur(),false)}})};
- const next=()=>{stopT();if(k>=Q.length-1){finish();return}k++;turn=(turn+1)%P.length;stealer=null;phase='q';
-  const it=Q[k];$('#qzN').textContent=`السؤال ${k+1} من ${Q.length}`;$('#qzTag').textContent=(C.scope==='all'?'📚 '+it.tag:'📚 '+L.t);
-  $('#qzTurn').innerHTML=`<span style="color:${P[turn].c}">دور ${P[turn].e} ${P[turn].n}</span>`;$('#qzQ').textContent=(it.k==='tf'?'صح أم خطأ: ':'')+it.q;$('#qzMsg').textContent='';
-  drawOpts();drawSc();btns();$('#qzNext').textContent='تخطي ⬅️';SFX.up();startT()};
- $('#qzFifty').onclick=()=>{const it=Q[k];if(phase!=='q'||it.k!=='mc')return;P[cur()].fifty=false;let rm=0;
-  shuffle($$('#qzO [data-o]')).forEach(x=>{if(rm<it.opts.length-2&&it.opts[+x.dataset.o]!==it.ans&&!x.disabled){x.disabled=true;x.style.opacity='.15';rm++}});SFX.click();btns()};
- $('#qzSteal').onclick=()=>{if(phase!=='wrong')return;stealer=(turn+1)%P.length;phase='q';$('#qzTurn').innerHTML=`🙋 فرصة لـ <span style="color:${P[stealer].c}">${P[stealer].e} ${P[stealer].n}</span> (٥ نقاط)`;$('#qzMsg').textContent='';drawSc();btns();SFX.up();startT()};
- $('#qzShow').onclick=()=>{SFX.up();reveal('👀 الإجابة الصحيحة')};$('#qzNext').onclick=next;
- const finish=()=>{stopT();const R=P.map((p,j)=>j).sort((a,b)=>P[b].sc-P[a].sc);const medal=['🥇','🥈','🥉'];
-  const top=P[R[0]],tie=P.filter(p=>p.sc===top.sc).length>1;
-  S.qz=(S.qz||[]).concat([{d:today(),l:'الأسبوع '+L.w,w:top.sc?(tie?P.filter(p=>p.sc===top.sc).map(p=>p.n).join(' و '):top.e+' '+top.n):'—'}]).slice(-20);save();
-  const RK=R.map((j,pos)=>R.findIndex(x=>P[x].sc===P[j].sc));const pod=[R[1],R[0],R[2]].filter(x=>x!=null).map(j=>{const pl=RK[R.indexOf(j)],h=[210,150,110][pl];return `<div style="text-align:center;flex:1;max-width:220px"><div style="font-size:54px">${P[j].e}</div><div class="fun" style="font-weight:800;font-size:22px;color:${P[j].c}">${P[j].n}</div><div style="font-weight:800">${P[j].sc} نقطة · ${P[j].ok} صحيحة</div>
-   <div style="height:${h}px;background:linear-gradient(${P[j].c},${P[j].c}99);border-radius:18px 18px 0 0;margin-top:6px;display:grid;place-items:center;font-size:56px">${medal[pl]}</div></div>`}).join('');
-  const canGive=P.some(p=>p.mem.length)&&top.sc>0;
-  showPlay(rvHead('🏆 منصة التتويج')+`<p class="muted" style="text-align:center">📚 ${L.t} · ${Q.length} أسئلة</p>
-   <div class="fun" style="text-align:center;font-size:clamp(26px,4vw,40px);font-weight:800;margin:10px 0">${top.sc?(tie?'🤝 تعادل رائع!':'🎉 البطلة: '+top.e+' '+top.n):'💪 أحسنتن المحاولة!'}</div>
-   <div style="display:flex;align-items:flex-end;justify-content:center;gap:14px;margin:16px 0">${pod}</div>
-   ${R.length>3?`<p style="text-align:center;font-weight:700">${R.slice(3).map(j=>P[j].e+' '+P[j].n+': '+P[j].sc).join(' · ')}</p>`:''}
-   <div class="row" style="justify-content:center;margin-top:14px">${canGive?'<button class="btn pink big" id="qzGive">⭐ امنحي النجوم: الأولى +٣ · الثانية +٢ · الثالثة +١</button>':''}<button class="btn purple big" id="qzAgain">🔁 مسابقة جديدة</button></div>`);
-  SFX.fanfare();confetti(300);
-  const gv=$('#qzGive');if(gv)gv.onclick=()=>{let rank=0,prev=null;R.forEach((j,pos)=>{if(P[j].sc!==prev){rank=pos;prev=P[j].sc}const add=P[j].sc>0?[3,2,1][rank]||0:0;if(add)P[j].mem.forEach(x=>S.students[x].pts+=add)});save();renderAll();SFX.big();toast('⭐ تم منح النجوم للفائزات');gv.remove()};
-  $('#qzAgain').onclick=qzSetup;renderQuizCard()};
- gameStop=stopT;next()}
+const QB={"1": [["ما عناصر اللياقة الحركية؟", "الرشاقة والمرونة والاتزان والتوافق", "الأكل والنوم والجلوس", "الرسم والكتابة والقراءة", "الغناء والتصفيق"], ["الوقوف على قدم واحدة دون أن أسقط يدل على:", "⚖️ الاتزان", "🏃‍♀️ السرعة", "😴 الراحة", "🎨 الرسم"], ["لمس أصابع القدمين والرجلان مستقيمتان يدل على:", "🤸‍♀️ المرونة", "⚖️ الاتزان", "🏃‍♀️ السرعة", "💪 القوة"], ["الجري المتعرج بين الأقماع يدل على:", "🐇 الرشاقة", "😴 النوم", "🍎 الغذاء", "⚖️ الاتزان فقط"], ["ماذا نفعل قبل أن نبدأ النشاط؟", "🔥 الإحماء", "🍭 أكل الحلوى", "🛌 النوم", "🏃‍♀️ الجري بأقصى سرعة"], ["لماذا نقوم بالإحماء؟", "لنجهز عضلاتنا ونحميها من الإصابة", "لنشعر بالنعاس", "لنتأخر عن الحصة", "لا فائدة منه"], ["الرشاقة هي تغيير الاتجاه بسرعة", true], ["المرونة تعني أن أجري بسرعة فقط", false], ["أبدأ النشاط مباشرة دون إحماء", false], ["التوافق من عناصر اللياقة الحركية", true]], "2": [["ماذا يحدث لتنفسي عندما أجري؟", "💨 يصبح أسرع", "🐢 يصبح أبطأ", "⛔ يتوقف", "لا يتغير أبدًا"], ["ماذا يحدث لنبضات قلبي عندما ألعب بنشاط؟", "❤️ تزداد", "تقل كثيرًا", "تتوقف", "لا تتغير"], ["ماذا ألبس في الجو الحار؟", "👕 ملابس قطنية فاتحة", "🧥 معطف صوف", "🧤 قفازات", "🧣 وشاح ثقيل"], ["ماذا ألبس على رأسي تحت الشمس؟", "🧢 قبعة", "🎧 سماعات", "🧤 قفازات", "لا شيء أبدًا"], ["متى أشرب الماء؟", "💧 قبل النشاط وأثناءه وبعده", "بعد أسبوع", "لا أشرب الماء", "عند النوم فقط"], ["أين أرتاح إذا تعبت في الحر؟", "🌳 في الظل", "☀️ تحت الشمس", "🚗 في سيارة مغلقة", "أستمر في الجري"], ["عندما أجري يصبح تنفسي أسرع", true], ["في الجو الحار ألبس ملابس ثقيلة داكنة", false], ["أشرب الماء لأعوّض العرق", true], ["قلبي ينبض أبطأ عندما أجري", false]], "3": [["ماذا ألبس في الجو البارد؟", "🧥 جاكيت وملابس دافئة", "👙 ملابس البحر", "👕 ملابس خفيفة فقط", "🩴 نعال"], ["ما الذي يحمي يديّ من البرد؟", "🧤 القفازات", "🧢 القبعة", "👟 الحذاء", "🕶️ النظارة"], ["كيف ألبس في البرد؟", "طبقات بعضها فوق بعض", "قطعة واحدة رقيقة", "بلا ملابس رياضية", "ملابس مبللة"], ["إذا شعرت بالحرارة وأنا ألبس طبقات:", "أخلع الطبقة الزائدة", "ألبس طبقة أخرى", "أجري أسرع", "أنام"], ["لماذا نأكل الغذاء الصحي؟", "⚡ يعطينا الطاقة والقوة", "😴 يجعلنا نتعب", "🤒 يمرضنا", "لا فائدة منه"], ["أي هذه غذاء صحي؟", "🥕 الجزر", "🍭 المصاصة", "🥤 المشروب الغازي", "🍟 رقائق البطاطس"], ["في البرد ألبس ملابس دافئة على طبقات", true], ["الغذاء الصحي لا يعطيني طاقة", false], ["الطعام الصحي يساعدني على النمو", true], ["في البرد ألعب بملابس مبللة", false]], "4": [["أي هذه غذاء صحي؟", "🍎 التفاح", "🍬 الحلوى", "🍟 رقائق البطاطس", "🥤 المشروب الغازي"], ["ماذا أشرب أثناء الرياضة؟", "💧 الماء", "🥤 المشروب الغازي", "☕ القهوة", "🧃 العصير المحلّى"], ["أفضل فطور قبل المدرسة:", "🥛🥚 حليب وبيض وخبز", "🍭 حلوى ومشروب غازي", "لا آكل شيئًا", "🍟 بطاطس مقلية"], ["ماذا أفعل قبل الأكل؟", "🧼 أغسل يديّ", "أركض", "أنام", "ألعب بالتراب"], ["أي وجبة خفيفة صحية؟", "🍌 موزة", "🍩 دونات", "🍫 شوكولاتة كثيرة", "🍬 حلويات"], ["أي هذه من الخضار؟", "🥒 الخيار", "🍰 الكعك", "🍕 البيتزا", "🍪 البسكويت"], ["الماء أفضل مشروب أثناء الرياضة", true], ["المشروبات الغازية أفضل من الحليب", false], ["أغسل يديّ قبل الأكل", true], ["الحلويات أفضل غذاء كل يوم", false]], "5": [["في الانزلاق الجانبي يكون جسمي:", "↔️ جانبيًا", "للخلف", "مستلقيًا", "مقلوبًا"], ["كيف تتحرك قدماي في الانزلاق؟", "قدم تنزلق والأخرى تلحقها", "تتقاطعان", "أقفز بالقدمين معًا", "لا تتحركان"], ["أين ذراعاي أثناء الانزلاق؟", "للجانبين للتوازن", "خلف ظهري", "في جيبي", "على رأسي"], ["على أي خطوط ننزلق؟", "مستقيم ومتعرج ومنحنٍ", "على الدرج فقط", "على الحائط", "فوق الطاولة"], ["كيف أسحب الحبل بأمان؟", "💪 ظهري مستقيم وركبتاي مثنيتان", "ظهري منحنٍ", "بيد واحدة", "وأنا أجري للخلف بسرعة"], ["إلى أين أنظر أثناء الانزلاق؟", "👀 إلى الأمام والاتجاه", "إلى الأرض طوال الوقت", "إلى السماء", "أغمض عينيّ"], ["في الانزلاق الجانبي تتقاطع قدماي", false], ["قدم تنزلق والأخرى تلحقها", true], ["عند سحب الحبل يكون ظهري مستقيمًا", true], ["أسحب الحبل وأنا أضحك على زميلتي إذا سقطت", false]], "6": [["كيف أجلس قبل النهوض؟", "🧘‍♀️ جلسة التربيع", "مستلقية على ظهري", "على ركبة واحدة", "على الكرسي"], ["أين ذراعاي عندما أنهض؟", "👐 ممدودتان للأمام", "على الأرض", "خلف ظهري", "فوق رأسي"], ["هل أستند بيديّ على الأرض لأنهض؟", "لا، أنهض دون استناد", "نعم دائمًا", "أستند على زميلتي", "أستند على الحائط"], ["كيف يكون ظهري في جلسة التربيع؟", "مستقيمًا", "منحنيًا جدًا", "مستلقيًا", "مقلوبًا"], ["أين أؤدي هذه الحركة؟", "على أرض نظيفة أو مرتبة", "على الدرج", "فوق الطاولة", "في الشارع"], ["كيف أنهض؟", "ببطء وتوازن", "بسرعة وأسقط", "بالقفز للخلف", "بالزحف"], ["أمدّ ذراعيّ للأمام عندما أنهض", true], ["أستند بيديّ على الأرض لأنهض", false], ["أجلس التربيع وظهري مستقيم", true], ["أؤدي الحركة على الدرج", false]], "7": [["من أين أمرر الكرة باليدين؟", "🫴 من مستوى الصدر", "من فوق الرأس", "من القدم", "من خلف الظهر"], ["كيف أستقبل الكرة؟", "✋ بأصابع مفتوحة", "بيد مغلقة", "برأسي", "بقدمي"], ["ماذا أفعل قبل التمرير؟", "📣 أنادي زميلتي وأنظر إليها", "أغمض عينيّ", "أجري بعيدًا", "أرمي الكرة للأعلى"], ["إلى أين أمرر الكرة؟", "🎯 إلى صدر زميلتي", "إلى وجهها", "إلى الأرض بعيدًا", "إلى السقف"], ["كم يدًا أستخدم في هذا الدرس؟", "🙌 اليدين معًا", "يد واحدة", "لا أستخدم يديّ", "القدمين"], ["بعد أن أمرر الكرة أمدّ ذراعيّ:", "للأمام نحو زميلتي", "للخلف", "للأعلى", "لا أحرّكهما"], ["أمرر الكرة من مستوى الصدر", true], ["أرمي الكرة على وجه زميلتي", false], ["أنادي زميلتي قبل التمرير", true], ["أستقبل الكرة وأصابعي مغلقة", false]], "8": [["ما هو الحجل؟", "🦩 القفز والهبوط على قدم واحدة", "القفز بالقدمين معًا", "المشي على اليدين", "الجري السريع"], ["على كم قدم نحجل؟", "1️⃣ قدم واحدة", "قدمين", "ثلاث أقدام", "لا نستخدم القدمين"], ["في أي اتجاه نحجل؟", "للأمام والخلف والمتعرج", "للأعلى فقط", "لا نتحرك", "على الحائط"], ["بماذا أستعين لأتوازن في الحجل؟", "👐 ذراعيّ", "رأسي", "الحائط", "زميلتي"], ["ماذا أفعل إذا تعبت قدمي؟", "🔄 أبدّل القدم", "أستمر بقوة حتى أسقط", "أجلس على الأرض", "أبكي"], ["كيف أهبط في الحجل؟", "بخفة على مشط القدم", "على كعبي بقوة", "على ركبتي", "على ظهري"], ["في الحجل أقفز وأهبط على القدم نفسها", true], ["في الحجل أقفز بالقدمين معًا", false], ["أستخدم ذراعيّ للتوازن", true], ["أهبط على كعبي بقوة", false]], "9": [["كيف أقف عند الدفع؟", "👣 قدم أمام قدم", "القدمان ملتصقتان", "على قدم واحدة", "جالسة"], ["أين يداي قبل الدفع؟", "أمام صدري", "خلف ظهري", "فوق رأسي", "في جيبي"], ["ماذا ندفع في الدرس؟", "⚽ الكرة أو الأدوات", "زميلتنا", "المعلمة", "الحائط بقوة"], ["كيف أدفع؟", "أمد ذراعيّ بقوة للأمام", "أسحب للخلف", "أدفع برأسي", "بقدمي"], ["ما قاعدة الأمان في الدفع؟", "لا أدفع زميلاتي", "أدفع زميلتي إذا تأخرت", "أدفع بسرعة دون نظر", "لا توجد قاعدة"], ["الدفع الفعّال يكون:", "بقوة الذراعين والجسم معًا", "بإصبع واحد", "بدون حركة", "بالعين"], ["أقف قدمًا أمام قدم عند الدفع", true], ["أدفع زميلتي أثناء اللعب", false], ["أمدّ ذراعيّ بقوة للأمام", true], ["أدفع الأدوات وأنا مغمضة العينين", false]], "10": [["الميزان الأمامي يشبه:", "✈️ الطائرة", "🚗 السيارة", "⚽ الكرة", "🪑 الكرسي"], ["أين ذراعاي في الميزان الأمامي؟", "مفتوحتان جانبًا", "خلف ظهري", "على الأرض", "فوق رأسي ملتصقتان"], ["أين تذهب رجلي المرفوعة؟", "🦵 للخلف", "للأمام", "فوق رأسي", "على الأرض"], ["كم أثبت في الميزان؟", "أعدّ حتى ٥", "ثانية واحدة", "ساعة كاملة", "لا أثبت"], ["أين أؤدي الميزان الأمامي؟", "على المرتبة", "على الطاولة", "على الدرج", "على الكرسي"], ["كيف أنزل رجلي بعد الميزان؟", "ببطء وهدوء", "بسرعة وقوة", "أسقط على الأرض", "أقفز"], ["في الميزان الأمامي أفتح ذراعيّ جانبًا", true], ["أنزل رجلي بسرعة وقوة", false], ["أثبت وأعدّ حتى ٥", true], ["الميزان الأمامي يكون والرجلان على الأرض", false]], "11": [["بأي حاجز نبدأ؟", "المنخفض", "الأعلى", "لا يهم", "لا نقفز"], ["كيف أعبر الحاجز العالي؟", "🙌 أستند بيديّ", "أقفز برأسي", "أركله", "أزحف تحته"], ["كيف أهبط بعد القفز؟", "بثني الركبتين", "برجلين مستقيمتين", "على ظهري", "على يديّ فقط"], ["ماذا أستخدم في القفز؟", "الجسم كله: اليدين والرجلين", "العينين فقط", "رأسي", "لا شيء"], ["ماذا أفعل وأنا أنتظر دوري؟", "أقف بهدوء في الصف", "أدفع زميلتي", "أقفز من مكاني", "أجلس على الحاجز"], ["لماذا نبدأ بالارتفاع المنخفض؟", "لنتعلم بأمان ثم نرفع", "لأنه ممل", "لا سبب", "لنسقط"], ["أهبط وركبتاي مثنيتان", true], ["أبدأ بأعلى حاجز مباشرة", false], ["أنتظر دوري ولا أدفع زميلتي", true], ["أستند بيديّ لأعبر الحاجز العالي", true]], "12": [["أين أؤدي القوس المعكوس؟", "على المرتبة وبوجود المعلمة", "على الإسفلت", "على الكرسي", "على الدرج"], ["ماذا أرفع لأعمل الجسر؟", "الحوض", "رأسي فقط", "يدًا واحدة", "قدمًا واحدة"], ["كيف أستلقي قبل الحركة؟", "على ظهري", "على بطني", "على جنبي", "واقفة"], ["كيف تكون قدماي؟", "على الأرض وركبتاي مثنيتان", "في الهواء", "مستقيمتين", "فوق رأسي"], ["لماذا لا أضغط على رقبتي؟", "حتى لا أتعرض للإصابة", "لأنها جميلة", "لأنها بطيئة", "لا سبب"], ["كيف أنزل من الجسر؟", "ببطء وهدوء", "بسرعة كبيرة", "أسقط مرة واحدة", "أقفز"], ["أؤدي القوس على المرتبة وبوجود المعلمة", true], ["أضغط على رقبتي لأرفع جسمي", false], ["أرفع الحوض إلى الأعلى", true], ["أنزل بسرعة كبيرة", false]], "13": [["أين يدي قبل رمي الكرة؟", "فوق كتفي", "عند ركبتي", "خلف ظهري", "في جيبي"], ["بأي قدم أتقدم عند الرمي؟", "القدم المعاكسة ليدي", "القدم نفسها", "لا أتحرك", "أقفز بالقدمين"], ["كم يدًا أستخدم في هذا الدرس؟", "☝️ يد واحدة", "اليدين", "القدمين", "الرأس"], ["متى أرمي الكرة لزميلتي؟", "عندما تكون مستعدة", "وهي لا تنظر", "وهي بعيدة جدًا", "فوق رأسها عمدًا"], ["إلى أين أنظر وأنا أرمي؟", "👀 إلى زميلتي أو الهدف", "إلى الأرض", "إلى السماء", "أغمض عينيّ"], ["بعد الرمي تتجه يدي:", "نحو الهدف", "للخلف", "تبقى فوق رأسي", "إلى جيبي"], ["أرفع يدي فوق كتفي قبل الرمي", true], ["أتقدم دائمًا بالقدم نفسها التي أرمي بها", false], ["أرمي عندما تكون زميلتي مستعدة", true], ["أرمي الكرة على وجه زميلتي", false]], "14": [["كيف أقف قبل القفز؟", "القدمان معًا", "على قدم واحدة", "مستلقية", "جالسة"], ["كيف أهبط بأمان؟", "على مشط القدم مع ثني الركبتين", "على الكعبين", "على يديّ", "على ظهري"], ["ماذا أفعل بذراعيّ قبل القفز؟", "أرجّحهما", "أضعهما في جيبي", "أثبتهما خلفي", "أغطي عينيّ"], ["لماذا تكون الحواجز خفيفة؟", "لتسقط إذا لمسناها فلا نتأذى", "لأنها جميلة", "لنحملها", "لا سبب"], ["ماذا أفعل قبل أن أبدأ القفز؟", "🔥 الإحماء", "آكل الحلوى", "أنام", "أجري بلا توقف"], ["كيف أكون في الصف؟", "أنتظر دوري بهدوء", "أدفع زميلتي", "أتجاوز الصف", "أقفز على زميلتي"], ["أهبط على مشط القدم مع ثني الركبتين", true], ["أهبط على كعبيّ ورجلاي مستقيمتان", false], ["أرجّح ذراعيّ قبل القفز", true], ["أبدأ بأعلى حاجز مباشرة", false]], "15": [["كيف أرفع الصندوق من الأرض؟", "أثني ركبتيّ وظهري مستقيم", "أنحني بظهري", "أرفعه بإصبع", "أسحبه بقدمي"], ["أين أمسك الثقل؟", "قريبًا من جسمي", "بعيدًا عن جسمي", "فوق رأسي", "خلف ظهري"], ["إذا كان الشيء ثقيلًا جدًا:", "🤝 أطلب المساعدة", "أرفعه وحدي", "أرميه", "أسحبه بقوة"], ["كيف أقف قبل الرفع؟", "القدمان مفتوحتان بعرض الكتفين", "على قدم واحدة", "القدمان متلاصقتان جدًا", "على أصابعي"], ["كيف أنهض بالثقل؟", "بقوة رجليّ ببطء", "بظهري بسرعة", "أقفز", "ألف ظهري"], ["ماذا لا أفعل وأنا أحمل الثقل؟", "ألفّ ظهري", "أنظر للأمام", "أمشي ببطء", "أحمله قريبًا مني"], ["أثني ركبتيّ وظهري مستقيم عند الرفع", true], ["أثني ظهري وأرفع بسرعة", false], ["أمسك الشيء قريبًا من جسمي", true], ["ألفّ ظهري وأنا أحمل", false]], "16": [["بأي جزء أركل الكرة؟", "🦶 باطن القدم", "الكعب", "الركبة", "الرأس"], ["أين أضع قدم الارتكاز؟", "بجانب الكرة", "فوق الكرة", "بعيدًا جدًا", "خلف ظهري"], ["إلى أين أنظر عند الركل؟", "👀 إلى الكرة القادمة", "إلى السماء", "إلى الخلف", "أغمض عينيّ"], ["ماذا ألبس في الحصة؟", "👟 الحذاء الرياضي", "النعال", "الكعب العالي", "حافية"], ["الكرة المتحركة يعني:", "كرة تتدحرج نحوي", "كرة ثابتة", "كرة في الحقيبة", "كرة في الهواء فقط"], ["أين أوجه الكرة؟", "🥅 نحو الهدف أو زميلتي", "نحو وجه زميلتي", "نحو النافذة", "إلى أي مكان"], ["أركل الكرة بباطن القدم", true], ["لا أنظر إلى الكرة عندما أركلها", false], ["ألبس الحذاء الرياضي", true], ["أركل الكرة بركبتي", false]], "17": [["في أي مهارة أقف مثل الطائرة؟", "✈️ الميزان الأمامي", "الركل", "التمرير", "الحجل"], ["في الحجل أقفز على:", "قدم واحدة", "قدمين", "يديّ", "ركبتيّ"], ["كيف أهبط بعد القفز؟", "بثني الركبتين", "برجلين مستقيمتين", "على ظهري", "على رأسي"], ["بأي جزء أركل الكرة المتحركة؟", "باطن القدم", "الكعب", "الركبة", "الرأس"], ["ما معنى الروح الرياضية؟", "أحترم زميلاتي وأشجعهن", "أغضب إذا خسرت", "أسخر من زميلتي", "ألعب وحدي"], ["ماذا أفعل في محطات البطولة؟", "أنتظر دوري وأشجّع فريقي", "أتجاوز الصف", "أدفع زميلتي", "أترك المحطة"], ["أشجّع زميلاتي بروح رياضية", true], ["أتجاوز دوري في المحطات", false], ["في الحجل أقفز على قدم واحدة", true], ["أركل الكرة بركبتي", false]], "18": [["أي هذه من عناصر اللياقة الحركية؟", "⚖️ الاتزان", "😴 النوم", "🍭 الحلوى", "📺 التلفاز"], ["ماذا نشرب أثناء الرياضة؟", "💧 الماء", "🥤 المشروب الغازي", "☕ القهوة", "🧋 العصير المحلّى"], ["بأي جزء نركل الكرة؟", "باطن القدم", "الكعب", "الرأس", "الركبة"], ["كيف أرفع الثقل بطريقة صحيحة؟", "أثني ركبتيّ وظهري مستقيم", "أنحني بظهري", "بيد واحدة بسرعة", "أسحبه برجلي"], ["ماذا ألبس في الجو الحار؟", "ملابس قطنية فاتحة", "معطف", "قفازات", "وشاح"], ["من أين نمرر الكرة باليدين؟", "من مستوى الصدر", "من القدم", "من خلف الظهر", "من فوق الرأس دائمًا"], ["الرشاقة والمرونة من عناصر اللياقة", true], ["الحلويات أفضل غذاء للرياضيات", false], ["أهبط بثني الركبتين", true], ["أرفع الثقل بثني ظهري", false]]};
+
+/* ===================== مسابقة الدرس (شاشة كاملة) ===================== */
+const LQ={les:null,list:[],pos:0,cur:null,who:null,answered:false,left:0,int:null,used:new Set(),hits:{},tries:0,right:0};
+const LQK=['أ','ب','ج','د'],LQN=['','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة','عشرة'];
+const lqAr=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const lqEsc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function lqSec(){return S.lqSec==null?20:S.lqSec}
+let lqVoice=null;function lqPickVoice(){try{const v=speechSynthesis.getVoices();lqVoice=v.find(x=>/^ar[-_]SA/i.test(x.lang))||v.find(x=>/^ar/i.test(x.lang))||null}catch(e){}}
+if('speechSynthesis' in window){lqPickVoice();speechSynthesis.onvoiceschanged=lqPickVoice}
+function lqSay(t,rate=1){if(!S.sound||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';if(lqVoice)u.voice=lqVoice;u.rate=rate;speechSynthesis.speak(u)}catch(e){}}
+function lqBank(n){return QB[n]||[]}
+function lqOpen(){$('#lq').classList.add('on');lqLessons();try{lqSay('مسابقة الدرس')}catch(e){}}
+function lqClose(){lqStop();try{speechSynthesis.cancel()}catch(e){}$('#lq').classList.remove('on');renderQuizCard()}
+function lqStop(){clearInterval(LQ.int);LQ.int=null}
+function lqLessons(){lqStop();LQ.les=null;const cur=curLesson();
+ $('#lqTitle').innerHTML='🏆 مسابقة الدرس<small>اختاري الدرس — الصف الثاني الابتدائي (١)</small>';$('#lqBack').style.display='none';
+ const items=LESSONS.map((l,k)=>[l,k]).filter(([l,k])=>!l.holiday&&lqBank(lessonF(k)).length);
+ const tot=items.reduce((a,[l,k])=>a+lqBank(lessonF(k)).length,0);
+ const ts=[[10,'١٠ ث'],[15,'١٥ ث'],[20,'٢٠ ث'],[30,'٣٠ ث'],[45,'٤٥ ث'],[60,'دقيقة'],[0,'بدون وقت']];
+ $('#lqBody').innerHTML=`<div class="lq-set">⏱️ وقت كل سؤال: ${ts.map(([s,t])=>`<button class="qb ${lqSec()===s?'on':''}" data-s="${s}">${t}</button>`).join('')}</div>
+  <div class="lq-set">🔊 الصوت: <button class="qb ${S.lqCount!==false?'on':''}" id="lqC">🔢 العد التنازلي بالصوت</button><button class="qb ${S.lqRead?'on':''}" id="lqR">🗣️ قراءة السؤال تلقائيًا</button>
+   <span style="opacity:.85;font-weight:600">الإجابة الصحيحة = ⭐ نجمة للطالبة في اللوحة</span></div>
+  <div class="lq-les">${items.map(([l,k])=>`<button class="lq-l ${k===cur?'cur':''}" data-k="${k}"><span class="c">${lqAr(lqBank(lessonF(k)).length)} أسئلة${k===cur?' · الحالي':''}</span><div class="n">الأسبوع ${l.w}</div><div class="t">${lqEsc(l.t)}</div></button>`).join('')}
+   <button class="lq-l all" data-k="-1"><span class="c">${lqAr(tot)} سؤالًا</span><div class="n">🎲 مراجعة شاملة</div><div class="t">كل الدروس حتى الآن</div></button></div>`;
+ $$('#lqBody [data-s]').forEach(b=>b.onclick=()=>{S.lqSec=+b.dataset.s;save();SFX.click();lqLessons()});
+ $('#lqC').onclick=()=>{S.lqCount=S.lqCount===false;save();lqLessons();if(S.lqCount!==false)lqSay('ثلاثة، اثنان، واحد')};
+ $('#lqR').onclick=()=>{S.lqRead=!S.lqRead;save();lqLessons();if(S.lqRead)lqSay('سأقرأ كل سؤال')};
+ $$('#lqBody [data-k]').forEach(b=>b.onclick=()=>lqStart(+b.dataset.k))}
+function lqStart(k){const cur=curLesson();let src;
+ if(k<0){src=LESSONS.map((l,j)=>j).filter(j=>j<=Math.max(cur,thisWeek)&&!LESSONS[j].holiday).flatMap(j=>lqBank(lessonF(j)).map(q=>({q,j})));LQ.les={t:'مراجعة شاملة لكل الدروس',w:'',all:true}}
+ else{src=lqBank(lessonF(k)).map(q=>({q,j:k}));LQ.les=Object.assign({k},LESSONS[k])}
+ if(!src.length){toast('لا توجد أسئلة');return}
+ LQ.list=k<0?shuffle(src).slice(0,15):shuffle(src);LQ.pos=0;LQ.used=new Set();LQ.hits={};LQ.tries=0;LQ.right=0;$('#lqBack').style.display='';
+ if(S.sound&&'speechSynthesis' in window)lqSay('هيا نبدأ!');lqShow()}
+function lqPrep(it){const q=it.q;if(q.length===2)return{text:q[0],tf:true,opts:['صح','خطأ'],ans:q[1]?0:1,j:it.j};
+ const ord=shuffle([0,1,2,3]);return{text:q[0],tf:false,opts:ord.map(i=>q[i+1]),ans:ord.indexOf(0),j:it.j}}
+function lqOptsHTML(c){return c.opts.map((o,i)=>`<button class="lq-o ${c.tf?(i?'tf':'tt'):'c'+i}" data-i="${i}"><span class="k">${c.tf?(i?'✗':'✓'):LQK[i]}</span><span>${lqEsc(o)}</span></button>`).join('')}
+function lqBind(){$$('#lqOpts [data-i]').forEach(b=>b.onclick=()=>lqAnswer(+b.dataset.i))}
+function lqShow(){lqStop();if(LQ.pos>=LQ.list.length)return lqEnd();
+ LQ.cur=lqPrep(LQ.list[LQ.pos]);LQ.answered=false;LQ.who=null;const c=LQ.cur,sec=lqSec(),L=LESSONS[c.j];
+ $('#lqTitle').innerHTML=`📚 ${lqEsc(LQ.les.all?LQ.les.t:L.t)}<small>الأسبوع ${L.w}${LQ.les.all?' · '+lqEsc(L.t):''} · الصف الثاني الابتدائي (١)</small>`;
+ $('#lqBody').innerHTML=`<div class="lq-stage">
+  <div class="lq-who"><div class="ws">الطالبة المجيبة</div><div class="av" id="lqAv">❔</div><div class="wn" id="lqName">اختاري طالبة</div>
+   <button class="qb y" id="lqPick">🎯 اختيار عشوائي</button><button class="qb" id="lqAll">🙋‍♀️ للفصل كله</button></div>
+  <div><div class="lq-meta"><span class="pill">سؤال ${lqAr(LQ.pos+1)} من ${lqAr(LQ.list.length)}</span><span class="pill">✅ ${lqAr(LQ.right)} صحيحة</span></div>
+   <div class="lq-card"><button class="say" id="lqSayQ" title="اقرئي السؤال">🔈</button><span>${c.tf?'صح أم خطأ؟ ':''}${lqEsc(c.text)}</span></div>
+   ${sec?`<div class="lq-tm"><div class="lq-sec" id="lqSec">${lqAr(sec)}</div><div class="lq-bar" id="lqBar"><i id="lqBarI"></i></div></div>`:'<div style="height:16px"></div>'}
+   <div class="lq-opts" id="lqOpts">${lqOptsHTML(c)}</div><div class="lq-ver" id="lqVer"></div>
+   <div class="lq-ctl" id="lqCtl"><button class="qb" id="lqRev">👁️ إظهار الإجابة</button><button class="qb" id="lqSkip">⏭️ تخطي السؤال</button></div></div></div>`;
+ lqBind();$('#lqPick').onclick=lqPick;$('#lqAll').onclick=()=>{LQ.who=null;$('#lqAv').textContent='👭';$('#lqName').textContent='الفصل كله';SFX.click()};
+ $('#lqSayQ').onclick=()=>lqSay(lqQText(),.9);$('#lqRev').onclick=lqReveal;$('#lqSkip').onclick=lqNext;
+ SFX.up();if(S.lqRead){lqSay(lqQText(),.9);setTimeout(()=>{if(!LQ.answered&&$('#lqSec'))lqTimer()},Math.min(6000,900+c.text.length*90))}else lqTimer()}
+function lqQText(){const c=LQ.cur;return (c.tf?'صح أم خطأ: ':'')+c.text.replace(/[^؀-ۿ\s:؟،.]/g,'')+(c.tf?'':'. '+c.opts.map((o,i)=>LQK[i]+': '+o.replace(/[^؀-ۿ\s]/g,'')).join('، '))}
+function lqTimer(){lqStop();const T=lqSec();if(!T)return;const t0=performance.now();let last=T;
+ LQ.int=setInterval(()=>{const left=Math.max(0,T-(performance.now()-t0)/1000),s=Math.ceil(left);const bar=$('#lqBarI'),se=$('#lqSec');if(!bar)return lqStop();
+  bar.style.width=(left/T*100)+'%';se.textContent=lqAr(s);const low=s<=5;$('#lqBar').classList.toggle('low',low);se.classList.toggle('low',low);
+  if(s!==last){last=s;if(s>0&&s<=10){if(S.lqCount!==false)lqSay(LQN[s],1.15);tone(s<=5?880:660,.07,'square',.07)}else if(s>0&&s%10===0&&S.lqCount!==false)lqSay(s===30?'ثلاثون ثانية':s===20?'عشرون ثانية':s===40?'أربعون ثانية':s===50?'خمسون ثانية':'',1.1)}
+  if(left<=0){lqStop();if(!LQ.answered){SFX.whistle();if(S.lqCount!==false)setTimeout(()=>lqSay('انتهى الوقت'),300);$('#lqVer').textContent='⏰ انتهى الوقت!'}}},100)}
+let lqSpin=false;
+function lqPick(){if(lqSpin)return;const P=present();if(!P.length){$('#lqName').textContent='لا توجد حاضرات';return}
+ let pool=P.filter(i=>!LQ.used.has(i));if(!pool.length){LQ.used.clear();pool=P}const pick=pool[Math.floor(Math.random()*pool.length)];lqStop();
+ lqSpin=true;let d=45,el=0;(function sp(){const r=S.students[P[Math.floor(Math.random()*P.length)]];$('#lqAv').textContent=r.av;$('#lqName').textContent=r.name;SFX.tick();el+=d;d*=1.1;
+  if(el<1500)return setTimeout(sp,d);LQ.who=pick;LQ.used.add(pick);lqSpin=false;const s=S.students[pick];$('#lqAv').textContent=s.av;$('#lqName').textContent=s.name;SFX.big();
+  $('#lqPick').textContent='🔄 طالبة أخرى';lqSay('دورك يا '+s.name);if(!LQ.answered)setTimeout(()=>{if(!LQ.answered&&$('#lq').classList.contains('on'))lqTimer()},1200)})()}
+function lqAnswer(i){if(LQ.answered)return;LQ.answered=true;lqStop();const c=LQ.cur,ok=i===c.ans,o=$('#lqOpts');
+ o.classList.add('done');o.children[c.ans].classList.add('right');if(!ok)o.children[i].classList.add('wrong');LQ.tries++;
+ const s=LQ.who!=null?S.students[LQ.who]:null;
+ if(ok){LQ.right++;$('#lqVer').textContent=s?`🎉 أحسنتِ يا ${s.name}! إجابة صحيحة ⭐`:'🎉 إجابة صحيحة!';lqSay(s?'أحسنتِ يا '+s.name:'إجابة صحيحة، أحسنتن');
+  if(s){LQ.hits[LQ.who]=(LQ.hits[LQ.who]||0)+1;addPts(LQ.who,1,$('#lqAv'))}else{SFX.big()}confetti(120)}
+ else{SFX.down();lqSay('محاولة جميلة');$('#lqVer').textContent=(s?`محاولة جميلة يا ${s.name} 🌱 `:'')+'الإجابة الصحيحة: '+c.opts[c.ans]}
+ $('#lqCtl').innerHTML=`${!ok?'<button class="qb" id="lqRetry">🙋‍♀️ طالبة أخرى تجاوب</button>':''}<button class="qb w big" id="lqNx">${LQ.pos+1>=LQ.list.length?'🏁 النتيجة':'السؤال التالي ⬅'}</button>`;
+ $('#lqNx').onclick=lqNext;const r=$('#lqRetry');if(r)r.onclick=lqRetry}
+function lqReveal(){if(LQ.answered)return;LQ.answered=true;lqStop();const o=$('#lqOpts');o.classList.add('done');o.children[LQ.cur.ans].classList.add('right');
+ $('#lqVer').textContent='الإجابة الصحيحة: '+LQ.cur.opts[LQ.cur.ans];SFX.up();
+ $('#lqCtl').innerHTML=`<button class="qb w big" id="lqNx">${LQ.pos+1>=LQ.list.length?'🏁 النتيجة':'السؤال التالي ⬅'}</button>`;$('#lqNx').onclick=lqNext}
+function lqRetry(){LQ.answered=false;const o=$('#lqOpts');o.classList.remove('done');o.innerHTML=lqOptsHTML(LQ.cur);lqBind();$('#lqVer').textContent='';
+ $('#lqCtl').innerHTML='<button class="qb" id="lqRev">👁️ إظهار الإجابة</button><button class="qb" id="lqSkip">⏭️ تخطي السؤال</button>';$('#lqRev').onclick=lqReveal;$('#lqSkip').onclick=lqNext;lqPick()}
+function lqNext(){LQ.pos++;lqShow()}
+function lqEnd(){lqStop();const top=Object.entries(LQ.hits).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ S.qz=(S.qz||[]).concat(top.length?[{d:today(),l:LQ.les.all?'مراجعة شاملة':'الأسبوع '+LQ.les.w,w:S.students[top[0][0]].av+' '+S.students[top[0][0]].name}]:[]).slice(-20);save();
+ $('#lqBody').innerHTML=`<div class="lq-end"><div class="big">🏆</div><h3>انتهت المسابقة!</h3><div style="font-size:21px;font-weight:800">إجابات صحيحة: ${lqAr(LQ.right)} من ${lqAr(LQ.tries)}</div>
+  ${top.length?`<ol>${top.map(([i,n],r)=>`<li>${['🥇','🥈','🥉','🏅','🏅'][r]} ${S.students[i].av} ${lqEsc(S.students[i].name)} — ${lqAr(n)} ✅</li>`).join('')}</ol>`:''}
+  <div class="lq-ctl"><button class="qb w big" id="lqAgain">🔁 إعادة الدرس</button><button class="qb big" id="lqOther">📚 درس آخر</button></div></div>`;
+ $('#lqAgain').onclick=()=>lqStart(LQ.les.all?-1:LQ.les.k);$('#lqOther').onclick=lqLessons;SFX.fanfare();confetti(260);lqSay('انتهت المسابقة، أحسنتن يا بطلات')}
+function renderQuizCard(){const box=$('#quizCard');if(!box)return;const i=curLesson(),has=!LESSONS[i].holiday&&lqBank(lessonF(i)).length;$('#lbQz').style.display=has?'':'none';
+ const last=(S.qz||[]).slice(-3).reverse();box.innerHTML='';const d=document.createElement('div');d.className='game';d.style.borderColor='#a46cf588';d.style.gridColumn='1/-1';
+ d.innerHTML=`<span class="tag" style="background:#7c3aed">مسابقة · ${has?'الأسبوع '+LESSONS[i].w:'كل الدروس'}</span><div class="ge">🏆</div><h3 class="fun">مسابقة الدرس</h3><p style="font-weight:700;color:#0b7fae">${has?LESSONS[i].t:'اختاري أي درس'}</p>
+  <p class="muted">شاشة كاملة للعرض على السبورة · أسئلة متنوعة (اختيار من متعدد وصح أم خطأ) · عدّ تنازلي بالصوت تحددينه من ١٠ ثوانٍ إلى دقيقة · اختيار عشوائي للطالبة المجيبة ونجمة لكل إجابة صحيحة</p>
+  ${last.length?`<p style="margin-top:8px;font-weight:800">🏅 آخر البطلات: ${last.map(r=>r.w+' <span class="muted">('+r.l+')</span>').join(' · ')}</p>`:''}`;
+ d.onclick=lqOpen;box.appendChild(d)}
+
 function backBtn(){return `<button class="btn ghost" id="gBack">↩ رجوع للألعاب</button>`}
 function showPlay(html){$('#gameHome').style.display='none';const p=$('#gamePlay');p.style.display='block';p.innerHTML=html;$('#gBack').onclick=exitGame}
 function exitGame(){gameStop&&gameStop();gameStop=null;$('#gamePlay').style.display='none';$('#gameHome').style.display='block'}
@@ -1021,7 +1079,8 @@ function renderLesson(){const i=curLesson(),L=LESSONS[i];
   d.innerHTML=l.holiday?`<span class="wk" style="background:#ffb020">إجازة</span><h3>${l.t}</h3>`:`<span class="wk">الأسبوع ${l.w}</span><div class="muted" style="font-size:13px;margin-top:6px">${l.u}${l.note?' · '+l.note:''}</div><h3>${l.t}</h3><div style="font-weight:700;color:var(--pink)">${l.game.e} ${l.game.n}</div><button class="btn ghost ppt-open" data-k="${k}" style="margin-top:8px;font-size:14px;padding:7px 12px">📊 عرض الدرس</button>`;
   const pb=d.querySelector('.ppt-open');if(pb)pb.onclick=e=>{e.stopPropagation();openPpt(k)};
   if(!l.holiday)d.onclick=()=>{setLesson(k);SFX.up();toast('📚 تم اختيار درس الأسبوع '+l.w)};ll.appendChild(d)})}
-$('#lbQz').onclick=()=>{go('games');qzSetup()};
+$('#lbQz').onclick=lqOpen;
+$('#lqBack').onclick=lqLessons;$('#lqX').onclick=lqClose;$('#lqFs').onclick=()=>{try{document.fullscreenElement||document.webkitFullscreenElement?(document.exitFullscreen||document.webkitExitFullscreen).call(document):(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen).call(document.documentElement)}catch(e){toast('ملء الشاشة غير متاح هنا')}};
 $('#lbRv').onclick=()=>{go('games');setTimeout(()=>$('#reviewSec').scrollIntoView({behavior:'smooth'}),50)};
 $('#lbSel').onchange=e=>setLesson(+e.target.value);
 $('#lbGame').onclick=()=>{go('games');const L=LESSONS[curLesson()];if(L.game)playField(L.game)};
