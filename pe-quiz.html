@@ -59,6 +59,7 @@ let sound=true;try{sound=localStorage.getItem('peq-snd')!=='0'}catch(e){}
 const drawSnd=()=>$('#snd').textContent=sound?'🔊 الصوت':'🔇 بلا صوت';drawSnd();
 $('#snd').onclick=()=>{sound=!sound;try{localStorage.setItem('peq-snd',sound?'1':'0')}catch(e){}drawSnd();if(!sound)try{speechSynthesis.cancel()}catch(e){}};
 let AC;function tone(f,d=.15,type='sine',v=.15,w=0){if(!sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime+w,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const tick=(s,u)=>{const hi=s%2===0;if(u){tone(hi?1500:1100,.05,'square',.11);tone(hi?1500:1100,.04,'square',.07,.12)}else tone(hi?1250:900,.045,'square',.07)},buzz=()=>{tone(220,.5,'sawtooth',.14);tone(180,.6,'sawtooth',.12,.15)};
 const good=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.16,i*.09)),bad=()=>{tone(330,.18);tone(220,.25,'sine',.15,.12)},fan=()=>[523,523,523,659,784,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.18,i*.13));
 let voice=null;const pv=()=>{try{const v=speechSynthesis.getVoices();voice=v.find(x=>/^ar[-_]SA/i.test(x.lang))||v.find(x=>/^ar/i.test(x.lang))||null}catch(e){}};if('speechSynthesis' in window){pv();speechSynthesis.onvoiceschanged=pv}
 function say(t,r=1){if(!sound||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';if(voice)u.voice=voice;u.rate=r;speechSynthesis.speak(u)}catch(e){}}
@@ -82,7 +83,7 @@ async function start(){
   <div class="names">${L.map((s,i)=>`<button class="nm" data-i="${i}"><span class="a">${s.av||'🌸'}</span>${esc(s.name)}</button>`).join('')}</div>
   <div class="ctl" style="margin-top:20px"><button class="qb w big" id="go" disabled style="opacity:.5">🚀 ابدئي المسابقة</button></div>`;
  $$('.nm').forEach(b=>b.onclick=()=>{$$('.nm').forEach(x=>x.classList.remove('on'));b.classList.add('on');me=L[+b.dataset.i];$('#go').disabled=false;$('#go').style.opacity=1;tone(660,.08,'triangle')});
- $('#go').onclick=()=>{if(!me)return;const src=ALL?LESSONS_Q.filter(l=>l.cur).flatMap(l=>l.q):LES.q;list=shuffle(src).slice(0,ALL?15:src.length).map(prep);pos=0;right=0;say('هيا نبدأ يا '+me.name);show()}}
+ $('#go').onclick=()=>{if(!me)return;const src=ALL?LESSONS_Q.filter(l=>l.cur).flatMap(l=>l.q):LES.q;list=shuffle(src).slice(0,ALL?15:src.length).map(prep);pos=0;right=0;fan();show()}}
 function show(){clearInterval(iv);if(pos>=list.length)return end();cur=list[pos];done=false;const c=cur;
  $('#app').innerHTML=`<div class="meta"><span class="pill">${me.av||'🌸'} ${esc(me.name)}</span><span class="pill">سؤال ${ar(pos+1)} من ${ar(list.length)}</span><span class="pill">✅ ${ar(right)}</span></div>
   <div class="card"><button class="say" id="sayq">🔈</button><span>${c.tf?'صح أم خطأ؟ ':''}${esc(c.text)}</span></div>
@@ -93,18 +94,18 @@ function show(){clearInterval(iv);if(pos>=list.length)return end();cur=list[pos]
 function timer(){if(!T)return;const t0=performance.now();let last=T;
  iv=setInterval(()=>{const left=Math.max(0,T-(performance.now()-t0)/1000),s=Math.ceil(left),bi=$('#bi');if(!bi)return clearInterval(iv);
   bi.style.width=(left/T*100)+'%';$('#sec').textContent=ar(s);const low=s<=5;$('#bar').classList.toggle('low',low);$('#sec').classList.toggle('low',low);
-  if(s!==last){last=s;if(s>0&&s<=10){say(NUM[s],1.15);tone(s<=5?880:660,.07,'square',.06)}}
-  if(left<=0){clearInterval(iv);if(!done){done=true;const o=$('#opts');o.classList.add('done');o.children[cur.ans].classList.add('right');$('#ver').textContent='⏰ انتهى الوقت! الإجابة الصحيحة: '+cur.opts[cur.ans];say('انتهى الوقت');nextBtn()}}},100)}
+  if(s!==last){last=s;if(s>0)tick(s,s<=5)}
+  if(left<=0){clearInterval(iv);if(!done){done=true;const o=$('#opts');o.classList.add('done');o.children[cur.ans].classList.add('right');$('#ver').textContent='⏰ انتهى الوقت! الإجابة الصحيحة: '+cur.opts[cur.ans];buzz();nextBtn()}}},100);tick(T,false)}
 function answer(i){if(done)return;done=true;clearInterval(iv);const c=cur,ok=i===c.ans,o=$('#opts');o.classList.add('done');o.children[c.ans].classList.add('right');
- if(ok){right++;good();confetti(90);$('#ver').textContent='🎉 أحسنتِ! إجابة صحيحة';say('أحسنتِ')}
- else{o.children[i].classList.add('wrong');bad();$('#ver').textContent='🌱 محاولة جميلة! الإجابة الصحيحة: '+c.opts[c.ans];say('محاولة جميلة')}nextBtn()}
+ if(ok){right++;good();confetti(90);$('#ver').textContent='🎉 أحسنتِ! إجابة صحيحة'}
+ else{o.children[i].classList.add('wrong');bad();$('#ver').textContent='🌱 محاولة جميلة! الإجابة الصحيحة: '+c.opts[c.ans]}nextBtn()}
 function nextBtn(){$('#ctl').innerHTML=`<button class="qb w big" id="nx">${pos+1>=list.length?'🏁 النتيجة':'السؤال التالي ⬅'}</button>`;$('#nx').onclick=()=>{pos++;show()}}
 async function end(){const n=list.length,pct=right/n,st=pct>=.9?3:pct>=.6?2:pct>0?1:0;
  const msg=st===3?'ممتاز! أنتِ بطلة الحركة 🏆':st===2?'رائع جدًا! 👏':st===1?'أحسنتِ المحاولة 💪':'حاولي مرة أخرى 🌱';
  $('#app').innerHTML=`<div class="end"><div class="bigE">${st===3?'🏆':st===2?'🥈':'🌟'}</div><h2>${esc(me.name)}</h2><div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div>
   <div class="score">${msg}<br>إجاباتك الصحيحة: ${ar(right)} من ${ar(n)}</div><div class="note" id="sv">⏳ جارٍ إرسال نتيجتك للمعلمة...</div>
   <div class="ctl" style="margin-top:16px"><button class="qb w big" id="again">🔁 حاولي مرة أخرى</button><button class="qb" id="share">📤 أرسلي النتيجة للمعلمة</button></div></div>`;
- fan();confetti(260);say(msg.replace(/[^؀-ۿ\s!]/g,''));
+ fan();confetti(260);
  const txt=`🏆 مسابقة الدرس — ${title}\n👧 الطالبة: ${me.full||me.name}\n✅ الإجابات الصحيحة: ${right} من ${n}`;
  $('#again').onclick=()=>{list=shuffle(list.map(q=>q));pos=0;right=0;show()};
  $('#share').onclick=async()=>{try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){return}location.href='https://wa.me/?text='+encodeURIComponent(txt)};

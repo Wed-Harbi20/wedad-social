@@ -238,14 +238,30 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin:24px 0 8px}
 .lq-end .big{font-size:84px}.lq-end h3{font-family:'Baloo Bhaijaan 2';font-size:36px;margin:8px 0}
 .lq-end ol{text-align:start;background:rgba(255,255,255,.1);border-radius:18px;padding:14px 40px 14px 18px;line-height:2.1;font-weight:800;margin:16px 0;font-size:19px}
 @media (max-width:820px){.lq-stage{grid-template-columns:1fr}.lq-opts{grid-template-columns:1fr}}
+#lqAttP{position:fixed;inset:0;z-index:85;display:none;background:rgba(20,6,40,.6);backdrop-filter:blur(4px);padding:20px;overflow:auto}
+#lqAttP.on{display:block}
+#lqAttP .lqab{max-width:1000px;margin:0 auto;background:linear-gradient(135deg,#3b0a78,#6d28d9);border-radius:26px;padding:20px;border:1px solid rgba(255,255,255,.25);color:#fff}
+.lqa-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}
+.lqa{border:none;border-radius:18px;padding:10px 6px;font-family:Tajawal;font-weight:800;font-size:15px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.2)}
+.lqa .a{font-size:32px}.lqa .st{font-size:12.5px;border-radius:10px;padding:2px 10px;background:rgba(255,255,255,.2)}
+.lqa.p{background:#059669;border-color:#6ee7b7}.lqa.a{background:#be123c;border-color:#fda4af;opacity:.85}.lqa.l{background:#d97706;border-color:#fcd34d}
+.ex-th{width:100%;aspect-ratio:16/9;border-radius:16px;display:block;margin-top:22px}
+#mEx .box{width:min(1100px,100%);max-height:96vh;overflow:auto;padding:16px}
+#exCv{width:100%;aspect-ratio:16/9;border-radius:20px;display:block;background:#f3e8ff}
+#exSteps{list-style:none;display:grid;gap:8px;margin-top:12px}
+#exSteps li{display:flex;gap:10px;align-items:center;background:var(--purple-xl);border-radius:14px;padding:10px 12px;font-weight:800;font-size:18px;transition:.2s;border:2px solid transparent}
+#exSteps li b{background:var(--purple);color:#fff;border-radius:10px;width:32px;height:32px;display:grid;place-items:center;flex-shrink:0}
+#exSteps li.on{background:#fff0f7;border-color:var(--pink);transform:scale(1.02)}
+#exSteps li.on b{background:var(--pink)}
 </style>
 </head>
 <body>
 <div class="bubbles" id="bubbles"></div>
 <canvas id="confetti"></canvas>
 <div id="lq"><div class="stripe"></div><div class="lq-top"><h2 id="lqTitle">🏆 مسابقة الدرس</h2>
- <button class="qb" id="lqBack">📚 الدروس</button><button class="qb" id="lqFs">📺 ملء الشاشة</button><button class="qb w" id="lqX">✕ إغلاق</button></div>
- <div class="lq-body" id="lqBody"></div></div>
+ <button class="qb y" id="lqAttB">📋 التحضير</button><button class="qb" id="lqBack">📚 الدروس</button><button class="qb" id="lqFs">📺 ملء الشاشة</button><button class="qb w" id="lqX">✕ إغلاق</button></div>
+ <div class="lq-body" id="lqBody"></div>
+ <div id="lqAttP"><div class="lqab" id="lqAttBox"></div></div></div>
 <div class="wrap">
 
 <header>
@@ -279,6 +295,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin:24px 0 8px}
   <button class="btn sky" id="lbGame">🎮 لعبة الدرس</button>
   <button class="btn pink" id="lbCh">🎯 تحدي الدرس</button>
   <button class="btn sky" id="lbRv">🧠 مراجعة الدرس</button>
+  <button class="btn pink" id="lbEx">🎬 فيديو التمرين</button>
   <button class="btn" id="lbQz" style="background:#ffb020">🏆 مسابقة الدرس</button>
 </div>
 
@@ -288,6 +305,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin:24px 0 8px}
   <button data-v="att">📋 التحضير</button>
   <button data-v="ch">🎯 التحدي</button>
   <button data-v="games">🎮 الألعاب</button>
+  <button data-v="ex">🎬 الفيديوهات</button>
   <button data-v="teams">👯‍♀️ الفرق</button>
   <button data-v="timer">⏱️ المؤقت</button>
   <button data-v="heroes">🏆 البطلات</button>
@@ -412,6 +430,12 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin:24px 0 8px}
   <div id="gamePlay" class="panel" style="display:none"></div>
 </section>
 
+<!-- فيديوهات التمارين -->
+<section class="view" id="v-ex">
+  <div class="panel" style="margin-bottom:6px"><h2 class="title">🎬 فيديوهات التمارين</h2><p class="muted">رسوم متحركة لطالبة تؤدي كل تمرين خطوة بخطوة — اعرضيها على السبورة قبل التطبيق في الساحة</p></div>
+  <div id="exGrid"></div>
+</section>
+
 <!-- الفرق -->
 <section class="view" id="v-teams">
   <div class="panel" style="margin-bottom:14px">
@@ -511,6 +535,13 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin:24px 0 8px}
     </div>
   </div>
   <div id="pptWrap" style="position:relative;width:100%;aspect-ratio:16/9.6;background:#f6f0ff;border-radius:18px;overflow:hidden"></div>
+</div></div>
+
+<div class="modal" id="mEx"><div class="box">
+  <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 class="title" id="exTitle"></h2><div class="row"><span class="chip" id="exTag" style="background:var(--sky-xl)"></span><button class="btn ghost" data-close>✕</button></div></div>
+  <canvas id="exCv"></canvas>
+  <div class="row" style="justify-content:center;margin-top:12px"><button class="btn purple big" id="exPlay">⏸️ إيقاف</button><button class="btn ghost" id="exSlow">🐢 بطيء</button><button class="btn ghost" id="exRe">🔁 من البداية</button><button class="btn sky" id="exFs">⛶ ملء الشاشة</button><span class="chip fun" id="exCnt" style="font-size:20px;background:var(--pink-xl)"></span></div>
+  <ol id="exSteps"></ol>
 </div></div>
 
 <div class="modal" id="mAdd"><div class="box">
@@ -909,7 +940,9 @@ let lqVoice=null;function lqPickVoice(){try{const v=speechSynthesis.getVoices();
 if('speechSynthesis' in window){lqPickVoice();speechSynthesis.onvoiceschanged=lqPickVoice}
 function lqSay(t,rate=1){if(!S.sound||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';if(lqVoice)u.voice=lqVoice;u.rate=rate;speechSynthesis.speak(u)}catch(e){}}
 function lqBank(n){return QB[n]||[]}
-function lqOpen(){$('#lq').classList.add('on');lqLessons();try{lqSay('مسابقة الدرس')}catch(e){}}
+function lqTick(s,urgent){if(S.lqCount===false)return;const hi=s%2===0;if(urgent){tone(hi?1500:1100,.05,'square',.11);tone(hi?1500:1100,.04,'square',.07,.12)}else tone(hi?1250:900,.045,'square',.07)}
+function lqBuzz(){if(S.lqCount===false)return;tone(220,.5,'sawtooth',.14);tone(180,.6,'sawtooth',.12,.15)}
+function lqOpen(){$('#lq').classList.add('on');lqLessons();SFX.up()}
 function lqClose(){lqStop();try{speechSynthesis.cancel()}catch(e){}$('#lq').classList.remove('on');renderQuizCard()}
 function lqStop(){clearInterval(LQ.int);LQ.int=null}
 function lqLessons(){lqStop();LQ.les=null;const cur=curLesson();
@@ -919,21 +952,20 @@ function lqLessons(){lqStop();LQ.les=null;const cur=curLesson();
  const ts=[[10,'١٠ ث'],[15,'١٥ ث'],[20,'٢٠ ث'],[30,'٣٠ ث'],[45,'٤٥ ث'],[60,'دقيقة'],[0,'بدون وقت']];
  $('#lqBody').innerHTML=`<div class="lq-set">⏱️ وقت كل سؤال: ${ts.map(([s,t])=>`<button class="qb ${lqSec()===s?'on':''}" data-s="${s}">${t}</button>`).join('')}</div>
   <div class="lq-set">📱 للطالبات: <button class="qb y" id="lqShr">🔗 إرسال المسابقة كرابط</button><button class="qb" id="lqRsl">📊 نتائج الطالبات</button></div>
-  <div class="lq-set">🔊 الصوت: <button class="qb ${S.lqCount!==false?'on':''}" id="lqC">🔢 العد التنازلي بالصوت</button><button class="qb ${S.lqRead?'on':''}" id="lqR">🗣️ قراءة السؤال تلقائيًا</button>
+  <div class="lq-set">🔊 الصوت: <button class="qb ${S.lqCount!==false?'on':''}" id="lqC">⏰ صوت تيك تاك للعد التنازلي</button>
    <span style="opacity:.85;font-weight:600">الإجابة الصحيحة = ⭐ نجمة للطالبة في اللوحة</span></div>
   <div class="lq-les">${items.map(([l,k])=>`<button class="lq-l ${k===cur?'cur':''}" data-k="${k}"><span class="c">${lqAr(lqBank(lessonF(k)).length)} أسئلة${k===cur?' · الحالي':''}</span><div class="n">الأسبوع ${l.w}</div><div class="t">${lqEsc(l.t)}</div></button>`).join('')}
    <button class="lq-l all" data-k="-1"><span class="c">${lqAr(tot)} سؤالًا</span><div class="n">🎲 مراجعة شاملة</div><div class="t">كل الدروس حتى الآن</div></button></div>`;
  $$('#lqBody [data-s]').forEach(b=>b.onclick=()=>{S.lqSec=+b.dataset.s;save();SFX.click();lqLessons()});
  $('#lqShr').onclick=()=>lqShare();$('#lqRsl').onclick=()=>lqResults();
- $('#lqC').onclick=()=>{S.lqCount=S.lqCount===false;save();lqLessons();if(S.lqCount!==false)lqSay('ثلاثة، اثنان، واحد')};
- $('#lqR').onclick=()=>{S.lqRead=!S.lqRead;save();lqLessons();if(S.lqRead)lqSay('سأقرأ كل سؤال')};
+ $('#lqC').onclick=()=>{S.lqCount=S.lqCount===false;save();lqLessons();if(S.lqCount!==false){lqTick(2);setTimeout(()=>lqTick(1),500);setTimeout(()=>lqTick(0),1000)}};
  $$('#lqBody [data-k]').forEach(b=>b.onclick=()=>lqStart(+b.dataset.k))}
 function lqStart(k){const cur=curLesson();let src;
  if(k<0){src=LESSONS.map((l,j)=>j).filter(j=>j<=Math.max(cur,thisWeek)&&!LESSONS[j].holiday).flatMap(j=>lqBank(lessonF(j)).map(q=>({q,j})));LQ.les={t:'مراجعة شاملة لكل الدروس',w:'',all:true}}
  else{src=lqBank(lessonF(k)).map(q=>({q,j:k}));LQ.les=Object.assign({k},LESSONS[k])}
  if(!src.length){toast('لا توجد أسئلة');return}
  LQ.list=k<0?shuffle(src).slice(0,15):shuffle(src);LQ.pos=0;LQ.used=new Set();LQ.hits={};LQ.tries=0;LQ.right=0;$('#lqBack').style.display='';
- if(S.sound&&'speechSynthesis' in window)lqSay('هيا نبدأ!');lqShow()}
+ SFX.fanfare();lqShow()}
 function lqPrep(it){const q=it.q;if(q.length===2)return{text:q[0],tf:true,opts:['صح','خطأ'],ans:q[1]?0:1,j:it.j};
  const ord=shuffle([0,1,2,3]);return{text:q[0],tf:false,opts:ord.map(i=>q[i+1]),ans:ord.indexOf(0),j:it.j}}
 function lqOptsHTML(c){return c.opts.map((o,i)=>`<button class="lq-o ${c.tf?(i?'tf':'tt'):'c'+i}" data-i="${i}"><span class="k">${c.tf?(i?'✗':'✓'):LQK[i]}</span><span>${lqEsc(o)}</span></button>`).join('')}
@@ -951,25 +983,25 @@ function lqShow(){lqStop();if(LQ.pos>=LQ.list.length)return lqEnd();
    <div class="lq-ctl" id="lqCtl"><button class="qb" id="lqRev">👁️ إظهار الإجابة</button><button class="qb" id="lqSkip">⏭️ تخطي السؤال</button></div></div></div>`;
  lqBind();$('#lqPick').onclick=lqPick;$('#lqAll').onclick=()=>{LQ.who=null;$('#lqAv').textContent='👭';$('#lqName').textContent='الفصل كله';SFX.click()};
  $('#lqSayQ').onclick=()=>lqSay(lqQText(),.9);$('#lqRev').onclick=lqReveal;$('#lqSkip').onclick=lqNext;
- SFX.up();if(S.lqRead){lqSay(lqQText(),.9);setTimeout(()=>{if(!LQ.answered&&$('#lqSec'))lqTimer()},Math.min(6000,900+c.text.length*90))}else lqTimer()}
+ SFX.up();lqTimer()}
 function lqQText(){const c=LQ.cur;return (c.tf?'صح أم خطأ: ':'')+c.text.replace(/[^؀-ۿ\s:؟،.]/g,'')+(c.tf?'':'. '+c.opts.map((o,i)=>LQK[i]+': '+o.replace(/[^؀-ۿ\s]/g,'')).join('، '))}
 function lqTimer(){lqStop();const T=lqSec();if(!T)return;const t0=performance.now();let last=T;
  LQ.int=setInterval(()=>{const left=Math.max(0,T-(performance.now()-t0)/1000),s=Math.ceil(left);const bar=$('#lqBarI'),se=$('#lqSec');if(!bar)return lqStop();
   bar.style.width=(left/T*100)+'%';se.textContent=lqAr(s);const low=s<=5;$('#lqBar').classList.toggle('low',low);se.classList.toggle('low',low);
-  if(s!==last){last=s;if(s>0&&s<=10){if(S.lqCount!==false)lqSay(LQN[s],1.15);tone(s<=5?880:660,.07,'square',.07)}else if(s>0&&s%10===0&&S.lqCount!==false)lqSay(s===30?'ثلاثون ثانية':s===20?'عشرون ثانية':s===40?'أربعون ثانية':s===50?'خمسون ثانية':'',1.1)}
-  if(left<=0){lqStop();if(!LQ.answered){SFX.whistle();if(S.lqCount!==false)setTimeout(()=>lqSay('انتهى الوقت'),300);$('#lqVer').textContent='⏰ انتهى الوقت!'}}},100)}
+  if(s!==last){last=s;if(s>0)lqTick(s,s<=5)}
+  if(left<=0){lqStop();if(!LQ.answered){lqBuzz();$('#lqVer').textContent='⏰ انتهى الوقت!'}}},100);lqTick(T,false)}
 let lqSpin=false;
 function lqPick(){if(lqSpin)return;const P=present();if(!P.length){$('#lqName').textContent='لا توجد حاضرات';return}
  let pool=P.filter(i=>!LQ.used.has(i));if(!pool.length){LQ.used.clear();pool=P}const pick=pool[Math.floor(Math.random()*pool.length)];lqStop();
  lqSpin=true;let d=45,el=0;(function sp(){const r=S.students[P[Math.floor(Math.random()*P.length)]];$('#lqAv').textContent=r.av;$('#lqName').textContent=r.name;SFX.tick();el+=d;d*=1.1;
   if(el<1500)return setTimeout(sp,d);LQ.who=pick;LQ.used.add(pick);lqSpin=false;const s=S.students[pick];$('#lqAv').textContent=s.av;$('#lqName').textContent=s.name;SFX.big();
-  $('#lqPick').textContent='🔄 طالبة أخرى';lqSay('دورك يا '+s.name);if(!LQ.answered)setTimeout(()=>{if(!LQ.answered&&$('#lq').classList.contains('on'))lqTimer()},1200)})()}
+  $('#lqPick').textContent='🔄 طالبة أخرى';if(!LQ.answered)setTimeout(()=>{if(!LQ.answered&&$('#lq').classList.contains('on'))lqTimer()},1200)})()}
 function lqAnswer(i){if(LQ.answered)return;LQ.answered=true;lqStop();const c=LQ.cur,ok=i===c.ans,o=$('#lqOpts');
  o.classList.add('done');o.children[c.ans].classList.add('right');if(!ok)o.children[i].classList.add('wrong');LQ.tries++;
  const s=LQ.who!=null?S.students[LQ.who]:null;
- if(ok){LQ.right++;$('#lqVer').textContent=s?`🎉 أحسنتِ يا ${s.name}! إجابة صحيحة ⭐`:'🎉 إجابة صحيحة!';lqSay(s?'أحسنتِ يا '+s.name:'إجابة صحيحة، أحسنتن');
+ if(ok){LQ.right++;$('#lqVer').textContent=s?`🎉 أحسنتِ يا ${s.name}! إجابة صحيحة ⭐`:'🎉 إجابة صحيحة!';
   if(s){LQ.hits[LQ.who]=(LQ.hits[LQ.who]||0)+1;addPts(LQ.who,1,$('#lqAv'))}else{SFX.big()}confetti(120)}
- else{SFX.down();lqSay('محاولة جميلة');$('#lqVer').textContent=(s?`محاولة جميلة يا ${s.name} 🌱 `:'')+'الإجابة الصحيحة: '+c.opts[c.ans]}
+ else{SFX.down();$('#lqVer').textContent=(s?`محاولة جميلة يا ${s.name} 🌱 `:'')+'الإجابة الصحيحة: '+c.opts[c.ans]}
  $('#lqCtl').innerHTML=`${!ok?'<button class="qb" id="lqRetry">🙋‍♀️ طالبة أخرى تجاوب</button>':''}<button class="qb w big" id="lqNx">${LQ.pos+1>=LQ.list.length?'🏁 النتيجة':'السؤال التالي ⬅'}</button>`;
  $('#lqNx').onclick=lqNext;const r=$('#lqRetry');if(r)r.onclick=lqRetry}
 function lqReveal(){if(LQ.answered)return;LQ.answered=true;lqStop();const o=$('#lqOpts');o.classList.add('done');o.children[LQ.cur.ans].classList.add('right');
@@ -983,7 +1015,7 @@ function lqEnd(){lqStop();const top=Object.entries(LQ.hits).sort((a,b)=>b[1]-a[1
  $('#lqBody').innerHTML=`<div class="lq-end"><div class="big">🏆</div><h3>انتهت المسابقة!</h3><div style="font-size:21px;font-weight:800">إجابات صحيحة: ${lqAr(LQ.right)} من ${lqAr(LQ.tries)}</div>
   ${top.length?`<ol>${top.map(([i,n],r)=>`<li>${['🥇','🥈','🥉','🏅','🏅'][r]} ${S.students[i].av} ${lqEsc(S.students[i].name)} — ${lqAr(n)} ✅</li>`).join('')}</ol>`:''}
   <div class="lq-ctl"><button class="qb w big" id="lqAgain">🔁 إعادة الدرس</button><button class="qb big" id="lqOther">📚 درس آخر</button></div></div>`;
- $('#lqAgain').onclick=()=>lqStart(LQ.les.all?-1:LQ.les.k);$('#lqOther').onclick=lqLessons;SFX.fanfare();confetti(260);lqSay('انتهت المسابقة، أحسنتن يا بطلات')}
+ $('#lqAgain').onclick=()=>lqStart(LQ.les.all?-1:LQ.les.k);$('#lqOther').onclick=lqLessons;SFX.fanfare();confetti(260)}
 /* ===== إرسال المسابقة للطالبات + النتائج ===== */
 const LQ_URL='https://wed-harbi20.github.io/wedad-social/pe-quiz.html',LQ_SB='https://dqhzvghuocaxtchmqhul.supabase.co',LQ_KEY='sb_publishable_c18je76xJ2Ut1pTw1-8Jbw_JsQaUuO5';
 function lqLink(w){return LQ_URL+'?w='+w+'&t='+lqSec()}
@@ -998,7 +1030,7 @@ function lqShare(sel){lqStop();sel=sel||String(lessonF(curLesson()));$('#lqBack'
   <div class="lq-card" style="font-family:Tajawal;font-size:16px;direction:ltr;word-break:break-all;margin-top:16px;min-height:90px" id="lqUrl">${lqEsc(url)}</div>
   <div class="lq-ctl" style="margin-top:16px"><button class="qb y big" id="lqWa">💬 أرسليه في واتساب</button><button class="qb w big" id="lqCp">📋 نسخ الرابط</button><button class="qb big" id="lqSh">📤 مشاركة</button><a class="qb big" href="${lqEsc(url)}" target="_blank" rel="noopener" style="text-decoration:none">👀 جرّبيه</a></div>
   <div class="lq-ctl"><button class="qb big" id="lqRes">📊 نتائج الطالبات</button></div>
-  <p style="text-align:center;opacity:.85;margin-top:14px;line-height:1.9;font-weight:600">الطالبة تختار اسمها ← تحل الأسئلة مع العد التنازلي بالصوت ← تظهر لها نجومها<br>وتصلك نتيجتها في «📊 نتائج الطالبات»، ومنها تمنحينها النجوم في اللوحة</p></div>`;
+  <p style="text-align:center;opacity:.85;margin-top:14px;line-height:1.9;font-weight:600">الطالبة تختار اسمها ← تحل الأسئلة مع العد التنازلي (تيك تاك) ← تظهر لها نجومها<br>وتصلك نتيجتها في «📊 نتائج الطالبات»، ومنها تمنحينها النجوم في اللوحة</p></div>`;
  $('#lqSel').onchange=e=>lqShare(e.target.value);
  $('#lqWa').onclick=()=>{location.href='https://wa.me/?text='+encodeURIComponent(msg)};
  $('#lqCp').onclick=async()=>{try{await navigator.clipboard.writeText(msg);toast('📋 تم نسخ الرابط مع الرسالة')}catch(e){const r=document.createRange();r.selectNode($('#lqUrl'));getSelection().removeAllRanges();getSelection().addRange(r);toast('حدّدتُ الرابط — اضغطي «نسخ»')}};
@@ -1032,10 +1064,136 @@ async function lqResults(sel){lqStop();$('#lqBack').style.display='';sel=sel||''
  const give=r=>{const i=idxOf(r.name);if(i<0||aw.has(r.id))return;const st=lqStarsFor(r);S.students[i].pts+=st;aw.add(r.id);S.lqAw=[...aw].slice(-2000)};
  $$('#lqBody [data-aw]').forEach(b=>b.onclick=()=>{const r=list.find(x=>x.id===b.dataset.aw);give(r);save();renderAll();SFX.big();toast('⭐ أُضيفت النجوم');lqResults(sel)});
  const ga=$('#lqAwAll');if(ga)ga.onclick=()=>{pend.forEach(give);save();renderAll();SFX.fanfare();confetti(200);toast('⭐ أُضيفت النجوم للطالبات');lqResults(sel)}}
+
+/* ===== التحضير داخل المسابقة ===== */
+function lqAtt(){const was=!!LQ.int;lqStop();const P=$('#lqAttP');P.classList.add('on');P._resume=was;lqAttDraw()}
+function lqAttDraw(){const d=today(),day=S.att[d]||{};const c={p:0,a:0,l:0,n:0};S.students.forEach((s,i)=>c[day[i]||'n']++);
+ const M={p:'✅ حاضرة',a:'❌ غائبة',l:'⏰ متأخرة'};const dd=new Date(d+'T12:00');
+ $('#lqAttBox').innerHTML=`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="font-family:'Baloo Bhaijaan 2';font-size:24px;margin-inline-end:auto">📋 تحضير الطالبات<small style="display:block;font-family:Tajawal;font-size:13px;opacity:.85">${AR_DAYS[dd.getDay()]} ${d} · اضغطي على الطالبة: حاضرة ← غائبة ← متأخرة</small></h2>
+  <button class="qb" id="lqAll">✅ الكل حاضرات</button><button class="qb y" id="lqAStar">⭐ نجمة الحضور</button><button class="qb w" id="lqAClose">✔️ تم — رجوع للمسابقة</button></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;font-weight:800"><span class="qb" style="height:36px;background:#059669">حاضرات: ${lqAr(c.p)}</span><span class="qb" style="height:36px;background:#be123c">غائبات: ${lqAr(c.a)}</span><span class="qb" style="height:36px;background:#d97706">متأخرات: ${lqAr(c.l)}</span><span class="qb" style="height:36px">لم تُحضَّر: ${lqAr(c.n)}</span></div>
+  <div class="lqa-g">${S.students.map((s,i)=>{const st=day[i];return `<button class="lqa ${st||''}" data-i="${i}"><span class="a">${s.av}</span>${lqEsc(s.name)}<span class="st">${M[st]||'—'}</span></button>`}).join('')}</div>
+  <p style="margin-top:12px;opacity:.85;font-weight:600">الاختيار العشوائي في المسابقة يكون من الحاضرات والمتأخرات فقط، والتحضير نفسه يظهر في صفحة «📋 التحضير» باللوحة</p>`;
+ $$('#lqAttBox [data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;S.att[d]=S.att[d]||{};const cur=S.att[d][i];S.att[d][i]=cur==='p'?'a':cur==='a'?'l':'p';save();SFX.click();lqAttDraw();renderGrid()});
+ $('#lqAll').onclick=()=>{S.att[d]={};S.students.forEach((s,i)=>S.att[d][i]='p');save();SFX.big();lqAttDraw();renderGrid()};
+ $('#lqAStar').onclick=()=>{const dy=S.att[d]||{};let n=0;S.students.forEach((s,i)=>{if(dy[i]==='p'){s.pts++;n++}});save();renderAll();if(n){SFX.fanfare();confetti(160);toast('⭐ نجمة الحضور لـ '+n+' طالبة')}else toast('حضّري الطالبات أولًا')};
+ $('#lqAClose').onclick=()=>{const P=$('#lqAttP');P.classList.remove('on');if(P._resume&&!LQ.answered&&$('#lqSec'))lqTimer()}}
+/* ===================== فيديوهات التمارين (رسوم متحركة) ===================== */
+const EXL={tor:64,ua:34,fa:32,th:44,sh:44,hd:23};
+const EXC={skin:'#f6d2b8',hij:'#ffffff',hijS:'#e9dff7',jac:'#ff8fc0',jacD:'#e4699f',pant:'#a78bfa',pantD:'#8b6fe0',shoe:'#ffffff',sole:'#c4b5fd'};
+function exV(a,l){const r=a*Math.PI/180;return [Math.sin(r)*l,Math.cos(r)*l]}
+function exPts(p){/* أنقاط الجسم نسبةً للورك */const o={hip:[0,0]};
+ const tr=p.t*Math.PI/180;o.sh=[Math.sin(tr)*EXL.tor,-Math.cos(tr)*EXL.tor];o.nk=[Math.sin(tr)*(EXL.tor+10),-Math.cos(tr)*(EXL.tor+10)];
+ const hr=(p.t+(p.h||0))*Math.PI/180;o.hd=[o.sh[0]+Math.sin(hr)*(EXL.hd+14),o.sh[1]-Math.cos(hr)*(EXL.hd+14)];
+ const L=(base,a1,a2,l1,l2)=>{const v1=exV(a1,l1),j=[base[0]+v1[0],base[1]+v1[1]],v2=exV(a2,l2);return [j,[j[0]+v2[0],j[1]+v2[1]]]};
+ [o.elL,o.haL]=L(o.sh,p.aL[0],p.aL[1],EXL.ua,EXL.fa);[o.elR,o.haR]=L(o.sh,p.aR[0],p.aR[1],EXL.ua,EXL.fa);
+ [o.knL,o.ftL]=L(o.hip,p.lL[0],p.lL[1],EXL.th,EXL.sh);[o.knR,o.ftR]=L(o.hip,p.lR[0],p.lR[1],EXL.th,EXL.sh);return o}
+function exLerp(a,b,k){if(typeof a==='number')return a+(b-a)*k;if(Array.isArray(a))return a.map((x,i)=>exLerp(x,b[i],k));const o={};for(const key in a)o[key]=(key in b)?exLerp(a[key],b[key],k):a[key];return o}
+const exEase=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+function exPose(ex,time){/* يرجع الوضع الحالي ورقم الخطوة */const K=ex.k;let tot=K.reduce((a,f)=>a+f.d,0),t=time%tot,i=0;while(t>K[i].d){t-=K[i].d;i++}
+ const a=K[i],b=K[(i+1)%K.length],k=a.hold?0:exEase(Math.min(1,t/a.d));return {p:exLerp(a.p,b.p,k),step:a.s??0,k,i,loop:Math.floor(time/tot),tot}}
+function exGroundY(p){const o=exPts(p);let m=-1e9;for(const k in o){if(k==='hd'){m=Math.max(m,o.hd[1]+EXL.hd);continue}let r=8;if(k==='ftL'||k==='ftR')r=7;if(k==='hip')r=12;if(k==='sh')r=14;m=Math.max(m,o[k][1]+r)}return m}
+function exLimb(c,a,b,d,w,col){c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineTo(d[0],d[1]);c.stroke()}
+function exFoot(c,k,f,col,face){const dir=face||1;c.fillStyle=col;c.beginPath();c.ellipse(f[0]+dir*6,f[1]+2,11,6.5,0,0,7);c.fill();c.fillStyle=EXC.sole;c.fillRect(f[0]+dir*6-11,f[1]+6,22,2.5)}
+function exDraw(c,p,X,Y,face){const o=exPts(p),T=([x,y])=>[X+x,Y+y];const P={};for(const k in o)P[k]=T(o[k]);const f=face??p.f??1;
+ /* الأطراف البعيدة */exLimb(c,P.hip,P.knL,P.ftL,17,EXC.pantD);exFoot(c,0,P.ftL,'#eee',f);exLimb(c,P.sh,P.elL,P.haL,13,EXC.jacD);c.fillStyle=EXC.skin;c.beginPath();c.arc(P.haL[0],P.haL[1],7,0,7);c.fill();
+ /* الجذع */exLimb(c,P.hip,P.hip,P.sh,30,EXC.jac);c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.moveTo(P.hip[0],P.hip[1]);c.lineTo(P.sh[0],P.sh[1]);c.globalAlpha=.55;c.stroke();c.globalAlpha=1;
+ c.fillStyle=EXC.pant;c.beginPath();c.arc(P.hip[0],P.hip[1],15,0,7);c.fill();
+ /* الرأس والحجاب */const hd=P.hd,R=EXL.hd;c.fillStyle=EXC.hij;c.beginPath();c.moveTo(P.sh[0]-18,P.sh[1]+6);c.quadraticCurveTo(hd[0],hd[1]+R*1.9,P.sh[0]+18,P.sh[1]+6);c.lineTo(hd[0],hd[1]);c.fill();
+ c.beginPath();c.arc(hd[0],hd[1],R+6,0,7);c.fill();c.strokeStyle=EXC.hijS;c.lineWidth=2;c.stroke();
+ const fx=f===0?0:f*6;c.fillStyle=EXC.skin;c.beginPath();c.ellipse(hd[0]+fx,hd[1]+2,R-5,R-3,0,0,7);c.fill();
+ c.fillStyle='#3b2a4d';if(f===0){c.beginPath();c.arc(hd[0]-6,hd[1],2.6,0,7);c.arc(hd[0]+6,hd[1],2.6,0,7);c.fill()}else{c.beginPath();c.arc(hd[0]+fx+f*7,hd[1],2.6,0,7);c.fill()}
+ c.strokeStyle='#e0607e';c.lineWidth=2;c.beginPath();if(f===0)c.arc(hd[0],hd[1]+7,5,.2,Math.PI-.2);else c.arc(hd[0]+fx+f*5,hd[1]+8,4,f>0?-.2:Math.PI*.4,f>0?Math.PI*.6:Math.PI+.2);c.stroke();
+ c.fillStyle='rgba(255,120,150,.35)';c.beginPath();c.arc(hd[0]+fx+(f===0?-10:f*1),hd[1]+6,3.5,0,7);if(f===0)c.arc(hd[0]+10,hd[1]+6,3.5,0,7);c.fill();
+ /* الأطراف القريبة */exLimb(c,P.hip,P.knR,P.ftR,17,EXC.pant);exFoot(c,1,P.ftR,EXC.shoe,f);exLimb(c,P.sh,P.elR,P.haR,13,EXC.jac);c.fillStyle=EXC.skin;c.beginPath();c.arc(P.haR[0],P.haR[1],7,0,7);c.fill();
+ return P}
+function exScene(c,W,H,G){const k=H/540;const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#cdeffd');g.addColorStop(.62,'#fff0f7');g.addColorStop(.62,'#f3e8ff');g.addColorStop(1,'#e9d5ff');c.fillStyle=g;c.fillRect(0,0,W,H);
+ c.fillStyle='#fff3b0';c.beginPath();c.arc(W*.88,H*.16,38*k,0,7);c.fill();
+ c.fillStyle='rgba(255,255,255,.9)';[[W*.18,H*.16],[W*.55,H*.1]].forEach(([x,y])=>{c.beginPath();c.arc(x,y,22*k,0,7);c.arc(x+26*k,y+4*k,18*k,0,7);c.arc(x-24*k,y+6*k,16*k,0,7);c.fill()});
+ const B=200*k;c.fillStyle='#fde7c8';c.fillRect(W*.04,G-B,W*.92,B*.62);for(let i=0;i<9;i++){const x=W*.07+i*W*.1,r=W*.035;c.fillStyle='#f8d3a5';c.beginPath();c.moveTo(x,G-B*.42);c.lineTo(x,G-B*.78);c.arc(x+r,G-B*.78,r,Math.PI,0);c.lineTo(x+2*r,G-B*.42);c.fill()}
+ c.fillStyle='#bde7c4';c.fillRect(W*.04,G-B*.4,W*.92,B*.06);
+ c.fillStyle='#f5c6dd';c.fillRect(0,G-8*k,W,H-G+8*k);c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=4*k;c.beginPath();c.moveTo(0,G+40*k);c.lineTo(W,G+40*k);c.stroke()}
+function exCone(c,x,G,col='#ff9f43'){c.fillStyle=col;c.beginPath();c.moveTo(x-14,G);c.lineTo(x,G-34);c.lineTo(x+14,G);c.fill();c.fillStyle='#fff';c.fillRect(x-8,G-18,16,4)}
+function exBall(c,x,y,r=15,col='#38bdf8'){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(x,y,r*.6,0,7);c.stroke()}
+function exMat(c,x,G,w=300){c.fillStyle='#c4b5fd';c.beginPath();c.roundRect?c.roundRect(x-w/2,G-12,w,14,6):c.rect(x-w/2,G-12,w,14);c.fill();c.fillStyle='#a78bfa';c.fillRect(x-w/2,G-1,w,3)}
+function exRender(c,ex,time,W,H){const G=Math.round(H*.8);exScene(c,W,H,G);const S=H/540*1.35;c.save();
+ const st=ex.fn?Object.assign({i:0,k:0},ex.fn(time)):exPose(ex,time),p=st.p,cx=W/2+(p.x||0)*S;
+ if(ex.pre)ex.pre(c,G,W,H,st,S,cx);
+ c.translate(cx,0);c.scale(S,S);const gy=exGroundY(p),Y=G/S-gy-(p.j||0);const P=exDraw(c,p,0,Y,p.f??ex.f??1);c.restore();
+ if(ex.post){const Q={};for(const k in P)Q[k]=[cx+P[k][0]*S,P[k][1]*S];ex.post(c,G,W,H,st,S,Q,cx)}
+ return st}
+const ST0={x:0,j:0,t:0,h:0,f:1,aL:[8,4],aR:[-8,-4],lL:[4,0],lR:[-4,0]};
+const exP=o=>Object.assign({},ST0,o);
+function exMirror(p){const q=Object.assign({},p);['t','h'].forEach(k=>q[k]=-(p[k]||0));['aL','aR','lL','lR'].forEach(k=>q[k]=p[k].map(a=>-a));q.f=-(p.f??1);return q}
+function exPing(time,per,span){/* ذهاب وإياب */const ph=(time/per)%2;return ph<1?{x:-span+2*span*ph,dir:1}:{x:span-2*span*(ph-1),dir:-1}}
+const RUNA=exP({t:8,lR:[70,-10],lL:[-25,-40],aL:[45,120],aR:[-40,10],j:6}),RUNB=exP({t:8,lL:[70,-10],lR:[-25,-40],aR:[45,120],aL:[-40,10],j:6});
+const EX=[
+ {id:'star',e:'⭐',n:'قفزات النجمة',g:'إحماء',les:[1,5,9,13],f:0,reps:8,steps:['ابدئي واقفة والذراعان بجانبك','اقفزي وافتحي رجليك وارفعي ذراعيك مثل النجمة','اقفزي وأعيدي رجليك وذراعيك'],
+  k:[{p:exP({f:0,aL:[-12,-8],aR:[12,8],lL:[-5,-3],lR:[5,3]}),d:.38,s:0},{p:exP({f:0,aL:[-150,-165],aR:[150,165],lL:[-24,-20],lR:[24,20],j:26}),d:.38,s:1}]},
+ {id:'run',e:'🏃‍♀️',n:'الجري في المكان',g:'إحماء',les:[2,6,10,14],reps:10,steps:['ارفعي ركبتك إلى الأمام','حرّكي ذراعيك مع رجليك','بدّلي الرجلين بسرعة وخفة'],
+  k:[{p:RUNA,d:.32,s:0},{p:RUNB,d:.32,s:2}]},
+ {id:'arms',e:'🔄',n:'تدوير الذراعين',g:'إحماء',les:[3,7,11,15],f:0,reps:8,steps:['قفي والقدمان مفتوحتان قليلًا','افتحي ذراعيك جانبًا','دوّري ذراعيك دوائر كبيرة'],
+  fn:t=>{const a=(t*200)%360;return {p:exP({f:0,lL:[-8,-6],lR:[8,6],aR:[a+20,a+22],aL:[-(a+20),-(a+22)]}),step:a<120?0:a<240?1:2,loop:Math.floor(t*200/360)}}},
+ {id:'toes',e:'🙇‍♀️',n:'لمس أصابع القدمين (المرونة)',g:'إحماء',les:[1,4,8,12,16],reps:6,steps:['ارفعي ذراعيك إلى الأعلى','انحني ببطء والركبتان مستقيمتان','المسي أصابع قدميك واثبتي'],
+  k:[{p:exP({aL:[172,178],aR:[168,176]}),d:.9,s:0},{p:exP({t:96,h:-10,aL:[-2,4],aR:[-6,0],lL:[-6,-2],lR:[6,2]}),d:1.1,s:1},{p:exP({t:100,h:-10,aL:[-8,-2],aR:[-12,-6],lL:[-6,-2],lR:[6,2]}),d:1,s:2}]},
+ {id:'slide',e:'↔️',n:'الانزلاق الجانبي',g:'الأسبوع ٥',les:[5],f:0,reps:10,steps:['جسمك جانبي والذراعان للجانبين','قدم تنزلق إلى الجانب','والقدم الأخرى تلحقها دون أن تتقاطع'],
+  fn:t=>{const m=exPing(t,4,200),ph=(t/.55)%1,open=ph<.5;return {p:exP({f:0,x:m.x,aL:[-80,-84],aR:[80,84],lL:open?[-20,-14]:[-5,-3],lR:open?[20,14]:[5,3],j:open?8:0}),step:open?1:2,loop:Math.floor(t/.55)}}},
+ {id:'sit',e:'🧘‍♀️',n:'الوقوف من جلوس التربيع',g:'الأسبوع ٦',les:[6],reps:5,steps:['اجلسي جلسة التربيع وظهرك مستقيم','مدّي ذراعيك إلى الأمام','انهضي دون أن تستندي بيديك'],
+  k:[{p:exP({lR:[84,-95],lL:[78,-102],aL:[94,92],aR:[88,88]}),d:1.2,s:0},{p:exP({lR:[84,-95],lL:[78,-102],aL:[94,92],aR:[88,88]}),d:.4,s:1},{p:exP({t:28,lR:[62,-30],lL:[55,-40],aL:[96,94],aR:[90,90]}),d:.6,s:2},{p:exP({aL:[94,92],aR:[90,90]}),d:1.1,s:2},{p:exP({t:20,lR:[70,-40],lL:[64,-50],aL:[94,92],aR:[90,90]}),d:.6,s:2}]},
+ {id:'pass2',e:'🏐',n:'تمرير الكرة باليدين من الصدر',g:'الأسبوع ٧',les:[7],reps:6,steps:['أمسكي الكرة أمام صدرك','مدّي ذراعيك بقوة إلى الأمام','وجّهي الكرة إلى صدر زميلتك'],
+  k:[{p:exP({lR:[16,0],lL:[-12,0],aL:[34,150],aR:[28,152]}),d:.9,s:0},{p:exP({t:8,lR:[16,0],lL:[-12,0],aL:[96,92],aR:[92,90]}),d:.9,s:1},{p:exP({lR:[16,0],lL:[-12,0],aL:[34,150],aR:[28,152]}),d:.5,s:2}],
+  post:(c,G,W,H,st,S,Q)=>{const h=[(Q.haL[0]+Q.haR[0])/2+12*S,(Q.haL[1]+Q.haR[1])/2];if(st.i===0&&st.k<.15&&st.loop>=0){exBall(c,h[0],h[1],15*S,'#ff6fae')}else if(st.i===0)exBall(c,h[0],h[1],15*S,'#ff6fae');else if(st.i===1)exBall(c,h[0]+st.k*420*S,h[1]-st.k*10*S,15*S,'#ff6fae');else exBall(c,W+40,h[1],15*S)}},
+ {id:'hop',e:'🦩',n:'الحجل على قدم واحدة',g:'الأسبوع ٨',les:[8,17],reps:8,steps:['ارفعي رجلًا واحدة للخلف','اقفزي وانزلي على القدم نفسها','افتحي ذراعيك لتتوازني'],
+  fn:t=>{const m=exPing(t,3.2,190),ph=(t/.42)%1,j=Math.sin(Math.PI*ph)*26;let p=exP({x:m.x,j,lL:[-28,-115],lR:[ph<.5?6:-2,ph<.5?-8:0],aL:[70,60],aR:[-55,-40],t:6});if(m.dir<0)p=Object.assign(exMirror(p),{x:m.x,j});return {p,step:j>14?1:ph<.5?0:2,loop:Math.floor(t/.42)}}},
+ {id:'push',e:'🫸',n:'الدفع الصحيح',g:'الأسبوع ٩',les:[9],reps:6,steps:['قفي قدمًا أمام قدم','ضعي يديك أمام صدرك','ادفعي الكرة بمدّ ذراعيك بقوة'],
+  k:[{p:exP({t:14,lR:[22,0],lL:[-22,0],aL:[30,160],aR:[24,162]}),d:.9,s:0},{p:exP({t:22,lR:[24,0],lL:[-26,0],aL:[98,94],aR:[94,92]}),d:.8,s:2},{p:exP({t:14,lR:[22,0],lL:[-22,0],aL:[30,160],aR:[24,162]}),d:.6,s:1}],
+  post:(c,G,W,H,st,S,Q)=>{const r=30*S,hx=Q.haR[0]+r;if(st.i===0)exBall(c,hx,G-r,r,'#a46cf5');else if(st.i===1)exBall(c,hx+st.k*360*S,G-r,r,'#a46cf5')}},
+ {id:'bal',e:'✈️',n:'الميزان الأمامي',g:'الأسبوع ١٠',les:[10,17],reps:5,steps:['قفي على قدم واحدة','ميلي بجسمك للأمام وارفعي رجلك للخلف','افتحي ذراعيك مثل الطائرة واثبتي حتى ٥'],
+  k:[{p:exP({aL:[60,60],aR:[-60,-60]}),d:.8,s:0},{p:exP({t:82,h:-8,lL:[0,0],lR:[-96,-96],aL:[105,105],aR:[75,75]}),d:1,s:1},{p:exP({t:84,h:-8,lL:[0,0],lR:[-98,-98],aL:[108,108],aR:[72,72]}),d:1.8,s:2},{p:exP({aL:[60,60],aR:[-60,-60]}),d:.7,s:2}]},
+ {id:'hurdle',e:'🚧',n:'القفز فوق الحاجز',g:'الأسبوع ١١ و١٤',les:[11,14],reps:5,steps:['اقتربي من الحاجز بخطوات','اقفزي بقوة وارفعي ركبتيك','انزلي على مشط القدم مع ثني الركبتين'],
+  k:[{p:Object.assign({},RUNA,{x:-330}),d:.25,s:0},{p:Object.assign({},RUNB,{x:-270}),d:.25,s:0},{p:Object.assign({},RUNA,{x:-210}),d:.25,s:0},{p:exP({x:-130,t:22,lR:[45,-40],lL:[38,-48],aL:[-45,-20],aR:[-50,-25]}),d:.3,s:0},
+   {p:exP({x:-20,j:95,t:10,lR:[100,10],lL:[92,4],aL:[150,165],aR:[145,160]}),d:.35,s:1},{p:exP({x:100,j:0,t:24,lR:[48,-42],lL:[40,-50],aL:[80,70],aR:[75,65]}),d:.6,s:2},{p:exP({x:100}),d:.7,s:2,hold:true}],
+  pre:(c,G,W,H,st,S)=>{const x=W/2-20*S,h=70*S;c.fillStyle='#38bdf8';c.fillRect(x-60*S,G-h,8*S,h);c.fillRect(x+52*S,G-h,8*S,h);c.fillStyle='#ff6fae';c.fillRect(x-62*S,G-h-8*S,124*S,10*S)}},
+ {id:'bridge',e:'🌉',n:'القوس المعكوس نصفًا',g:'الأسبوع ١٢',les:[12],reps:4,steps:['استلقي على ظهرك فوق المرتبة','اثني ركبتيك وضعي يديك بجانب أذنيك','ارفعي الحوض ببطء دون الضغط على الرقبة','انزلي ببطء وهدوء'],
+  k:[{p:exP({t:90,h:0,lR:[-142,-18],lL:[-138,-14],aL:[-165,35],aR:[-160,30]}),d:1.2,s:0},{p:exP({t:90,h:0,lR:[-142,-18],lL:[-138,-14],aL:[-165,35],aR:[-160,30]}),d:.9,s:1},
+   {p:exP({t:112,h:-6,lR:[-112,-8],lL:[-108,-4],aL:[-150,28],aR:[-146,24]}),d:1.6,s:2},{p:exP({t:112,h:-6,lR:[-112,-8],lL:[-108,-4],aL:[-150,28],aR:[-146,24]}),d:1,s:3}],
+  pre:(c,G,W)=>exMat(c,W/2,G,420)},
+ {id:'throw1',e:'🤾‍♀️',n:'رمي الكرة بيد واحدة',g:'الأسبوع ١٣',les:[13],reps:6,steps:['ارفعي الكرة فوق كتفك','تقدمي بالقدم المعاكسة ليدك','ارمي الكرة نحو الهدف'],
+  k:[{p:exP({t:-8,lL:[24,0],lR:[-18,0],aL:[100,92],aR:[-150,175]}),d:1,s:0},{p:exP({t:-6,lL:[30,0],lR:[-22,-6],aL:[100,92],aR:[-150,175]}),d:.35,s:1},{p:exP({t:16,lL:[30,0],lR:[-22,-8],aL:[40,20],aR:[95,100]}),d:.8,s:2},{p:exP({t:-8,lL:[24,0],lR:[-18,0],aL:[100,92],aR:[-150,175]}),d:.4,s:0}],
+  post:(c,G,W,H,st,S,Q)=>{const h=Q.haR;if(st.i<=1)exBall(c,h[0],h[1]-6*S,13*S,'#ffb020');else if(st.i===2)exBall(c,h[0]+st.k*400*S,h[1]-st.k*60*S,13*S,'#ffb020')}},
+ {id:'lift',e:'📦',n:'الرفع الصحيح للأثقال',g:'الأسبوع ١٥',les:[15],reps:4,steps:['قفي قريبة من الصندوق والقدمان مفتوحتان','اثني ركبتيك وظهرك مستقيم','أمسكي الصندوق قريبًا من جسمك','انهضي بقوة رجليك'],
+  k:[{p:exP({}),d:.9,s:0},{p:exP({t:24,lR:[78,-18],lL:[72,-24],aR:[22,8],aL:[18,6]}),d:.9,s:1},{p:exP({t:24,lR:[78,-18],lL:[72,-24],aR:[22,8],aL:[18,6]}),d:.6,s:2},{p:exP({aR:[18,120],aL:[14,118]}),d:1.2,s:3},{p:exP({aR:[18,120],aL:[14,118]}),d:.8,s:3},{p:exP({t:24,lR:[78,-18],lL:[72,-24],aR:[22,8],aL:[18,6]}),d:.6,s:1}],
+  post:(c,G,W,H,st,S,Q,cx)=>{const w=54*S,h=40*S,carry=st.i===2||st.i===3||(st.i===4)||(st.i===5&&st.k<.95);let x,y;if(carry){x=(Q.haR[0]+Q.haL[0])/2+4*S;y=(Q.haR[1]+Q.haL[1])/2-h/2}else{x=cx+44*S;y=G-h/2}
+   c.fillStyle='#ffb020';c.fillRect(x-w/2,y-h/2,w,h);c.strokeStyle='#d97706';c.lineWidth=3*S;c.strokeRect(x-w/2,y-h/2,w,h);c.fillStyle='rgba(255,255,255,.6)';c.fillRect(x-w/2,y-3*S,w,6*S)}},
+ {id:'kick',e:'⚽',n:'ركل الكرة المتحركة بالقدم',g:'الأسبوع ١٦ و١٧',les:[16,17],reps:6,steps:['انظري إلى الكرة القادمة','ضعي قدم الارتكاز بجانب الكرة','اركلي بباطن القدم نحو الهدف'],
+  k:[{p:exP({aL:[30,20],aR:[-30,-20]}),d:1.3,s:0},{p:exP({t:-4,lL:[2,0],lR:[-40,-70],aL:[40,30],aR:[-40,-30]}),d:.35,s:1},{p:exP({t:-10,lL:[-2,0],lR:[60,40],aL:[-30,-20],aR:[50,40]}),d:.9,s:2},{p:exP({aL:[30,20],aR:[-30,-20]}),d:.4,s:2}],
+  post:(c,G,W,H,st,S,Q,cx)=>{const r=15*S,cont=cx+40*S;let x;if(st.i===0)x=W+30-(W+30-cont)*st.k;else if(st.i===1)x=cont;else if(st.i===2)x=cont+st.k*st.k*520*S;else x=W+60;exBall(c,x,G-r,r,'#2ecc8f')},
+  pre:(c,G,W,H)=>{c.strokeStyle='#fff';c.lineWidth=6;c.strokeRect(W-70,G-110,60,110)}},
+];
+/* ===== واجهة فيديوهات التمارين ===== */
+let exCur=null,exT=0,exLast=0,exRaf=null,exPlay=true,exSpd=1,exLoop0=0,exLoopSeen=-1,exStepSeen=-1;
+function exForLesson(i){const f=lessonF(i);return EX.filter(e=>e.les.includes(f))}
+function renderExGrid(){const box=$('#exGrid');if(!box)return;const mine=exForLesson(curLesson()).map(e=>e.id);
+ const card=e=>`<div class="game ex-card" data-ex="${e.id}" style="border-color:${mine.includes(e.id)?'#ff6fae':'#c9b6f2'}"><span class="tag" style="background:${e.g==='إحماء'?'#38bdf8':'#a46cf5'}">${e.g}</span>${mine.includes(e.id)?'<span class="tag" style="background:#ff6fae;left:auto;right:12px">درس الأسبوع</span>':''}<canvas class="ex-th" width="320" height="180"></canvas><h3 class="fun" style="margin-top:8px">${e.e} ${e.n}</h3><p class="muted">${e.steps.length} خطوات · كرري ${e.reps} مرات</p></div>`;
+ const les=EX.filter(e=>mine.includes(e.id)),warm=EX.filter(e=>e.g==='إحماء'&&!mine.includes(e.id)),rest=EX.filter(e=>e.g!=='إحماء'&&!mine.includes(e.id));
+ box.innerHTML=(les.length?`<h2 class="sec fun">⭐ تمارين درس الأسبوع</h2><div class="games">${les.map(card).join('')}</div>`:'')+`<h2 class="sec fun">🔥 تمارين الإحماء</h2><div class="games">${warm.map(card).join('')}</div><h2 class="sec fun">🤸‍♀️ مهارات الدروس</h2><div class="games">${rest.map(card).join('')}</div>`;
+ $$('#exGrid .ex-card').forEach(d=>{const ex=EX.find(e=>e.id===d.dataset.ex),cv=d.querySelector('canvas');const tot=ex.k?ex.k.reduce((a,f)=>a+f.d,0):2;exRender(cv.getContext('2d'),ex,tot*.45,320,180);d.onclick=()=>exOpen(ex.id)})}
+function exOpen(id){exCur=EX.find(e=>e.id===id);if(!exCur)return;exT=0;exPlay=true;exLoopSeen=-1;exStepSeen=-1;exLoop0=0;open('#mEx');
+ $('#exTitle').textContent=exCur.e+' '+exCur.n;$('#exTag').textContent=exCur.g;
+ $('#exSteps').innerHTML=exCur.steps.map((s,i)=>`<li data-s="${i}"><b>${i+1}</b>${s}</li>`).join('');
+ $('#exPlay').textContent='⏸️ إيقاف';exSize();exLast=performance.now();cancelAnimationFrame(exRaf);exRaf=requestAnimationFrame(exLoop);SFX.up()}
+function exSize(){const cv=$('#exCv'),r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.width*9/16*dpr)}
+function exLoop(n){if(!$('#mEx').classList.contains('on')){exRaf=null;return}const dt=Math.min(.1,(n-exLast)/1000);exLast=n;if(exPlay)exT+=dt*exSpd;
+ const cv=$('#exCv'),st=exRender(cv.getContext('2d'),exCur,exT,cv.width,cv.height);
+ if(st.step!==exStepSeen){exStepSeen=st.step;$$('#exSteps li').forEach(li=>li.classList.toggle('on',+li.dataset.s===st.step))}
+ if(st.loop!==exLoopSeen){if(exLoopSeen>=0&&exPlay){const n=st.loop;const done=n%exCur.reps||exCur.reps;tone(880,.06,'triangle',.08);if(done===exCur.reps){SFX.big();confetti(90)}}exLoopSeen=st.loop}
+ const c=(st.loop%exCur.reps)+1;$('#exCnt').textContent=`🔁 التكرار ${c} من ${exCur.reps}`;
+ exRaf=requestAnimationFrame(exLoop)}
+
 function renderQuizCard(){const box=$('#quizCard');if(!box)return;const i=curLesson(),has=!LESSONS[i].holiday&&lqBank(lessonF(i)).length;$('#lbQz').style.display=has?'':'none';
  const last=(S.qz||[]).slice(-3).reverse();box.innerHTML='';const d=document.createElement('div');d.className='game';d.style.borderColor='#a46cf588';d.style.gridColumn='1/-1';
  d.innerHTML=`<span class="tag" style="background:#7c3aed">مسابقة · ${has?'الأسبوع '+LESSONS[i].w:'كل الدروس'}</span><div class="ge">🏆</div><h3 class="fun">مسابقة الدرس</h3><p style="font-weight:700;color:#0b7fae">${has?LESSONS[i].t:'اختاري أي درس'}</p>
-  <p class="muted">شاشة كاملة للعرض على السبورة · أسئلة متنوعة (اختيار من متعدد وصح أم خطأ) · عدّ تنازلي بالصوت تحددينه من ١٠ ثوانٍ إلى دقيقة · اختيار عشوائي للطالبة المجيبة ونجمة لكل إجابة صحيحة</p>
+  <p class="muted">شاشة كاملة للعرض على السبورة · أسئلة متنوعة (اختيار من متعدد وصح أم خطأ) · عدّ تنازلي بصوت تيك تاك تحددينه من ١٠ ثوانٍ إلى دقيقة · اختيار عشوائي للطالبة المجيبة ونجمة لكل إجابة صحيحة</p>
   ${last.length?`<p style="margin-top:8px;font-weight:800">🏅 آخر البطلات: ${last.map(r=>r.w+' <span class="muted">('+r.l+')</span>').join(' · ')}</p>`:''}`;
  d.onclick=lqOpen;box.appendChild(d)}
 
@@ -1122,7 +1280,7 @@ function renderLesson(){const i=curLesson(),L=LESSONS[i];
  $('#lbSel').innerHTML=LESSONS.map((l,k)=>l.holiday?'':`<option value="${k}" ${k===i?'selected':''}>الأسبوع ${l.w}${k===thisWeek?' (الحالي)':''}</option>`).join('');
  $('#lbGame').style.display=$('#lbCh').style.display=$('#lbPpt').style.display=L.game?'':'none';
  $('#lbPpt').onclick=()=>openPpt(i);
- renderReviewCards();renderQuizCard();$('#lbRv').style.display=reviewOf(i)?'':'none';
+ renderReviewCards();renderQuizCard();if($('#v-ex').classList.contains('on'))renderExGrid();$('#lbEx').style.display=exForLesson(i).length?'':'none';$('#lbRv').style.display=reviewOf(i)?'':'none';
  const lg=$('#lessonGame');lg.innerHTML='';if(L.game){const g=L.game;const d=document.createElement('div');d.className='game';d.style.borderColor='#ff6fae88';
   d.innerHTML=`<span class="tag" style="background:#ff6fae">الأسبوع ${L.w}</span><div class="ge">${g.e}</div><h3 class="fun">${g.n}</h3><p style="font-weight:700;color:#0b7fae">${L.t}</p><p class="muted" style="margin-top:4px">${g.rules}</p><p style="margin-top:8px;font-weight:700">🧰 ${g.tools} · ⏱️ ${fmt(g.t)}</p>`;d.onclick=()=>playField(g);lg.appendChild(d)}
  const ll=$('#lessonList');ll.innerHTML='';LESSONS.forEach((l,k)=>{const d=document.createElement('div');d.className='les'+(l.holiday?' hol':'')+(k===thisWeek?' cur':'')+(k===i&&k!==thisWeek?' act':'');
@@ -1130,7 +1288,14 @@ function renderLesson(){const i=curLesson(),L=LESSONS[i];
   const pb=d.querySelector('.ppt-open');if(pb)pb.onclick=e=>{e.stopPropagation();openPpt(k)};
   if(!l.holiday)d.onclick=()=>{setLesson(k);SFX.up();toast('📚 تم اختيار درس الأسبوع '+l.w)};ll.appendChild(d)})}
 $('#lbQz').onclick=lqOpen;
-$('#lqBack').onclick=lqLessons;$('#lqX').onclick=lqClose;$('#lqFs').onclick=()=>{try{document.fullscreenElement||document.webkitFullscreenElement?(document.exitFullscreen||document.webkitExitFullscreen).call(document):(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen).call(document.documentElement)}catch(e){toast('ملء الشاشة غير متاح هنا')}};
+$('#lbEx').onclick=()=>{const l=exForLesson(curLesson());go('ex');if(l.length)exOpen(l[l.length-1].id)};
+$('#exPlay').onclick=()=>{exPlay=!exPlay;$('#exPlay').textContent=exPlay?'⏸️ إيقاف':'▶️ تشغيل';SFX.click()};
+$('#exSlow').onclick=()=>{exSpd=exSpd===1?.5:1;$('#exSlow').textContent=exSpd===1?'🐢 بطيء':'🐇 عادي';$('#exSlow').className='btn '+(exSpd===1?'ghost':'pink')};
+$('#exRe').onclick=()=>{exT=0;exLoopSeen=-1;exPlay=true;$('#exPlay').textContent='⏸️ إيقاف'};
+$('#exFs').onclick=()=>{const c=$('#exCv');try{(c.requestFullscreen||c.webkitRequestFullscreen).call(c)}catch(e){toast('ملء الشاشة غير متاح هنا')}};
+addEventListener('resize',()=>{if($('#mEx').classList.contains('on'))exSize()});
+document.addEventListener('fullscreenchange',()=>setTimeout(()=>{if($('#mEx').classList.contains('on'))exSize()},100));
+$('#lqBack').onclick=lqLessons;$('#lqAttB').onclick=lqAtt;$('#lqX').onclick=lqClose;$('#lqFs').onclick=()=>{try{document.fullscreenElement||document.webkitFullscreenElement?(document.exitFullscreen||document.webkitExitFullscreen).call(document):(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen).call(document.documentElement)}catch(e){toast('ملء الشاشة غير متاح هنا')}};
 $('#lbRv').onclick=()=>{go('games');setTimeout(()=>$('#reviewSec').scrollIntoView({behavior:'smooth'}),50)};
 $('#lbSel').onchange=e=>setLesson(+e.target.value);
 $('#lbGame').onclick=()=>{go('games');const L=LESSONS[curLesson()];if(L.game)playField(L.game)};
@@ -1233,7 +1398,7 @@ const Cloud=(()=>{
 window.Cloud=Cloud;
 
 /* ===================== التنقل والإعدادات ===================== */
-function go(v){$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));if(v!=='games')exitGame();if(v==='heroes')renderHeroes();if(v==='att')renderAtt();SFX.click()}
+function go(v){$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));if(v!=='games')exitGame();if(v==='heroes')renderHeroes();if(v==='att')renderAtt();if(v==='ex')renderExGrid();SFX.click()}
 $$('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 $('#soundBtn').onclick=()=>{S.sound=!S.sound;save();$('#soundBtn').textContent=S.sound?'🔊 الأصوات':'🔇 بدون صوت';if(S.sound)SFX.up()};
 $('#whistleBtn').onclick=()=>SFX.whistle();
