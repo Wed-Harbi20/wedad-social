@@ -934,7 +934,7 @@ $('#lbCh').onclick=()=>{S.chSrc='lesson';save();renderChSrc();go('ch')};
 
 /* ===================== عارض العروض ===================== */
 /* عروض الدروس الجاهزة في Canva (الأسبوع ← رابط العرض) */
-const CANVA_DECKS={12:'https://www.canva.com/d/jCiJF9g-S41f66q'};
+const CANVA_DECKS={12:'https://www.canva.com/d/jCiJF9g-S41f66q',13:'https://www.canva.com/d/fv7GjfILzgB6v3z'};
 function openPpt(i){const L=LESSONS[i],url=pptUrl(i),cv=CANVA_DECKS[lessonF(i)];
  $('#pptCanva').style.display=cv?'':'none';if(cv)$('#pptCanva').href=cv;
  $('#pptTitle').textContent='📊 الأسبوع '+L.w+' · '+L.t;
