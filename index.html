@@ -396,7 +396,7 @@ function loginV() {
 <div class="row"><input id="u" type="text" readonly onfocus="this.removeAttribute('readonly')" name="sname" placeholder="اسم الطالبة بالعربية" style="width:100%" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other"></div>
 <div class="row"><div class="eyew"><input id="pwS" type="text" readonly onfocus="this.removeAttribute('readonly')" name="spw" placeholder="كلمة المرور" onkeydown="if(event.key==='Enter')loginS()" style="width:100%;-webkit-text-security:disc;text-security:disc" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other"><button type="button" class="eyeb" tabindex="-1" aria-label="إظهار" onclick="eyeT('pwS',this)">${EYE_H}</button></div></div>
 <button onclick="loginS()" style="width:100%" ${busy ? 'disabled' : ''}>دخول</button><p class="t-bad">${esc(msg)}</p>
-<button class="g" onclick="tm_=true;roleSet(true);msg='';app()">👩‍🏫 دخول المعلمة</button>`}</div><p class="mu" style="text-align:center;font-size:.7rem;opacity:.6">إصدار ٢٠٢٦.١١.١٨-ك</p>` + img;
+<button class="g" onclick="tm_=true;roleSet(true);msg='';app()">👩‍🏫 دخول المعلمة</button>`}</div><p class="mu" style="text-align:center;font-size:.7rem;opacity:.6">إصدار ٢٠٢٦.١٢.٠١-ل</p>` + img;
 }
 async function loginS() {
   const u = ($('u').value || '').trim(), p = ($('pwS').value || '').trim(); if (!u || busy) return;
@@ -982,7 +982,7 @@ function matchName(q) {
   return c.length === 1 ? { st: 'ok', s: c[0] } : c.length > 1 ? { st: 'amb', n: c.length } : { st: 'none' };
 }
 function bulkOpen() {
-  BK = { wid: (D.works[0] || {}).id || '', score: '', text: '', over: false, res: null };
+  BK = { wid: (D.works[0] || {}).id || '', score: '', text: '', mode: 'add', res: null };
   bulkDraw();
 }
 function bulkDraw() {
@@ -992,14 +992,14 @@ function bulkDraw() {
 <p class="mu">انسخي أسماء الطالبات اللواتي رفعن عملهن (من بادلت أو غيره) والصقيها هنا، اسمًا في كل سطر. يمكن لصق عمود من ملف Excel أو تصدير بادلت، وسأطابق الأسماء مع كشف طالباتك.</p>
 <div class="row"><select id="bkw" style="flex:1">${D.works.map(w => `<option value="${w.id}" ${w.id === BK.wid ? 'selected' : ''}>${esc(w.title)} (من ${w.max_score})</option>`).join('')}</select><input id="bks" class="gi" type="number" min="0" step="0.5" placeholder="الدرجة" value="${esc(BK.score)}" style="width:90px"></div>
 <textarea id="bkt" rows="7" style="width:100%;font:inherit" placeholder="مريم محمد&#10;سارة أحمد&#10;...">${esc(BK.text)}</textarea>
-<label class="mu"><input type="checkbox" id="bko2" ${BK.over ? 'checked' : ''}> استبدال الدرجة الموجودة (وإلا أرصد فقط لمن لا درجة لها)</label>
+<div class="row"><b>طريقة الرصد:</b><select id="bko2" style="flex:1"><option value="add" ${BK.mode === 'add' ? 'selected' : ''}>إضافة الدرجة إلى درجتها الموجودة</option><option value="rep" ${BK.mode === 'rep' ? 'selected' : ''}>استبدال الدرجة الموجودة</option><option value="new" ${BK.mode === 'new' ? 'selected' : ''}>رصد فقط لمن لا درجة لها</option></select></div>
 <div class="row" style="margin-top:8px"><button id="bkm">🔍 مطابقة الأسماء</button><button class="g" id="bkc">إغلاق</button></div>
 ${r ? `<p><b class="t-ok">✔ ${r.ok.length} مطابقة</b>${r.amb.length ? ` · <b class="t-bad">⚠ ${r.amb.length} أسماء مكررة</b>` : ''}${r.none.length ? ` · <b class="t-bad">✖ ${r.none.length} لم تُطابق</b>` : ''}</p>
 ${r.ok.length ? `<div class="mu" style="max-height:140px;overflow:auto">${r.ok.map(x => esc(x.name) + ' (' + esc(CN[x.cls] || '') + ')').join('، ')}</div>` : ''}
 ${r.amb.length ? `<p class="t-bad">أسماء تنطبق على أكثر من طالبة (أكملي اسمها): ${r.amb.map(esc).join('، ')}</p>` : ''}
 ${r.none.length ? `<p class="t-bad">لم أجد: ${r.none.map(esc).join('، ')}</p>` : ''}
 ${r.ok.length ? `<button id="bka" style="width:100%">✔ رصد الدرجة لـ ${r.ok.length} طالبة</button>` : ''}` : ''}</div>`;
-  const keep = () => { BK.wid = $('bkw').value; BK.score = $('bks').value; BK.text = $('bkt').value; BK.over = $('bko2').checked; };
+  const keep = () => { BK.wid = $('bkw').value; BK.score = $('bks').value; BK.text = $('bkt').value; BK.mode = $('bko2').value; };
   $('bkc').onclick = () => o.remove();
   $('bkm').onclick = () => {
     keep();
@@ -1013,11 +1013,17 @@ ${r.ok.length ? `<button id="bka" style="width:100%">✔ رصد الدرجة ل�
     keep();
     const W = D.works.find(x => x.id === BK.wid); if (!W) return;
     if (BK.score === '') return alert('اكتبي الدرجة أولًا');
-    const v = Math.max(0, Math.min(+W.max_score, +BK.score));
-    const rows = BK.res.ok.filter(s => BK.over || G(s.id, W.id).score == null).map(s => { const x = { student_id: s.id, work_id: W.id, score: v }; if (noteIsAuto(s.id, W.id)) x.note = autoNoteFor(s.id, W.id, v, +W.max_score); return x; });
+    const mxs = +W.max_score, d0 = Math.max(0, +BK.score);
+    let capped = 0;
+    const rows = BK.res.ok.filter(s => BK.mode !== 'new' || G(s.id, W.id).score == null).map(s => {
+      const cur = G(s.id, W.id).score;
+      let v = BK.mode === 'add' ? (+cur || 0) + d0 : d0;
+      if (v > mxs) { v = mxs; capped++; }
+      const x = { student_id: s.id, work_id: W.id, score: v }; if (noteIsAuto(s.id, W.id)) x.note = autoNoteFor(s.id, W.id, v, mxs); return x;
+    });
     const skipped = BK.res.ok.length - rows.length;
-    if (!rows.length) return alert('كل هؤلاء الطالبات لديهن درجة سابقة. فعّلي «استبدال الدرجة الموجودة» إن أردتِ تغييرها.');
-    if (await saveRows(rows)) { o.remove(); toast('رُصدت الدرجة لـ ' + rows.length + ' طالبة' + (skipped ? ' (تجاوزتُ ' + skipped + ' لديهن درجة)' : '') + ' ✓'); app(); }
+    if (!rows.length) return alert('كل هؤلاء الطالبات لديهن درجة سابقة. غيّري طريقة الرصد إلى «إضافة» أو «استبدال».');
+    if (await saveRows(rows)) { o.remove(); toast((BK.mode === 'add' ? 'أُضيفت الدرجة لـ ' : 'رُصدت الدرجة لـ ') + rows.length + ' طالبة' + (skipped ? ' (تجاوزتُ ' + skipped + ' لديهن درجة)' : '') + (capped ? ' · ' + capped + ' وصلن للدرجة العظمى' : '') + ' ✓'); app(); }
   };
 }
 function gradesTab() {
