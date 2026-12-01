@@ -918,11 +918,13 @@ function lqLessons(){lqStop();LQ.les=null;const cur=curLesson();
  const tot=items.reduce((a,[l,k])=>a+lqBank(lessonF(k)).length,0);
  const ts=[[10,'١٠ ث'],[15,'١٥ ث'],[20,'٢٠ ث'],[30,'٣٠ ث'],[45,'٤٥ ث'],[60,'دقيقة'],[0,'بدون وقت']];
  $('#lqBody').innerHTML=`<div class="lq-set">⏱️ وقت كل سؤال: ${ts.map(([s,t])=>`<button class="qb ${lqSec()===s?'on':''}" data-s="${s}">${t}</button>`).join('')}</div>
+  <div class="lq-set">📱 للطالبات: <button class="qb y" id="lqShr">🔗 إرسال المسابقة كرابط</button><button class="qb" id="lqRsl">📊 نتائج الطالبات</button></div>
   <div class="lq-set">🔊 الصوت: <button class="qb ${S.lqCount!==false?'on':''}" id="lqC">🔢 العد التنازلي بالصوت</button><button class="qb ${S.lqRead?'on':''}" id="lqR">🗣️ قراءة السؤال تلقائيًا</button>
    <span style="opacity:.85;font-weight:600">الإجابة الصحيحة = ⭐ نجمة للطالبة في اللوحة</span></div>
   <div class="lq-les">${items.map(([l,k])=>`<button class="lq-l ${k===cur?'cur':''}" data-k="${k}"><span class="c">${lqAr(lqBank(lessonF(k)).length)} أسئلة${k===cur?' · الحالي':''}</span><div class="n">الأسبوع ${l.w}</div><div class="t">${lqEsc(l.t)}</div></button>`).join('')}
    <button class="lq-l all" data-k="-1"><span class="c">${lqAr(tot)} سؤالًا</span><div class="n">🎲 مراجعة شاملة</div><div class="t">كل الدروس حتى الآن</div></button></div>`;
  $$('#lqBody [data-s]').forEach(b=>b.onclick=()=>{S.lqSec=+b.dataset.s;save();SFX.click();lqLessons()});
+ $('#lqShr').onclick=()=>lqShare();$('#lqRsl').onclick=()=>lqResults();
  $('#lqC').onclick=()=>{S.lqCount=S.lqCount===false;save();lqLessons();if(S.lqCount!==false)lqSay('ثلاثة، اثنان، واحد')};
  $('#lqR').onclick=()=>{S.lqRead=!S.lqRead;save();lqLessons();if(S.lqRead)lqSay('سأقرأ كل سؤال')};
  $$('#lqBody [data-k]').forEach(b=>b.onclick=()=>lqStart(+b.dataset.k))}
@@ -982,6 +984,54 @@ function lqEnd(){lqStop();const top=Object.entries(LQ.hits).sort((a,b)=>b[1]-a[1
   ${top.length?`<ol>${top.map(([i,n],r)=>`<li>${['🥇','🥈','🥉','🏅','🏅'][r]} ${S.students[i].av} ${lqEsc(S.students[i].name)} — ${lqAr(n)} ✅</li>`).join('')}</ol>`:''}
   <div class="lq-ctl"><button class="qb w big" id="lqAgain">🔁 إعادة الدرس</button><button class="qb big" id="lqOther">📚 درس آخر</button></div></div>`;
  $('#lqAgain').onclick=()=>lqStart(LQ.les.all?-1:LQ.les.k);$('#lqOther').onclick=lqLessons;SFX.fanfare();confetti(260);lqSay('انتهت المسابقة، أحسنتن يا بطلات')}
+/* ===== إرسال المسابقة للطالبات + النتائج ===== */
+const LQ_URL='https://wed-harbi20.github.io/wedad-social/pe-quiz.html',LQ_SB='https://dqhzvghuocaxtchmqhul.supabase.co',LQ_KEY='sb_publishable_c18je76xJ2Ut1pTw1-8Jbw_JsQaUuO5';
+function lqLink(w){return LQ_URL+'?w='+w+'&t='+lqSec()}
+function lqLesOpts(sel){return LESSONS.map((l,k)=>l.holiday||!lqBank(lessonF(k)).length?'':`<option value="${lessonF(k)}" ${String(lessonF(k))===String(sel)?'selected':''}>الأسبوع ${l.w} — ${lqEsc(l.t)}</option>`).join('')+`<option value="all" ${sel==='all'?'selected':''}>🎲 مراجعة شاملة لكل الدروس</option>`}
+function lqShare(sel){lqStop();sel=sel||String(lessonF(curLesson()));$('#lqBack').style.display='';
+ $('#lqTitle').innerHTML='🔗 إرسال المسابقة للطالبات<small>تحلّها الطالبة من جوالها أو الآيباد في البيت، وتصلك نتيجتها</small>';
+ const url=lqLink(sel),L=sel==='all'?null:LESSONS.find((l,k)=>String(lessonF(k))===sel);const title=L?L.t:'مراجعة شاملة لكل الدروس';
+ const msg=`🏆 مسابقة درس التربية البدنية\n📚 ${title}\n👧 اضغطي على الرابط واختاري اسمك ثم ابدئي:\n${url}\n💜 المعلمة وداد الكحيلي`;
+ $('#lqBody').innerHTML=`<div style="max-width:760px;margin:10px auto;width:100%">
+  <div class="lq-set">📚 الدرس: <select id="lqSel" style="flex:1;min-width:240px;height:44px;border-radius:14px;border:none;padding:0 12px;font-family:Tajawal;font-weight:800;font-size:15px">${lqLesOpts(sel)}</select></div>
+  <div class="lq-set">⏱️ وقت كل سؤال في الرابط: <b>${lqSec()?lqAr(lqSec())+' ثانية':'بدون وقت'}</b> <span style="opacity:.8;font-weight:600">(غيّريه من صفحة الدروس)</span></div>
+  <div class="lq-card" style="font-family:Tajawal;font-size:16px;direction:ltr;word-break:break-all;margin-top:16px;min-height:90px" id="lqUrl">${lqEsc(url)}</div>
+  <div class="lq-ctl" style="margin-top:16px"><button class="qb y big" id="lqWa">💬 أرسليه في واتساب</button><button class="qb w big" id="lqCp">📋 نسخ الرابط</button><button class="qb big" id="lqSh">📤 مشاركة</button><a class="qb big" href="${lqEsc(url)}" target="_blank" rel="noopener" style="text-decoration:none">👀 جرّبيه</a></div>
+  <div class="lq-ctl"><button class="qb big" id="lqRes">📊 نتائج الطالبات</button></div>
+  <p style="text-align:center;opacity:.85;margin-top:14px;line-height:1.9;font-weight:600">الطالبة تختار اسمها ← تحل الأسئلة مع العد التنازلي بالصوت ← تظهر لها نجومها<br>وتصلك نتيجتها في «📊 نتائج الطالبات»، ومنها تمنحينها النجوم في اللوحة</p></div>`;
+ $('#lqSel').onchange=e=>lqShare(e.target.value);
+ $('#lqWa').onclick=()=>{location.href='https://wa.me/?text='+encodeURIComponent(msg)};
+ $('#lqCp').onclick=async()=>{try{await navigator.clipboard.writeText(msg);toast('📋 تم نسخ الرابط مع الرسالة')}catch(e){const r=document.createRange();r.selectNode($('#lqUrl'));getSelection().removeAllRanges();getSelection().addRange(r);toast('حدّدتُ الرابط — اضغطي «نسخ»')}};
+ $('#lqSh').onclick=async()=>{try{if(navigator.share)await navigator.share({text:msg});else $('#lqWa').click()}catch(e){}};
+ $('#lqRes').onclick=()=>lqResults(sel)}
+function lqStarsFor(r){const p=r.score/(r.of||1);return p>=.9?3:p>=.6?2:p>0?1:0}
+async function lqResults(sel){lqStop();$('#lqBack').style.display='';sel=sel||'';
+ $('#lqTitle').innerHTML='📊 نتائج الطالبات<small>نتائج المسابقة التي أرسلتِها كرابط</small>';$('#lqBody').innerHTML='<div class="lq-end"><div class="big">⏳</div><h3>جارٍ تحميل النتائج...</h3></div>';
+ let rows=[];try{const r=await fetch(`${LQ_SB}/rest/v1/pe_board_state?id=like.pe-2-1-r-*&select=id,data&order=updated_at.desc&limit=1000`,{headers:{apikey:LQ_KEY,Authorization:'Bearer '+LQ_KEY}});if(!r.ok)throw 0;rows=(await r.json()).map(x=>Object.assign({id:x.id},x.data||{}))}
+ catch(e){$('#lqBody').innerHTML='<div class="lq-end"><div class="big">📡</div><h3>تعذّر تحميل النتائج</h3><p>تأكدي من الاتصال بالإنترنت وأن اللوحة مفتوحة من رابط GitHub، ثم حاولي مرة أخرى</p><div class="lq-ctl"><button class="qb w big" id="lqRe">🔄 إعادة المحاولة</button></div></div>';$('#lqRe').onclick=()=>lqResults(sel);return}
+ const ws=[...new Set(rows.map(r=>String(r.w)))];if(!sel)sel=ws[0]||String(lessonF(curLesson()));
+ const R=rows.filter(r=>String(r.w)===sel),aw=new Set(S.lqAw||[]);
+ const best={};R.forEach(r=>{const k=r.name;if(!best[k]||r.score/r.of>best[k].score/best[k].of)best[k]=r});
+ const list=Object.values(best).sort((a,b)=>b.score/b.of-a.score/a.of);
+ const idxOf=n=>S.students.findIndex(s=>s.name===n||s.full===n);
+ const pend=list.filter(r=>!aw.has(r.id)&&lqStarsFor(r)&&idxOf(r.name)>=0);
+ const done=new Set(list.map(r=>r.name)),notYet=S.students.filter(s=>!done.has(s.name));
+ const fmtD=d=>{try{return new Date(d).toLocaleString('ar-SA',{weekday:'long',hour:'numeric',minute:'2-digit'})}catch(e){return ''}};
+ $('#lqBody').innerHTML=`<div style="max-width:900px;margin:0 auto;width:100%">
+  <div class="lq-set">📚 الدرس: <select id="lqRSel" style="flex:1;min-width:240px;height:44px;border-radius:14px;border:none;padding:0 12px;font-family:Tajawal;font-weight:800;font-size:15px">${lqLesOpts(sel)}</select><button class="qb" id="lqRf">🔄 تحديث</button></div>
+  <div class="lq-set">👧 حلّت: <b>${lqAr(list.length)}</b> طالبة · لم تحل بعد: <b>${lqAr(notYet.length)}</b>${pend.length?` <button class="qb y" id="lqAwAll">⭐ امنحي النجوم لـ ${lqAr(pend.length)} طالبة</button>`:''}</div>
+  ${list.length?`<div style="display:grid;gap:8px;margin-top:14px">${list.map(r=>{const i=idxOf(r.name),s=i>=0?S.students[i]:null,st=lqStarsFor(r),g=aw.has(r.id);
+   return `<div style="display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.12);border-radius:16px;padding:10px 14px;flex-wrap:wrap">
+    <span style="font-size:30px">${s?s.av:'👧'}</span><b style="font-size:18px;flex:1;min-width:140px">${lqEsc(r.name)}</b>
+    <span style="font-size:22px">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</span><b style="font-size:18px">${lqAr(r.score)} / ${lqAr(r.of)}</b><span style="opacity:.75;font-size:13px">${fmtD(r.at)}</span>
+    ${s&&st?(g?'<span class="qb" style="height:36px">✅ أُضيفت</span>':`<button class="qb y" style="height:36px" data-aw="${r.id}">⭐ +${lqAr(st)}</button>`):''}</div>`}).join('')}</div>`
+   :'<div class="lq-end"><div class="big">📭</div><h3>لا توجد نتائج لهذا الدرس بعد</h3><p>أرسلي رابط المسابقة للطالبات من «🔗 إرسال للطالبات»</p></div>'}
+  ${notYet.length&&list.length?`<p style="margin-top:14px;opacity:.85;font-weight:700;line-height:1.9">⏳ لم تحل بعد: ${notYet.map(s=>s.av+' '+lqEsc(s.name)).join(' · ')}</p>`:''}
+  <div class="lq-ctl" style="margin-top:16px"><button class="qb w big" id="lqToShare">🔗 إرسال الرابط</button></div></div>`;
+ $('#lqRSel').onchange=e=>lqResults(e.target.value);$('#lqRf').onclick=()=>lqResults(sel);$('#lqToShare').onclick=()=>lqShare(sel);
+ const give=r=>{const i=idxOf(r.name);if(i<0||aw.has(r.id))return;const st=lqStarsFor(r);S.students[i].pts+=st;aw.add(r.id);S.lqAw=[...aw].slice(-2000)};
+ $$('#lqBody [data-aw]').forEach(b=>b.onclick=()=>{const r=list.find(x=>x.id===b.dataset.aw);give(r);save();renderAll();SFX.big();toast('⭐ أُضيفت النجوم');lqResults(sel)});
+ const ga=$('#lqAwAll');if(ga)ga.onclick=()=>{pend.forEach(give);save();renderAll();SFX.fanfare();confetti(200);toast('⭐ أُضيفت النجوم للطالبات');lqResults(sel)}}
 function renderQuizCard(){const box=$('#quizCard');if(!box)return;const i=curLesson(),has=!LESSONS[i].holiday&&lqBank(lessonF(i)).length;$('#lbQz').style.display=has?'':'none';
  const last=(S.qz||[]).slice(-3).reverse();box.innerHTML='';const d=document.createElement('div');d.className='game';d.style.borderColor='#a46cf588';d.style.gridColumn='1/-1';
  d.innerHTML=`<span class="tag" style="background:#7c3aed">مسابقة · ${has?'الأسبوع '+LESSONS[i].w:'كل الدروس'}</span><div class="ge">🏆</div><h3 class="fun">مسابقة الدرس</h3><p style="font-weight:700;color:#0b7fae">${has?LESSONS[i].t:'اختاري أي درس'}</p>
