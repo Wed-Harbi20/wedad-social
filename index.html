@@ -396,7 +396,7 @@ function loginV() {
 <div class="row"><input id="u" type="text" readonly onfocus="this.removeAttribute('readonly')" name="sname" placeholder="اسم الطالبة بالعربية" style="width:100%" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other"></div>
 <div class="row"><div class="eyew"><input id="pwS" type="text" readonly onfocus="this.removeAttribute('readonly')" name="spw" placeholder="كلمة المرور" onkeydown="if(event.key==='Enter')loginS()" style="width:100%;-webkit-text-security:disc;text-security:disc" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other"><button type="button" class="eyeb" tabindex="-1" aria-label="إظهار" onclick="eyeT('pwS',this)">${EYE_H}</button></div></div>
 <button onclick="loginS()" style="width:100%" ${busy ? 'disabled' : ''}>دخول</button><p class="t-bad">${esc(msg)}</p>
-<button class="g" onclick="tm_=true;roleSet(true);msg='';app()">👩‍🏫 دخول المعلمة</button>`}</div><p class="mu" style="text-align:center;font-size:.7rem;opacity:.6">إصدار ٢٠٢٦.١٢.٠١-ل</p>` + img;
+<button class="g" onclick="tm_=true;roleSet(true);msg='';app()">👩‍🏫 دخول المعلمة</button>`}</div><p class="mu" style="text-align:center;font-size:.7rem;opacity:.6">إصدار ٢٠٢٦.١٢.٠١-م</p>` + img;
 }
 async function loginS() {
   const u = ($('u').value || '').trim(), p = ($('pwS').value || '').trim(); if (!u || busy) return;
@@ -1030,7 +1030,7 @@ function gradesTab() {
 
   const L = fs();
   return `<div class="card reg"><div class="rh"><span>﷽</span><h2>سجل المتابعة</h2><span>${clsLabel()}</span></div><div class="rb">${clsSel()}
-<p><button onclick="bulkOpen()">📥 رصد جماعي من قائمة أسماء</button> <a href="${PADLET}" target="_blank" rel="noopener" style="text-decoration:none"><button class="g">📌 فتح بادلت ↗</button></a></p><p class="mu">اكتبي الدرجة وتُحفظ تلقائياً. لتعبئة عمود كامل: اكتبي الدرجة في «للكل» ثم اضغطي ⬇ (أو اتركيها فارغة لنسخ درجة أول طالبة). <label><input type="checkbox" ${fo ? 'checked' : ''} onchange="fo=this.checked"> استبدال الدرجات الموجودة</label></p>
+<p><button onclick="bulkOpen()">📥 رصد جماعي من قائمة أسماء</button> <a href="${PADLET}" target="_blank" rel="noopener" style="text-decoration:none"><button class="g">📌 فتح بادلت ↗</button></a></p><p class="mu">اكتبي الدرجة وتُحفظ تلقائياً. لتعبئة عمود كامل: اكتبي الدرجة في «للكل» ثم اضغطي ⬇ (أو اتركيها فارغة لنسخ درجة أول طالبة). تُرصد لمن لا درجة لها، وتُرفع درجة من كانت أقل، ولا تُنقَص درجة أعلى منها. <label><input type="checkbox" ${fo ? 'checked' : ''} onchange="fo=this.checked"> استبدال الدرجات الموجودة (حتى الأعلى)</label></p>
 <div class="sc"><table><tr><th>م</th><th>الطالبة</th>${D.works.map(w => `<th>${esc(w.title)}<br><span class="mu">من ${w.max_score}</span></th>`).join('')}</tr>
 <tr><td></td><td></td>${D.works.map(w => `<td><input class="gi" id="f_${w.id}" placeholder="للكل"> <button onclick="fillCol('${w.id}')">⬇</button> <button class="d" title="حذف درجات العمود" onclick="clearCol('${w.id}')">🗑</button> <button class="g" title="عبارات تعزيز تلقائية حسب الدرجة" onclick="autoNotes('${w.id}')">💬</button></td>`).join('')}</tr>
 ${L.map((s, i) => `<tr><td>${i + 1}</td><td>${nmLink(s)} <span style="cursor:pointer" title="ملف الطالبة" onclick="showAch('${s.id}')">📂</span></td>${D.works.map(w => { const g = G(s.id, w.id); return `<td><input class="gi" type="number" min="0" max="${w.max_score}" step="0.5" value="${g.score ?? ''}" onchange="setG('${s.id}','${w.id}',this)"> <span onclick="noteDlg('${s.id}','${w.id}')" style="cursor:pointer" title="${esc(g.note || '')}">${g.note ? '📝' : '✏️'}</span></td>`; }).join('')}</tr>`).join('')}</table></div></div></div>`;
@@ -1062,7 +1062,7 @@ async function fillCol(wid) {
   if (v === '' && L.length) v = G(L[0].id, wid).score ?? '';
   if (v === '') return alert('اكتبي الدرجة أو ضعيها في أول طالبة');
   v = Math.max(0, Math.min(+W.max_score, +v));
-  const rows = L.filter(s => fo || G(s.id, wid).score == null).map(s => { const r = { student_id: s.id, work_id: wid, score: v }; if (noteIsAuto(s.id, wid)) r.note = autoNoteFor(s.id, wid, v, +W.max_score); return r; });
+  const rows = L.filter(s => { const c = G(s.id, wid).score; return fo || c == null || +c < v; }).map(s => { const r = { student_id: s.id, work_id: wid, score: v }; if (noteIsAuto(s.id, wid)) r.note = autoNoteFor(s.id, wid, v, +W.max_score); return r; });
   if (rows.length && await saveRows(rows)) app();
 }
 function clearCol(wid) {
