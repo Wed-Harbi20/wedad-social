@@ -263,14 +263,20 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin:24px 0 8px}
 .lq-lw{display:flex;flex-direction:column;gap:6px}.lq-lw .lq-l{flex:1}.lq-lk{height:38px!important;justify-content:center;font-size:14px!important}
 .lqal{display:grid;gap:8px;margin-top:12px}.lqal>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(255,255,255,.12);border-radius:16px;padding:10px 14px}
 .lqal b.w{background:rgba(255,255,255,.2);border-radius:10px;padding:4px 10px;font-size:13px}.lqal .t{flex:1;min-width:180px;font-weight:800;font-size:16px}.lqal .qb{height:38px;padding:0 12px;font-size:14px}
+#lqPlayers{max-width:1200px;width:100%;margin:0 auto;padding:0 22px 22px}
+#lqPlayers .pbox{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:12px 16px}
+#lqPlayers .ph{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:800;margin-bottom:8px}
+#lqPlayers .pc{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);border-radius:999px;padding:6px 12px;margin:3px;font-weight:800;font-size:15px}
+#lqPlayers .pc b{background:#fbbf24;color:#3b0764;border-radius:999px;padding:1px 9px;font-size:13px}#lqPlayers .pc.in b{background:rgba(255,255,255,.3);color:#fff}
 </style>
 </head>
 <body>
 <div class="bubbles" id="bubbles"></div>
 <canvas id="confetti"></canvas>
 <div id="lq"><div class="stripe"></div><div class="lq-top"><h2 id="lqTitle">🏆 مسابقة الدرس</h2>
- <button class="qb y" id="lqAttB">📋 التحضير</button><button class="qb" id="lqBack">📚 الدروس</button><button class="qb" id="lqFs">📺 ملء الشاشة</button><button class="qb w" id="lqX">✕ إغلاق</button></div>
+ <button class="qb y" id="lqShareTop">🔗 مشاركة الرابط</button><button class="qb y" id="lqAttB">📋 التحضير</button><button class="qb" id="lqBack">📚 الدروس</button><button class="qb" id="lqFs">📺 ملء الشاشة</button><button class="qb w" id="lqX">✕ إغلاق</button></div>
  <div class="lq-body" id="lqBody"></div>
+ <div id="lqPlayers"></div>
  <div id="lqAttP"><div class="lqab" id="lqAttBox"></div></div></div>
 <div class="wrap">
 
@@ -975,7 +981,7 @@ function lqLessons(){lqStop();LQ.les=null;const cur=curLesson();
  $$('#lqBody [data-s]').forEach(b=>b.onclick=()=>{S.lqSec=+b.dataset.s;save();SFX.click();lqLessons()});
  $('#lqShr').onclick=()=>lqShare();$('#lqAllL').onclick=lqAllLinks;$$('#lqBody [data-lk]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();lqShare(b.dataset.lk)});$('#lqRsl').onclick=()=>lqResults();
  $('#lqC').onclick=()=>{S.lqCount=S.lqCount===false;save();lqLessons();if(S.lqCount!==false){lqTick(2);setTimeout(()=>lqTick(1),500);setTimeout(()=>lqTick(0),1000)}};
- $$('#lqBody [data-k]').forEach(b=>b.onclick=()=>lqStart(+b.dataset.k))}
+ $$('#lqBody [data-k]').forEach(b=>b.onclick=()=>lqStart(+b.dataset.k));lqPlayers(String(lessonF(curLesson())))}
 function lqStart(k){const cur=curLesson();let src;
  if(k<0){src=LESSONS.map((l,j)=>j).filter(j=>j<=Math.max(cur,thisWeek)&&!LESSONS[j].holiday).flatMap(j=>lqBank(lessonF(j)).map(q=>({q,j})));LQ.les={t:'مراجعة شاملة لكل الدروس',w:'',all:true}}
  else{src=lqBank(lessonF(k)).map(q=>({q,j:k}));LQ.les=Object.assign({k},LESSONS[k])}
@@ -986,7 +992,7 @@ function lqPrep(it){const q=it.q;if(q.length===2)return{text:q[0],tf:true,opts:[
  const ord=shuffle([0,1,2,3]);return{text:q[0],tf:false,opts:ord.map(i=>q[i+1]),ans:ord.indexOf(0),j:it.j}}
 function lqOptsHTML(c){return c.opts.map((o,i)=>`<button class="lq-o ${c.tf?(i?'tf':'tt'):'c'+i}" data-i="${i}"><span class="k">${c.tf?(i?'✗':'✓'):LQK[i]}</span><span>${lqEsc(o)}</span></button>`).join('')}
 function lqBind(){$$('#lqOpts [data-i]').forEach(b=>b.onclick=()=>lqAnswer(+b.dataset.i))}
-function lqShow(){lqStop();if(LQ.pos>=LQ.list.length)return lqEnd();
+function lqShow(){lqStop();if(LQ.pos>=LQ.list.length)return lqEnd();if(LQ.pos===0)lqPlayers(lqCurW());
  LQ.cur=lqPrep(LQ.list[LQ.pos]);LQ.answered=false;LQ.who=null;const c=LQ.cur,sec=lqSec(),L=LESSONS[c.j];
  $('#lqTitle').innerHTML=`📚 ${lqEsc(LQ.les.all?LQ.les.t:L.t)}<small>الأسبوع ${L.w}${LQ.les.all?' · '+lqEsc(L.t):''} · الصف الثاني الابتدائي (١)</small>`;
  $('#lqBody').innerHTML=`<div class="lq-stage">
@@ -1036,7 +1042,7 @@ function lqEnd(){lqStop();const top=Object.entries(LQ.hits).sort((a,b)=>b[1]-a[1
 const LQ_URL='https://wed-harbi20.github.io/wedad-social/pe-quiz.html',LQ_SB='https://dqhzvghuocaxtchmqhul.supabase.co',LQ_KEY='sb_publishable_c18je76xJ2Ut1pTw1-8Jbw_JsQaUuO5';
 function lqLink(w){return LQ_URL+'?w='+w+'&t='+lqSec()}
 function lqLesOpts(sel){return LESSONS.map((l,k)=>l.holiday||!lqBank(lessonF(k)).length?'':`<option value="${lessonF(k)}" ${String(lessonF(k))===String(sel)?'selected':''}>الأسبوع ${l.w} — ${lqEsc(l.t)}</option>`).join('')+`<option value="all" ${sel==='all'?'selected':''}>🎲 مراجعة شاملة لكل الدروس</option>`}
-function lqShare(sel){lqStop();sel=sel||String(lessonF(curLesson()));$('#lqBack').style.display='';
+function lqShare(sel){lqStop();sel=sel||String(lessonF(curLesson()));lqPlayers(sel);$('#lqBack').style.display='';
  $('#lqTitle').innerHTML='🔗 إرسال المسابقة للطالبات<small>تحلّها الطالبة من جوالها أو الآيباد في البيت، وتصلك نتيجتها</small>';
  const url=lqLink(sel),L=sel==='all'?null:LESSONS.find((l,k)=>String(lessonF(k))===sel);const title=L?L.t:'مراجعة شاملة لكل الدروس';
  const msg=`🏆 مسابقة درس التربية البدنية\n📚 ${title}\n👧 اضغطي على الرابط واختاري اسمك ثم ابدئي:\n${url}\n💜 المعلمة وداد الكحيلي`;
@@ -1054,7 +1060,7 @@ function lqShare(sel){lqStop();sel=sel||String(lessonF(curLesson()));$('#lqBack'
  $('#lqRes').onclick=()=>lqResults(sel)}
 
 function lqMsg(w){const L=w==='all'?null:LESSONS.find((l,k)=>String(lessonF(k))===String(w));return `🏆 مسابقة درس التربية البدنية\n📚 ${L?L.t:'مراجعة شاملة لكل الدروس'}\n👧 اضغطي على الرابط واختاري اسمك ثم ابدئي:\n${lqLink(w)}\n💜 المعلمة وداد الكحيلي`}
-function lqAllLinks(){lqStop();$('#lqBack').style.display='';
+function lqAllLinks(){lqStop();$('#lqPlayers').innerHTML='';$('#lqBack').style.display='';
  $('#lqTitle').innerHTML='📋 روابط مسابقات الدروس<small>لكل درس رابط جاهز للإرسال للطالبات · وقت كل سؤال: '+(lqSec()?lqAr(lqSec())+' ثانية':'بدون وقت')+'</small>';
  const items=LESSONS.map((l,k)=>[l,k]).filter(([l,k])=>!l.holiday&&lqBank(lessonF(k)).length),cur=curLesson();
  const row=(w,wk,t,isCur)=>`<div style="${isCur?'outline:3px solid #fbbf24':''}"><b class="w">${wk}</b><span class="t">${lqEsc(t)}</span>
@@ -1068,13 +1074,30 @@ function lqAllLinks(){lqStop();$('#lqBack').style.display='';
  $$('#lqBody [data-cp]').forEach(b=>b.onclick=()=>cp(lqMsg(b.dataset.cp)));
  $('#lqCpAll').onclick=()=>cp('🏆 مسابقات دروس التربية البدنية — الصف الثاني (١)\n👧 اختاري درسك، اضغطي الرابط واختاري اسمك:\n\n'+items.map(([l,k])=>`📚 الأسبوع ${l.w}: ${l.t}\n${lqLink(lessonF(k))}`).join('\n\n')+`\n\n🎲 مراجعة شاملة:\n${lqLink('all')}\n\n💜 المعلمة وداد الكحيلي`);
  $('#lqToRes').onclick=()=>lqResults()}
+
+let lqPC={};
+function lqCurW(){return LQ.les?(LQ.les.all?'all':String(lessonF(LQ.les.k))):String(lessonF(curLesson()))}
+async function lqPlayers(w,force){const box=$('#lqPlayers');if(!box)return;w=w||lqCurW();box.dataset.w=w;
+ const L=w==='all'?null:LESSONS.find((l,k)=>String(lessonF(k))===w),ttl=L?'الأسبوع '+L.w:'المراجعة الشاملة';
+ let rows=lqPC[w]&&!force&&Date.now()-lqPC[w].t<30000?lqPC[w].rows:null;
+ if(!rows){box.innerHTML=`<div class="pbox"><div class="ph">👧 من لعبت من الرابط — ${ttl} <span style="opacity:.7">⏳</span></div></div>`;
+  try{const r=await fetch(`${LQ_SB}/rest/v1/pe_board_state?id=like.pe-2-1-r-*&select=id,data&order=updated_at.desc&limit=2000`,{headers:{apikey:LQ_KEY,Authorization:'Bearer '+LQ_KEY}});if(!r.ok)throw 0;
+   const all=(await r.json()).map(x=>Object.assign({id:x.id},x.data||{}));const by={};all.forEach(x=>{(by[String(x.w)]=by[String(x.w)]||[]).push(x)});const t=Date.now();Object.keys(by).forEach(k=>lqPC[k]={t,rows:by[k]});rows=by[w]||[];lqPC[w]={t,rows}}
+  catch(e){box.innerHTML=`<div class="pbox"><div class="ph">👧 من لعبت من الرابط — ${ttl}: <span style="opacity:.8">تعذّر التحميل (تحقّقي من الإنترنت)</span> <button class="qb" id="lqPR" style="height:32px">🔄</button></div></div>`;$('#lqPR').onclick=()=>lqPlayers(w,true);return}}
+ if(box.dataset.w!==w)return;
+ const g={};rows.forEach(r=>{const k=lqNorm(r.name);const x=g[k]=g[k]||{name:r.name,best:null};if(r.done!==false&&r.score!=null&&(!x.best||r.score/r.of>x.best.score/x.best.of))x.best=r});
+ const list=Object.values(g).sort((a,b)=>(b.best?b.best.score/b.best.of:-1)-(a.best?a.best.score/a.best.of:-1));
+ box.innerHTML=`<div class="pbox"><div class="ph">👧 من لعبت من الرابط — ${ttl}: ${lqAr(list.length)}
+  <button class="qb" id="lqPR" style="height:32px;padding:0 10px">🔄 تحديث</button><button class="qb" id="lqPRes" style="height:32px;padding:0 10px">📊 النتائج كاملة</button><button class="qb y" id="lqPSh" style="height:32px;padding:0 10px">🔗 مشاركة الرابط</button></div>
+  ${list.length?list.map((x,i)=>`<span class="pc ${x.best?'':'in'}">${i<3&&x.best?['🥇','🥈','🥉'][i]:'👧'} ${lqEsc(x.name)} <b>${x.best?lqAr(x.best.score)+'/'+lqAr(x.best.of):'لم تكمل'}</b></span>`).join(''):'<span style="opacity:.8;font-weight:700">لم تلعب أي طالبة من الرابط بعد — اضغطي «🔗 مشاركة الرابط» وأرسليه لهن</span>'}</div>`;
+ $('#lqPR').onclick=()=>lqPlayers(w,true);$('#lqPRes').onclick=()=>lqResults(w);$('#lqPSh').onclick=()=>lqShare(w)}
 function lqStarsFor(r){const p=r.score/(r.of||1);return p>=.9?3:p>=.6?2:p>0?1:0}
 const lqNorm=t=>String(t||'').replace(/[ً-ٰٟـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim();
 function lqMatch(name){S.lqMap=S.lqMap||{};const n=lqNorm(name);if(n in S.lqMap)return S.lqMap[n];const w=n.split(' ');
  let c=S.students.map((s,i)=>[i,lqNorm(s.full||s.name)]).filter(([i,f])=>f===n||f.startsWith(n+' ')||n.startsWith(f));if(c.length===1)return c[0][0];
  if(w.length>=2){c=S.students.map((s,i)=>[i,lqNorm(s.full||s.name).split(' ')]).filter(([i,f])=>f[0]===w[0]&&f[1]===w[1]);if(c.length===1)return c[0][0]}
  c=S.students.map((s,i)=>[i,lqNorm(s.full||s.name).split(' ')[0]]).filter(([i,f])=>f===w[0]);return c.length===1?c[0][0]:-1}
-async function lqResults(sel){lqStop();$('#lqBack').style.display='';sel=sel||'';
+async function lqResults(sel){lqStop();$('#lqPlayers').innerHTML='';$('#lqBack').style.display='';sel=sel||'';
  $('#lqTitle').innerHTML='📊 نتائج الطالبات<small>كل من دخلت المسابقة من الرابط ودرجتها</small>';$('#lqBody').innerHTML='<div class="lq-end"><div class="big">⏳</div><h3>جارٍ تحميل النتائج...</h3></div>';
  let rows=[];try{const r=await fetch(`${LQ_SB}/rest/v1/pe_board_state?id=like.pe-2-1-r-*&select=id,data&order=updated_at.desc&limit=2000`,{headers:{apikey:LQ_KEY,Authorization:'Bearer '+LQ_KEY}});if(!r.ok)throw 0;rows=(await r.json()).map(x=>Object.assign({id:x.id},x.data||{}))}
  catch(e){$('#lqBody').innerHTML='<div class="lq-end"><div class="big">📡</div><h3>تعذّر تحميل النتائج</h3><p>تأكدي من الاتصال بالإنترنت، ثم حاولي مرة أخرى</p><div class="lq-ctl"><button class="qb w big" id="lqRe">🔄 إعادة المحاولة</button></div></div>';$('#lqRe').onclick=()=>lqResults(sel);return}
@@ -1411,7 +1434,7 @@ $('#exRe').onclick=()=>{exT=0;exLoopSeen=-1;exPlay=true;$('#exPlay').textContent
 $('#exFs').onclick=()=>{const c=$('#exCv');try{(c.requestFullscreen||c.webkitRequestFullscreen).call(c)}catch(e){toast('ملء الشاشة غير متاح هنا')}};
 addEventListener('resize',()=>{if($('#mEx').classList.contains('on'))exSize()});
 document.addEventListener('fullscreenchange',()=>setTimeout(()=>{if($('#mEx').classList.contains('on'))exSize()},100));
-$('#lqBack').onclick=lqLessons;$('#lqAttB').onclick=lqAtt;$('#lqX').onclick=lqClose;$('#lqFs').onclick=()=>{try{document.fullscreenElement||document.webkitFullscreenElement?(document.exitFullscreen||document.webkitExitFullscreen).call(document):(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen).call(document.documentElement)}catch(e){toast('ملء الشاشة غير متاح هنا')}};
+$('#lqBack').onclick=lqLessons;$('#lqShareTop').onclick=()=>lqShare(lqCurW());$('#lqAttB').onclick=lqAtt;$('#lqX').onclick=lqClose;$('#lqFs').onclick=()=>{try{document.fullscreenElement||document.webkitFullscreenElement?(document.exitFullscreen||document.webkitExitFullscreen).call(document):(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen).call(document.documentElement)}catch(e){toast('ملء الشاشة غير متاح هنا')}};
 $('#lbRv').onclick=()=>{go('games');setTimeout(()=>$('#reviewSec').scrollIntoView({behavior:'smooth'}),50)};
 $('#lbSel').onchange=e=>setLesson(+e.target.value);
 $('#lbGame').onclick=()=>{go('games');const L=LESSONS[curLesson()];if(L.game)playField(L.game)};
