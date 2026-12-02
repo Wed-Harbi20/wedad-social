@@ -167,7 +167,7 @@ body{overflow-x:hidden}.card{background:rgba(255,253,247,.96)}
 })();
 </script><div id="bg"></div><div class="w" id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="tests-config.js?v=20261202e"></script>
+<script src="tests-config.js?v=20261202f"></script>
 <script>
 /* ============================================================
    منصة مادة الدراسات الاجتماعية - الواجهة (متصلة بـ Supabase)
@@ -769,7 +769,7 @@ function teacherV() {
   return `<div class="top"><h1>لوحة المعلمة</h1><div>${TG} <button class="g" onclick="chpw()">تغيير كلمة المرور</button> <button class="g" onclick="out()">خروج</button></div></div>
 <div class="tabs">${T.map(t => `<button class="${tab === t[0] ? '' : 'g'}" onclick="goTab('${t[0]}')">${t[1]}</button>`).join('')}</div>${tabV()}`;
 }
-async function goTab(t) { if (t === 'tests') { location.href = 'tests.html?v=20261202e'; return; } tab = t; if (t === 'chat') { await loadTeacherChat(); } if (t === 'awards') { await loadAwards(); } if (t === 'visits') { await loadVisits(); } app(); }
+async function goTab(t) { if (t === 'tests') { location.href = 'tests.html?v=20261202f'; return; } tab = t; if (t === 'chat') { await loadTeacherChat(); } if (t === 'awards') { await loadAwards(); } if (t === 'visits') { await loadVisits(); } app(); }
 function tabV() {
   if (tab === 'chat') return chatTab();
   if (tab === 'grades') return gradesTab();
@@ -912,14 +912,14 @@ function delAward(id) {
 /* ---------- لوحة المتصدرات ---------- */
 const stageOf = c => +c <= 2 ? 4 : +c <= 5 ? 5 : 6;
 // إعلانات خاصة بصف: استبيان قياس الأثر [[impact:رقم:الصف]] · ملخص للمراجعة [[sum:الملف:الصف]]
-const IMPACT_RE = /\[\[impact:(\d+):(\d)\]\]/, SUM_RE = /\[\[sum:([\w\-\/\.]+):(\d)\]\]/;
+const IMPACT_RE = /\[\[impact:(\d+):(\d)\]\]/, SUM_RE = /\[\[sum:([^:\]]+):(\d)\]\]/;
 function annFor(body, cls) { const m = String(body).match(IMPACT_RE) || String(body).match(SUM_RE); return !m || +m[2] === stageOf(cls); }
 function annBody(body, student) {
   const b = String(body), m = b.match(IMPACT_RE), sm = b.match(SUM_RE);
   const txt = esc(b.replace(IMPACT_RE, '').replace(SUM_RE, '').trim()).replace(/\n/g, '<br>');
   const btn = (href, label) => `<div style="margin-top:10px"><a href="${href}" target="_blank" rel="noopener" style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font-weight:800;padding:10px 20px;border-radius:14px;text-decoration:none">${label}</a></div>`;
   if (m) return txt + (student ? btn('survey.html?id=' + m[1], '📊 ابدئي الاستبيان') : `<div class="mu" style="margin-top:4px">📊 استبيان قياس أثر (يظهر لطالبات الصف المعني فقط)</div>`);
-  if (sm) return txt + (student ? btn(sm[1], '📚 افتحي الملخص') : `<div class="mu" style="margin-top:4px">📚 ملخص للمراجعة (يظهر لطالبات الصف ${sm[2] == 4 ? 'الرابع' : sm[2] == 5 ? 'الخامس' : 'السادس'} فقط)</div>`);
+  if (sm) return txt + (student ? btn(encodeURI(sm[1]), '📚 افتحي الملخص') : `<div class="mu" style="margin-top:4px">📚 ملخص للمراجعة (يظهر لطالبات الصف ${sm[2] == 4 ? 'الرابع' : sm[2] == 5 ? 'الخامس' : 'السادس'} فقط)</div>`);
   return txt;
 }
 const MEDAL = r => r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : '';

@@ -67,7 +67,7 @@ td.n{text-align:right}
 
 <div class="toast" id="toast"></div>
 
-<script src="tests-config.js?v=20261202e"></script>
+<script src="tests-config.js?v=20261202f"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const C=window.TESTS_CONFIG;
@@ -336,12 +336,12 @@ function sumCard(grade){
   const L=(C.summaries||[]).filter(x=>x.stage===grade.stage);
   return `<div class="card noprint" id="sumCard"><h2>📚 ملخصات الصف ${grade.name}</h2>`+(L.length?`<table>`+L.map((x,i)=>{const sent=ANN.find(a=>String(a.body).includes(sumTag(x)));
     return `<tr><td class="n"><b>${esc(x.title)}</b>${sent?'<div><span class="tag t-ok">✔ أُرسل للطالبات</span></div>':''}</td>
-    <td style="white-space:nowrap"><a class="btn" href="${x.file}" target="_blank">👁 فتح</a>
+    <td style="white-space:nowrap"><a class="btn" href="${encodeURI(x.file)}" target="_blank">👁 فتح</a>
     ${sent?`<button class="btn r" onclick="sumUnsend(${sent.id})">↩ إلغاء الإرسال</button>`:`<button class="btn g" onclick="sumSend(${(C.summaries||[]).indexOf(x)})">📨 إرسال للطالبات</button>`}</td></tr>`;}).join("")+`</table>
     <p class="note">يظهر الملخص في «الإعلانات» بصفحة كل طالبة من الصف ${grade.name} فقط، ومعه زر «📚 افتحي الملخص».</p>`:`<div class="empty">لا توجد ملخصات لهذا الصف بعد.</div>`)+`</div>`;
 }
 async function sumSend(i){
-  const x=C.summaries[i],body=`📚 ملخص للمراجعة: ${x.title}\nراجعيه جيدًا قبل الاختبار 🌷\n${sumTag(x)}`;
+  const x=C.summaries[i],body=`📚 ${x.title}\nراجعيه جيدًا قبل الاختبار 🌷\n${sumTag(x)}`;
   if(!PREVIEW){const {data,error}=await sb.from("announcements").insert({body}).select().single();if(error){toast("تعذّر الإرسال، حاولي مرة أخرى");return;}ANN.push(data);}
   else ANN.push({id:Date.now(),body});
   toast("✔ أُرسل الملخص لطالبات الصف");render();
