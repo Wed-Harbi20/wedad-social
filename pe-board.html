@@ -1069,33 +1069,52 @@ function lqAllLinks(){lqStop();$('#lqBack').style.display='';
  $('#lqCpAll').onclick=()=>cp('🏆 مسابقات دروس التربية البدنية — الصف الثاني (١)\n👧 اختاري درسك، اضغطي الرابط واختاري اسمك:\n\n'+items.map(([l,k])=>`📚 الأسبوع ${l.w}: ${l.t}\n${lqLink(lessonF(k))}`).join('\n\n')+`\n\n🎲 مراجعة شاملة:\n${lqLink('all')}\n\n💜 المعلمة وداد الكحيلي`);
  $('#lqToRes').onclick=()=>lqResults()}
 function lqStarsFor(r){const p=r.score/(r.of||1);return p>=.9?3:p>=.6?2:p>0?1:0}
+const lqNorm=t=>String(t||'').replace(/[ً-ٰٟـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim();
+function lqMatch(name){S.lqMap=S.lqMap||{};const n=lqNorm(name);if(n in S.lqMap)return S.lqMap[n];const w=n.split(' ');
+ let c=S.students.map((s,i)=>[i,lqNorm(s.full||s.name)]).filter(([i,f])=>f===n||f.startsWith(n+' ')||n.startsWith(f));if(c.length===1)return c[0][0];
+ if(w.length>=2){c=S.students.map((s,i)=>[i,lqNorm(s.full||s.name).split(' ')]).filter(([i,f])=>f[0]===w[0]&&f[1]===w[1]);if(c.length===1)return c[0][0]}
+ c=S.students.map((s,i)=>[i,lqNorm(s.full||s.name).split(' ')[0]]).filter(([i,f])=>f===w[0]);return c.length===1?c[0][0]:-1}
 async function lqResults(sel){lqStop();$('#lqBack').style.display='';sel=sel||'';
- $('#lqTitle').innerHTML='📊 نتائج الطالبات<small>نتائج المسابقة التي أرسلتِها كرابط</small>';$('#lqBody').innerHTML='<div class="lq-end"><div class="big">⏳</div><h3>جارٍ تحميل النتائج...</h3></div>';
- let rows=[];try{const r=await fetch(`${LQ_SB}/rest/v1/pe_board_state?id=like.pe-2-1-r-*&select=id,data&order=updated_at.desc&limit=1000`,{headers:{apikey:LQ_KEY,Authorization:'Bearer '+LQ_KEY}});if(!r.ok)throw 0;rows=(await r.json()).map(x=>Object.assign({id:x.id},x.data||{}))}
- catch(e){$('#lqBody').innerHTML='<div class="lq-end"><div class="big">📡</div><h3>تعذّر تحميل النتائج</h3><p>تأكدي من الاتصال بالإنترنت وأن اللوحة مفتوحة من رابط GitHub، ثم حاولي مرة أخرى</p><div class="lq-ctl"><button class="qb w big" id="lqRe">🔄 إعادة المحاولة</button></div></div>';$('#lqRe').onclick=()=>lqResults(sel);return}
+ $('#lqTitle').innerHTML='📊 نتائج الطالبات<small>كل من دخلت المسابقة من الرابط ودرجتها</small>';$('#lqBody').innerHTML='<div class="lq-end"><div class="big">⏳</div><h3>جارٍ تحميل النتائج...</h3></div>';
+ let rows=[];try{const r=await fetch(`${LQ_SB}/rest/v1/pe_board_state?id=like.pe-2-1-r-*&select=id,data&order=updated_at.desc&limit=2000`,{headers:{apikey:LQ_KEY,Authorization:'Bearer '+LQ_KEY}});if(!r.ok)throw 0;rows=(await r.json()).map(x=>Object.assign({id:x.id},x.data||{}))}
+ catch(e){$('#lqBody').innerHTML='<div class="lq-end"><div class="big">📡</div><h3>تعذّر تحميل النتائج</h3><p>تأكدي من الاتصال بالإنترنت، ثم حاولي مرة أخرى</p><div class="lq-ctl"><button class="qb w big" id="lqRe">🔄 إعادة المحاولة</button></div></div>';$('#lqRe').onclick=()=>lqResults(sel);return}
  const ws=[...new Set(rows.map(r=>String(r.w)))];if(!sel)sel=ws[0]||String(lessonF(curLesson()));
  const R=rows.filter(r=>String(r.w)===sel),aw=new Set(S.lqAw||[]);
- const best={};R.forEach(r=>{const k=r.name;if(!best[k]||r.score/r.of>best[k].score/best[k].of)best[k]=r});
- const list=Object.values(best).sort((a,b)=>b.score/b.of-a.score/a.of);
- const idxOf=n=>S.students.findIndex(s=>s.name===n||s.full===n);
- const pend=list.filter(r=>!aw.has(r.id)&&lqStarsFor(r)&&idxOf(r.name)>=0);
- const done=new Set(list.map(r=>r.name)),notYet=S.students.filter(s=>!done.has(s.name));
- const fmtD=d=>{try{return new Date(d).toLocaleString('ar-SA',{weekday:'long',hour:'numeric',minute:'2-digit'})}catch(e){return ''}};
- $('#lqBody').innerHTML=`<div style="max-width:900px;margin:0 auto;width:100%">
+ /* لكل طالبة: أفضل محاولة مكتملة، وعدد المحاولات */
+ const by={};R.forEach(r=>{const k=lqNorm(r.name);const g=by[k]=by[k]||{name:r.name,tries:0,best:null,last:r,any:r};g.tries++;
+  const fin=r.done!==false&&r.score!=null;if(fin&&(!g.best||r.score/r.of>g.best.score/g.best.of))g.best=r;if(new Date(r.at)>new Date(g.last.at))g.last=r});
+ const list=Object.values(by).sort((a,b)=>(b.best?b.best.score/b.best.of:-1)-(a.best?a.best.score/a.best.of:-1));
+ const fin=list.filter(g=>g.best).length,inc=list.length-fin;
+ const matched=new Set(list.map(g=>lqMatch(g.name)).filter(i=>i>=0)),notYet=S.students.filter((s,i)=>!matched.has(i));
+ const pend=list.filter(g=>g.best&&!aw.has(g.best.id)&&lqStarsFor(g.best)&&lqMatch(g.name)>=0);
+ const fmtD=d=>{try{return new Date(d).toLocaleString('ar-SA',{weekday:'long',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}catch(e){return ''}};
+ const L=LESSONS.find((l,k)=>String(lessonF(k))===sel),title=L?'الأسبوع '+L.w+' — '+L.t:'مراجعة شاملة';
+ $('#lqBody').innerHTML=`<div style="max-width:1000px;margin:0 auto;width:100%">
   <div class="lq-set">📚 الدرس: <select id="lqRSel" style="flex:1;min-width:240px;height:44px;border-radius:14px;border:none;padding:0 12px;font-family:Tajawal;font-weight:800;font-size:15px">${lqLesOpts(sel)}</select><button class="qb" id="lqRf">🔄 تحديث</button></div>
-  <div class="lq-set">👧 حلّت: <b>${lqAr(list.length)}</b> طالبة · لم تحل بعد: <b>${lqAr(notYet.length)}</b>${pend.length?` <button class="qb y" id="lqAwAll">⭐ امنحي النجوم لـ ${lqAr(pend.length)} طالبة</button>`:''}</div>
-  ${list.length?`<div style="display:grid;gap:8px;margin-top:14px">${list.map(r=>{const i=idxOf(r.name),s=i>=0?S.students[i]:null,st=lqStarsFor(r),g=aw.has(r.id);
-   return `<div style="display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.12);border-radius:16px;padding:10px 14px;flex-wrap:wrap">
-    <span style="font-size:30px">${s?s.av:'👧'}</span><b style="font-size:18px;flex:1;min-width:140px">${lqEsc(r.name)}</b>
-    <span style="font-size:22px">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</span><b style="font-size:18px">${lqAr(r.score)} / ${lqAr(r.of)}</b><span style="opacity:.75;font-size:13px">${fmtD(r.at)}</span>
-    ${s&&st?(g?'<span class="qb" style="height:36px">✅ أُضيفت</span>':`<button class="qb y" style="height:36px" data-aw="${r.id}">⭐ +${lqAr(st)}</button>`):''}</div>`}).join('')}</div>`
-   :'<div class="lq-end"><div class="big">📭</div><h3>لا توجد نتائج لهذا الدرس بعد</h3><p>أرسلي رابط المسابقة للطالبات من «🔗 إرسال للطالبات»</p></div>'}
-  ${notYet.length&&list.length?`<p style="margin-top:14px;opacity:.85;font-weight:700;line-height:1.9">⏳ لم تحل بعد: ${notYet.map(s=>s.av+' '+lqEsc(s.name)).join(' · ')}</p>`:''}
-  <div class="lq-ctl" style="margin-top:16px"><button class="qb w big" id="lqToShare">🔗 إرسال الرابط</button></div></div>`;
- $('#lqRSel').onchange=e=>lqResults(e.target.value);$('#lqRf').onclick=()=>lqResults(sel);$('#lqToShare').onclick=()=>lqShare(sel);
- const give=r=>{const i=idxOf(r.name);if(i<0||aw.has(r.id))return;const st=lqStarsFor(r);S.students[i].pts+=st;aw.add(r.id);S.lqAw=[...aw].slice(-2000)};
- $$('#lqBody [data-aw]').forEach(b=>b.onclick=()=>{const r=list.find(x=>x.id===b.dataset.aw);give(r);save();renderAll();SFX.big();toast('⭐ أُضيفت النجوم');lqResults(sel)});
- const ga=$('#lqAwAll');if(ga)ga.onclick=()=>{pend.forEach(give);save();renderAll();SFX.fanfare();confetti(200);toast('⭐ أُضيفت النجوم للطالبات');lqResults(sel)}}
+  <div class="lq-set">👧 دخلت: <b>${lqAr(list.length)}</b> · أكملت: <b>${lqAr(fin)}</b>${inc?` · لم تكمل: <b>${lqAr(inc)}</b>`:''}
+   <button class="qb w" id="lqCsv">⬇️ تنزيل القائمة (Excel)</button><button class="qb" id="lqCpL">📋 نسخ القائمة</button>${pend.length?`<button class="qb y" id="lqAwAll">⭐ امنحي النجوم لـ ${lqAr(pend.length)} طالبة</button>`:''}</div>
+  ${list.length?`<div style="overflow-x:auto;margin-top:12px"><table style="width:100%;border-collapse:separate;border-spacing:0 6px;font-weight:700">
+   <thead><tr style="opacity:.8;font-size:13px"><th style="text-align:start;padding:4px 10px">#</th><th style="text-align:start">الاسم كما كتبته الطالبة</th><th>الدرجة</th><th>النجوم</th><th>المحاولات</th><th>الوقت</th><th style="text-align:start">في اللوحة</th></tr></thead><tbody>
+   ${list.map((g,n)=>{const i=lqMatch(g.name),s=i>=0?S.students[i]:null,b=g.best,st=b?lqStarsFor(b):0,given=b&&aw.has(b.id);
+    return `<tr style="background:rgba(255,255,255,.12)"><td style="padding:10px;border-radius:0 14px 14px 0">${lqAr(n+1)}</td><td style="font-size:17px">${lqEsc(g.name)}</td>
+     <td style="text-align:center;font-size:18px">${b?lqAr(b.score)+' / '+lqAr(b.of):'<span style="opacity:.75;font-size:14px">⏳ لم تكمل</span>'}</td>
+     <td style="text-align:center">${b?'⭐'.repeat(st)+'☆'.repeat(3-st):'—'}</td><td style="text-align:center">${lqAr(g.tries)}</td><td style="text-align:center;font-size:12.5px;opacity:.85">${fmtD(g.last.at)}</td>
+     <td style="padding:6px 10px;border-radius:14px 0 0 14px">${s?`${s.av} ${lqEsc(s.name)} ${b&&st?(given?'<span class="qb" style="height:32px;font-size:13px">✅ أُضيفت</span>':`<button class="qb y" style="height:32px;font-size:13px" data-aw="${b.id}" data-st="${i}">⭐ +${lqAr(st)}</button>`):''}`
+      :`<select data-map="${lqEsc(lqNorm(g.name))}" style="height:34px;border-radius:10px;border:none;font-family:Tajawal;font-weight:700;max-width:170px"><option value="">🔗 اربطيها بطالبة...</option>${S.students.map((x,j)=>`<option value="${j}">${lqEsc(x.full||x.name)}</option>`).join('')}</select>`}</td></tr>`}).join('')}
+   </tbody></table></div>`:'<div class="lq-end"><div class="big">📭</div><h3>لم تدخل أي طالبة هذه المسابقة بعد</h3><p>أرسلي الرابط من «📋 روابط كل الدروس»</p></div>'}
+  ${notYet.length&&list.length?`<p style="margin-top:14px;opacity:.85;font-weight:700;line-height:1.9">⏳ لم تدخل بعد: ${notYet.map(s=>lqEsc(s.name)).join(' · ')}</p>`:''}
+  <p style="margin-top:8px;opacity:.75;font-size:13px;font-weight:600">الطالبة تكتب اسمها بنفسها؛ إذا لم تتعرّف اللوحة على الاسم اختاري الطالبة من القائمة بجانبه مرة واحدة وتتذكرها اللوحة</p>
+  <div class="lq-ctl" style="margin-top:16px"><button class="qb w big" id="lqToShare">📋 روابط كل الدروس</button></div></div>`;
+ $('#lqRSel').onchange=e=>lqResults(e.target.value);$('#lqRf').onclick=()=>lqResults(sel);$('#lqToShare').onclick=lqAllLinks;
+ $$('#lqBody [data-map]').forEach(x=>x.onchange=()=>{if(x.value==='')return;S.lqMap=S.lqMap||{};S.lqMap[x.dataset.map]=+x.value;save();toast('✅ تم الربط');lqResults(sel)});
+ const give=g=>{const i=lqMatch(g.name),b=g.best;if(i<0||!b||aw.has(b.id))return;S.students[i].pts+=lqStarsFor(b);aw.add(b.id);S.lqAw=[...aw].slice(-2000)};
+ $$('#lqBody [data-aw]').forEach(btn=>btn.onclick=()=>{const g=list.find(x=>x.best&&x.best.id===btn.dataset.aw);give(g);save();renderAll();SFX.big();toast('⭐ أُضيفت النجوم');lqResults(sel)});
+ const ga=$('#lqAwAll');if(ga)ga.onclick=()=>{pend.forEach(give);save();renderAll();SFX.fanfare();confetti(200);toast('⭐ أُضيفت النجوم للطالبات');lqResults(sel)};
+ const lines=list.map((g,n)=>[n+1,g.name,g.best?g.best.score:'لم تكمل',g.best?g.best.of:(g.any.of||''),g.best?lqStarsFor(g.best):'',g.tries,fmtD(g.last.at)]);
+ $('#lqCsv').onclick=()=>{const head=['#','اسم الطالبة','الدرجة','من','النجوم','عدد المحاولات','آخر دخول'];const csv='﻿'+[[title],head,...lines].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='نتائج-مسابقة-'+(L?'الأسبوع-'+lessonF(LESSONS.indexOf(L)):'شاملة')+'.csv';document.body.appendChild(a);a.click();a.remove();toast('⬇️ تم تنزيل القائمة')};
+ $('#lqCpL').onclick=async()=>{const t='📊 نتائج مسابقة '+title+'\n'+lines.map(r=>`${r[0]}. ${r[1]}: ${r[2]==='لم تكمل'?'لم تكمل':r[2]+' من '+r[3]}`).join('\n');try{await navigator.clipboard.writeText(t);toast('📋 تم نسخ القائمة')}catch(e){prompt('انسخي القائمة:',t)}}}
+
 
 /* ===== التحضير داخل المسابقة ===== */
 function lqAtt(){const was=!!LQ.int;lqStop();const P=$('#lqAttP');P.classList.add('on');P._resume=was;lqAttDraw()}
