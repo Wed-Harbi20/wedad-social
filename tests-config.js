@@ -15,6 +15,13 @@ window.TESTS_CONFIG = {
     { name: "السادس", stage: 6, classes: [[6, "سادس ١"], [7, "سادس ٢"]] }
   ],
 
+  // الملخصات (ملفات PDF في مجلد summaries) – تُرسل للطالبات من صفحة الاختبارات
+  summaries: [
+    { stage: 4, title: "ملخص الوحدة الثالثة: الجغرافيا (الموقع، المكان، البيئة، الحركة)", file: "summaries/sum-g4-unit3.pdf" },
+    { stage: 5, title: "ملخص الدروس: من الأمن إلى الأودية", file: "summaries/sum-g5-security-wadis.pdf" },
+    { stage: 6, title: "ملخص الدروس ٧–١٠: الدولة السعودية الثانية والملك عبدالعزيز", file: "summaries/sum-g6-lessons7-10.pdf" }
+  ],
+
   // الاختبارات المنشورة
   quizzes: [
     {

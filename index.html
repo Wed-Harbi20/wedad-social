@@ -167,7 +167,7 @@ body{overflow-x:hidden}.card{background:rgba(255,253,247,.96)}
 })();
 </script><div id="bg"></div><div class="w" id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="tests-config.js?v=20261202b"></script>
+<script src="tests-config.js?v=20261202c"></script>
 <script>
 /* ============================================================
    منصة مادة الدراسات الاجتماعية - الواجهة (متصلة بـ Supabase)
@@ -599,7 +599,7 @@ ${padletCard()}
 ${boardCard()}
 ${awardsCard()}
 ${chatBoxS()}
-<div class="card"><h2>إعلانات</h2>${h.announcements.map(a => `<div class="an">${esc(a.body)}<div class="mu">${dt(a.at)}</div></div>`).join('') || '<p class="mu">لا توجد إعلانات</p>'}</div>
+<div class="card"><h2>إعلانات</h2>${h.announcements.filter(a => annFor(a.body, h.cls)).map(a => `<div class="an">${annBody(a.body, true)}<div class="mu">${dt(a.at)}</div></div>`).join('') || '<p class="mu">لا توجد إعلانات</p>'}</div>
 <div class="card reg"><div class="rh"><span>﷽</span><h2>سجل متابعتي</h2><span>${esc(CN[h.cls] || '')}</span></div><div class="rb"><div class="sc"><table><tr><th>العمل</th><th>الدرجة</th><th>الحالة</th><th>ملاحظة المعلمة</th></tr>
 ${h.works.map(w => `<tr><td>${esc(w.title)}</td><td>${w.max}</td><td class="${w.rating ? rcls(w.rating) : ''}">${w.rating ? esc(w.rating) : ''}</td><td>${esc(w.note || '')}</td></tr>`).join('')}</table></div></div></div>
 <div class="card"><h2>🏆 إنجازاتي</h2><p class="mu">اختاري نوع العمل ثم ارفعي صورته (الصور فقط) لتُرصد لكِ الدرجات تلقائيًا.</p><div class="row"><select id="ak" style="min-width:130px"><option value="">نوع العمل…</option><option value="ws">📄 ورقة عمل</option><option value="pt">🎯 مهمة أدائية</option></select><input id="at2" placeholder="عنوان العمل (اختياري)" maxlength="60" style="flex:1"><label style="cursor:pointer;padding:8px 14px;border-radius:10px;background:var(--pr);color:#fff">⬆ رفع صورة<input type="file" accept="image/*" multiple hidden onchange="addAch(this)"></label></div>
@@ -769,7 +769,7 @@ function teacherV() {
   return `<div class="top"><h1>لوحة المعلمة</h1><div>${TG} <button class="g" onclick="chpw()">تغيير كلمة المرور</button> <button class="g" onclick="out()">خروج</button></div></div>
 <div class="tabs">${T.map(t => `<button class="${tab === t[0] ? '' : 'g'}" onclick="goTab('${t[0]}')">${t[1]}</button>`).join('')}</div>${tabV()}`;
 }
-async function goTab(t) { if (t === 'tests') { location.href = 'tests.html?v=20261202b'; return; } tab = t; if (t === 'chat') { await loadTeacherChat(); } if (t === 'awards') { await loadAwards(); } if (t === 'visits') { await loadVisits(); } app(); }
+async function goTab(t) { if (t === 'tests') { location.href = 'tests.html?v=20261202c'; return; } tab = t; if (t === 'chat') { await loadTeacherChat(); } if (t === 'awards') { await loadAwards(); } if (t === 'visits') { await loadVisits(); } app(); }
 function tabV() {
   if (tab === 'chat') return chatTab();
   if (tab === 'grades') return gradesTab();
@@ -911,6 +911,17 @@ function delAward(id) {
 
 /* ---------- لوحة المتصدرات ---------- */
 const stageOf = c => +c <= 2 ? 4 : +c <= 5 ? 5 : 6;
+// إعلانات خاصة بصف: استبيان قياس الأثر [[impact:رقم:الصف]] · ملخص للمراجعة [[sum:الملف:الصف]]
+const IMPACT_RE = /\[\[impact:(\d+):(\d)\]\]/, SUM_RE = /\[\[sum:([\w\-\/\.]+):(\d)\]\]/;
+function annFor(body, cls) { const m = String(body).match(IMPACT_RE) || String(body).match(SUM_RE); return !m || +m[2] === stageOf(cls); }
+function annBody(body, student) {
+  const b = String(body), m = b.match(IMPACT_RE), sm = b.match(SUM_RE);
+  const txt = esc(b.replace(IMPACT_RE, '').replace(SUM_RE, '').trim()).replace(/\n/g, '<br>');
+  const btn = (href, label) => `<div style="margin-top:10px"><a href="${href}" target="_blank" rel="noopener" style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font-weight:800;padding:10px 20px;border-radius:14px;text-decoration:none">${label}</a></div>`;
+  if (m) return txt + (student ? btn('survey.html?id=' + m[1], '📊 ابدئي الاستبيان') : `<div class="mu" style="margin-top:4px">📊 استبيان قياس أثر (يظهر لطالبات الصف المعني فقط)</div>`);
+  if (sm) return txt + (student ? btn(sm[1], '📚 افتحي الملخص') : `<div class="mu" style="margin-top:4px">📚 ملخص للمراجعة (يظهر لطالبات الصف ${sm[2] == 4 ? 'الرابع' : sm[2] == 5 ? 'الخامس' : 'السادس'} فقط)</div>`);
+  return txt;
+}
 const MEDAL = r => r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : '';
 const fmtN = n => { n = Math.round((+n || 0) * 10) / 10; return String(n); };
 function lbRow(rk, nm, pts, mx, me) {
@@ -1286,7 +1297,7 @@ function exp() {
 
 /* ---------- الإعلانات ---------- */
 function annTab() {
-  return `<div class="card"><h2>إعلان جديد</h2><div class="row"><input id="at" placeholder="نص الإعلان" style="flex:1"><button onclick="addA()">نشر</button></div>${D.ann.map(a => `<div class="an">${esc(a.body)}<div class="mu">${dt(a.created_at)} <a style="cursor:pointer;color:var(--bad)" onclick="delA(${a.id})">حذف</a></div></div>`).join('') || '<p class="mu">لا توجد إعلانات</p>'}</div>`;
+  return `<div class="card"><h2>إعلان جديد</h2><div class="row"><input id="at" placeholder="نص الإعلان" style="flex:1"><button onclick="addA()">نشر</button></div>${D.ann.map(a => `<div class="an">${annBody(a.body, false)}<div class="mu">${dt(a.created_at)} <a style="cursor:pointer;color:var(--bad)" onclick="delA(${a.id})">حذف</a></div></div>`).join('') || '<p class="mu">لا توجد إعلانات</p>'}</div>`;
 }
 async function addA() {
   const t = $('at').value.trim(); if (!t) return;
