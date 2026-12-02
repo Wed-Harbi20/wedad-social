@@ -1085,11 +1085,12 @@ async function lqPlayers(w,force){const box=$('#lqPlayers');if(!box)return;w=w||
    const all=(await r.json()).map(x=>Object.assign({id:x.id},x.data||{}));const by={};all.forEach(x=>{(by[String(x.w)]=by[String(x.w)]||[]).push(x)});const t=Date.now();Object.keys(by).forEach(k=>lqPC[k]={t,rows:by[k]});rows=by[w]||[];lqPC[w]={t,rows}}
   catch(e){box.innerHTML=`<div class="pbox"><div class="ph">👧 من لعبت من الرابط — ${ttl}: <span style="opacity:.8">تعذّر التحميل (تحقّقي من الإنترنت)</span> <button class="qb" id="lqPR" style="height:32px">🔄</button></div></div>`;$('#lqPR').onclick=()=>lqPlayers(w,true);return}}
  if(box.dataset.w!==w)return;
+ const tests=rows.filter(r=>r.test);rows=rows.filter(r=>!r.test);
  const g={};rows.forEach(r=>{const k=lqNorm(r.name);const x=g[k]=g[k]||{name:r.name,best:null};if(r.done!==false&&r.score!=null&&(!x.best||r.score/r.of>x.best.score/x.best.of))x.best=r});
  const list=Object.values(g).sort((a,b)=>(b.best?b.best.score/b.best.of:-1)-(a.best?a.best.score/a.best.of:-1));
  box.innerHTML=`<div class="pbox"><div class="ph">👧 من لعبت من الرابط — ${ttl}: ${lqAr(list.length)}
   <button class="qb" id="lqPR" style="height:32px;padding:0 10px">🔄 تحديث</button><button class="qb" id="lqPRes" style="height:32px;padding:0 10px">📊 النتائج كاملة</button><button class="qb y" id="lqPSh" style="height:32px;padding:0 10px">🔗 مشاركة الرابط</button></div>
-  ${list.length?list.map((x,i)=>`<span class="pc ${x.best?'':'in'}">${i<3&&x.best?['🥇','🥈','🥉'][i]:'👧'} ${lqEsc(x.name)} <b>${x.best?lqAr(x.best.score)+'/'+lqAr(x.best.of):'لم تكمل'}</b></span>`).join(''):'<span style="opacity:.8;font-weight:700">لم تلعب أي طالبة من الرابط بعد — اضغطي «🔗 مشاركة الرابط» وأرسليه لهن</span>'}</div>`;
+  ${tests.length?`<span class="pc" style="background:#dcfce7;color:#14532d">🧪 تجربتك وصلت ✅</span>`:''}  ${list.length?list.map((x,i)=>`<span class="pc ${x.best?'':'in'}">${i<3&&x.best?['🥇','🥈','🥉'][i]:'👧'} ${lqEsc(x.name)} <b>${x.best?lqAr(x.best.score)+'/'+lqAr(x.best.of):'لم تكمل'}</b></span>`).join(''):'<span style="opacity:.8;font-weight:700">لم تلعب أي طالبة من الرابط بعد — اضغطي «🔗 مشاركة الرابط» وأرسليه لهن</span>'}</div>`;
  $('#lqPR').onclick=()=>lqPlayers(w,true);$('#lqPRes').onclick=()=>lqResults(w);$('#lqPSh').onclick=()=>lqShare(w)}
 function lqStarsFor(r){const p=r.score/(r.of||1);return p>=.9?3:p>=.6?2:p>0?1:0}
 const lqNorm=t=>String(t||'').replace(/[ً-ٰٟـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim();
@@ -1102,7 +1103,7 @@ async function lqResults(sel){lqStop();$('#lqPlayers').innerHTML='';$('#lqBack')
  let rows=[];try{const r=await fetch(`${LQ_SB}/rest/v1/pe_board_state?id=like.pe-2-1-r-*&select=id,data&order=updated_at.desc&limit=2000`,{headers:{apikey:LQ_KEY,Authorization:'Bearer '+LQ_KEY}});if(!r.ok)throw 0;rows=(await r.json()).map(x=>Object.assign({id:x.id},x.data||{}))}
  catch(e){$('#lqBody').innerHTML='<div class="lq-end"><div class="big">📡</div><h3>تعذّر تحميل النتائج</h3><p>تأكدي من الاتصال بالإنترنت، ثم حاولي مرة أخرى</p><div class="lq-ctl"><button class="qb w big" id="lqRe">🔄 إعادة المحاولة</button></div></div>';$('#lqRe').onclick=()=>lqResults(sel);return}
  const ws=[...new Set(rows.map(r=>String(r.w)))];if(!sel)sel=ws[0]||String(lessonF(curLesson()));
- const R=rows.filter(r=>String(r.w)===sel),aw=new Set(S.lqAw||[]);
+ const R0=rows.filter(r=>String(r.w)===sel),TT=R0.filter(r=>r.test),R=R0.filter(r=>!r.test),aw=new Set(S.lqAw||[]);
  /* لكل طالبة: أفضل محاولة مكتملة، وعدد المحاولات */
  const by={};R.forEach(r=>{const k=lqNorm(r.name);const g=by[k]=by[k]||{name:r.name,tries:0,best:null,last:r,any:r};g.tries++;
   const fin=r.done!==false&&r.score!=null;if(fin&&(!g.best||r.score/r.of>g.best.score/g.best.of))g.best=r;if(new Date(r.at)>new Date(g.last.at))g.last=r});
@@ -1116,6 +1117,7 @@ async function lqResults(sel){lqStop();$('#lqPlayers').innerHTML='';$('#lqBack')
   <div class="lq-set">📚 الدرس: <select id="lqRSel" style="flex:1;min-width:240px;height:44px;border-radius:14px;border:none;padding:0 12px;font-family:Tajawal;font-weight:800;font-size:15px">${lqLesOpts(sel)}</select><button class="qb" id="lqRf">🔄 تحديث</button></div>
   <div class="lq-set">👧 دخلت: <b>${lqAr(list.length)}</b> · أكملت: <b>${lqAr(fin)}</b>${inc?` · لم تكمل: <b>${lqAr(inc)}</b>`:''}
    <button class="qb w" id="lqCsv">⬇️ تنزيل القائمة (Excel)</button><button class="qb" id="lqCpL">📋 نسخ القائمة</button>${pend.length?`<button class="qb y" id="lqAwAll">⭐ امنحي النجوم لـ ${lqAr(pend.length)} طالبة</button>`:''}</div>
+  ${TT.length?`<div style="margin-top:10px;background:#dcfce7;color:#14532d;border-radius:14px;padding:10px 14px;font-weight:800">🧪 تجربتك وصلت ✅ — ${TT.slice(0,3).map(t=>t.done!==false&&t.score!=null?lqAr(t.score)+'/'+lqAr(t.of):'لم تكتمل').join(' · ')} <span style="font-weight:600;opacity:.8">(تجارب المعلمة لا تُحسب مع الطالبات)</span></div>`:''}
   ${list.length?`<div style="overflow-x:auto;margin-top:12px"><table style="width:100%;border-collapse:separate;border-spacing:0 6px;font-weight:700">
    <thead><tr style="opacity:.8;font-size:13px"><th style="text-align:start;padding:4px 10px">#</th><th style="text-align:start">الاسم كما كتبته الطالبة</th><th>الدرجة</th><th>النجوم</th><th>المحاولات</th><th>الوقت</th><th style="text-align:start">في اللوحة</th></tr></thead><tbody>
    ${list.map((g,n)=>{const i=lqMatch(g.name),s=i>=0?S.students[i]:null,b=g.best,st=b?lqStarsFor(b):0,given=b&&aw.has(b.id);

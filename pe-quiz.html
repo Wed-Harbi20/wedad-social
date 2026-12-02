@@ -75,7 +75,7 @@ function qText(c){return (c.tf?'صح أم خطأ: ':'')+c.text.replace(/[^؀-ۿ\
 let AID=null,T0=0;
 async function save(score,fin){try{const at=new Date().toISOString();
  const r=await fetch(`${SUPA}/rest/v1/pe_board_state`,{method:'POST',headers:{apikey:SKEY,Authorization:'Bearer '+SKEY,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},
-  body:JSON.stringify({id:AID,data:{kind:'quiz',name:me.name,full:me.name,w:W,title,score:fin?score:null,of:list.length,done:!!fin,started:new Date(T0).toISOString(),at},updated_at:at})});return r.ok}catch(e){return false}}
+  body:JSON.stringify({id:AID,data:{kind:'quiz',name:me.name,full:me.name,test:!!me.test,w:W,title,score:fin?score:null,of:list.length,done:!!fin,started:new Date(T0).toISOString(),at},updated_at:at})});return r.ok}catch(e){return false}}
 function begin(){AID=ROW+'-r-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);T0=Date.now();pos=0;right=0;save(0,false);show()}
 async function start(){
  if(!LES&&!ALL){$('#app').innerHTML='<div class="hello"><div class="e">🤔</div><h2>الرابط غير مكتمل</h2><p>اطلبي من المعلمة رابط المسابقة مرة أخرى</p></div>';return}
@@ -85,14 +85,15 @@ async function start(){
   <div style="max-width:520px;margin:0 auto"><input id="nm" maxlength="60" autocomplete="name" placeholder="✏️ اكتبي اسمك هنا" value="${esc(saved)}"
    style="width:100%;height:64px;border-radius:18px;border:3px solid #fbbf24;padding:0 18px;font-family:Tajawal;font-size:24px;font-weight:800;color:#3b0764;text-align:center">
   <p id="nmMsg" style="text-align:center;margin-top:8px;font-weight:700;min-height:24px;color:#fde68a"></p></div>
-  <div class="ctl" style="margin-top:10px"><button class="qb w big" id="go">🚀 ابدئي المسابقة</button></div>`;
+  <div class="ctl" style="margin-top:10px"><button class="qb w big" id="go">🚀 ابدئي المسابقة</button></div>
+  <div class="ctl" style="margin-top:26px"><button class="qb" id="tch" style="font-size:14px;min-height:40px">👩‍🏫 أنا المعلمة — تجربة المسابقة</button></div>`;
  const go=()=>{const v=$('#nm').value.replace(/\s+/g,' ').trim();if(v.length<3||!/[؀-ۿa-zA-Z]/.test(v)){$('#nmMsg').textContent='اكتبي اسمك أولًا ✏️';$('#nm').focus();bad();return}
   if(v.split(' ').length<2){$('#nmMsg').textContent='اكتبي اسمك واسم والدك على الأقل 🙂';$('#nm').focus();return}
-  me={name:v,av:'🌸'};try{localStorage.setItem('peq-name',v)}catch(e){}
+  me={name:v,av:'🌸',test:/^(المعلمة|المعلمه|معلمة)\s/.test(v)};try{localStorage.setItem('peq-name',v)}catch(e){}
   const src=ALL?LESSONS_Q.filter(l=>l.cur).flatMap(l=>l.q):LES.q;list=shuffle(src).slice(0,ALL?15:src.length).map(prep);fan();begin()};
- $('#go').onclick=go;$('#nm').onkeydown=e=>{if(e.key==='Enter')go()}}
+ $('#go').onclick=go;$('#tch').onclick=()=>{$('#nm').value='المعلمة وداد الكحيلي';go()};$('#nm').onkeydown=e=>{if(e.key==='Enter')go()}}
 function show(){clearInterval(iv);if(pos>=list.length)return end();cur=list[pos];done=false;const c=cur;
- $('#app').innerHTML=`<div class="meta"><span class="pill">👧 ${esc(me.name)}</span><span class="pill">سؤال ${ar(pos+1)} من ${ar(list.length)}</span><span class="pill">✅ ${ar(right)}</span></div>
+ $('#app').innerHTML=`<div class="meta"><span class="pill">${me.test?'👩‍🏫 تجربة · ':'👧 '}${esc(me.name)}</span><span class="pill">سؤال ${ar(pos+1)} من ${ar(list.length)}</span><span class="pill">✅ ${ar(right)}</span></div>
   <div class="card"><button class="say" id="sayq">🔈</button><span>${c.tf?'صح أم خطأ؟ ':''}${esc(c.text)}</span></div>
   ${T?`<div class="tm"><div class="sec" id="sec">${ar(T)}</div><div class="bar" id="bar"><i id="bi"></i></div></div>`:'<div style="height:16px"></div>'}
   <div class="opts" id="opts">${c.opts.map((o,i)=>`<button class="o ${c.tf?(i?'tf':'tt'):'c'+i}" data-i="${i}"><span class="k">${c.tf?(i?'✗':'✓'):K[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>
