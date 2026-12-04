@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>النحلة وزهرة الأقحوان</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&family=Noto+Naskh+Arabic:wght@500;700&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: حكاية دافئة مرحة لطالبات الرابع، تُقرأ وتُلمس
+   IDEA: كتاب قصص مصوّر تُقلَّب صفحاته، وفي بعض الصفحات وقفة تفكير
+   PICTURE: صور القصة نفسها كبيرة في كل صفحة، بفقاعات كلام تتغير مع الأحداث
+   COLOUR and TYPE: أخضر ورقي غالب، أصفر عسلي داعم، وردي بتلات للتمييز؛ Baloo Bhaijaan 2 للعناوين وNoto Naskh للسرد
+   LAYOUT: غلاف بالبيانات، ثم صفحة القصة (صورة + نص) مع تقليب، ثم نشاط الأسئلة وشهادة النجوم */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff8e8,#18200f);--card:light-dark(#ffffff,#222d17);--ink:light-dark(#2b2414,#f5efdc);--mute:light-dark(#6d6450,#c4bba3);
+--leaf:#4f9a2a;--leaf2:light-dark(#e6f3d9,#2c4119);--honey:#f6b81a;--honey2:light-dark(#fff1c7,#3d3210);--pink:#e2557f;--pink2:light-dark(#ffe3ec,#47202c);--line:light-dark(#eadfc4,#3a4728)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Tajawal,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;line-height:1.1;margin:0}
+.wrap{max-width:1080px;margin:auto;padding:clamp(12px,2.5vw,28px) max(4vw,12px) 60px}
+button{font-family:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+/* cover */
+.cover{background:var(--leaf);color:#fff;border-radius:28px;padding:20px clamp(16px,3vw,30px);display:grid;grid-template-columns:auto 1fr;gap:6px 22px;align-items:center;box-shadow:0 14px 30px -16px #2d5a1588}
+.cover h1{font-size:clamp(32px,5.5vw,50px);text-wrap:balance}
+.cover .sub{font-weight:700;opacity:.9}
+.ribbon{grid-column:1/-1;justify-self:start;background:var(--honey);color:#3d2a00;font:800 clamp(18px,2.6vw,24px) "Baloo Bhaijaan 2",Tajawal,sans-serif;padding:6px 20px;border-radius:999px;margin-bottom:6px}
+.hex{width:clamp(64px,10vw,92px);aspect-ratio:1;background:var(--honey);clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%);display:grid;place-items:center;color:#5a3d00;font:800 clamp(26px,4vw,38px) "Baloo Bhaijaan 2";grid-row:span 2}
+.info{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:10px;margin-top:10px}
+.info div{background:#ffffff26;border-radius:14px;padding:7px 14px;font-size:15px}
+.info b{display:block;font-size:17px}
+.info input{width:100%;font:700 17px Tajawal;border:0;border-bottom:2px dashed #fff;background:transparent;color:#fff;padding:3px 0;outline:none}
+.info input::placeholder{color:#ffffffb0}
+/* book */
+.book{margin-top:22px;background:var(--card);border-radius:30px;border:3px solid var(--line);padding:clamp(12px,2.2vw,22px);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(14px,2.5vw,28px);box-shadow:0 18px 40px -26px #6b4c0066}
+.pic{position:relative;aspect-ratio:1;border-radius:22px;overflow:hidden;background:var(--leaf2)}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:filter .6s,transform .6s}
+.bub{position:absolute;display:grid;place-items:center;text-align:center;font:700 clamp(12px,2.1vw,20px)/1.35 Tajawal;padding:2%;border-radius:50%;color:#3a1f2a}
+.bub.sm{font-size:clamp(11px,1.7vw,16px)}.bub.ttl{border-radius:999px;font:800 clamp(15px,2.8vw,28px) "Baloo Bhaijaan 2";white-space:nowrap;color:#3f7d1f;box-shadow:0 4px 12px #0002}
+.bub.q{font:800 clamp(30px,6vw,58px) "Baloo Bhaijaan 2";color:var(--honey);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{transform:scale(1.15)}}
+.sun{position:absolute;top:-18%;left:-18%;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff6b0 0 18%,#ffb30080 35%,transparent 68%);mix-blend-mode:screen;animation:pulse 3s infinite}
+.heart{position:absolute;bottom:-10%;font-size:28px;color:var(--pink);animation:up 4s linear infinite}
+@keyframes up{to{transform:translateY(-120vh) rotate(25deg);opacity:0}}
+.pageno{position:absolute;bottom:10px;right:10px;background:#fffd;color:#3d3000;border-radius:999px;padding:2px 12px;font-weight:800;font-size:14px}
+.txt{display:flex;flex-direction:column;gap:14px}
+.txt h2{font-size:clamp(26px,3.6vw,36px);color:var(--leaf)}
+.story{font:500 clamp(18px,2vw,21px)/2.05 "Noto Naskh Arabic",serif}
+.say{color:var(--pink);font-weight:700}
+.w{font:inherit;color:inherit;background:var(--honey2);border:0;border-bottom:2px dotted var(--honey);border-radius:6px;padding:0 3px;cursor:pointer}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pill{min-height:44px;padding:6px 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer}
+.pill.on{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.stop{background:var(--leaf2);border-radius:20px;padding:14px 16px;border:2px dashed var(--leaf)}
+.stop h3{font-size:20px;margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+.chip{min-height:46px;padding:6px 16px;border-radius:16px;border:2px solid var(--leaf);background:var(--card);color:var(--ink);font-weight:700;font-size:16px;cursor:pointer;text-align:start;transition:transform .15s}
+.chip:hover{transform:translateY(-2px)}
+.chip.ok{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+.chip.no{background:var(--pink2);border-color:var(--pink);animation:shake .4s}
+.chip.dim{opacity:.45}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{margin:8px 0 0;font-weight:700;min-height:1.6em}
+.nav{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.btn{min-height:50px;padding:8px 24px;border-radius:16px;border:0;background:var(--honey);color:#3d2a00;font-weight:800;font-size:18px;cursor:pointer}
+.btn.leaf{background:var(--leaf);color:#fff}
+.btn:disabled{opacity:.35;cursor:default}
+.dots{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--honey);background:transparent;padding:0;cursor:pointer}
+.dot.on{background:var(--honey);transform:scale(1.25)}
+/* glossary pop */
+#pop{position:fixed;z-index:8;max-width:280px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:14px;font-size:16px;line-height:1.5;display:none;box-shadow:0 10px 24px #0005}
+#pop b{color:var(--honey)}
+/* activity */
+.act{margin-top:26px;background:var(--card);border-radius:30px;border:3px solid var(--line);padding:clamp(16px,3vw,30px)}
+.act>h2{font-size:clamp(28px,4vw,38px);color:var(--leaf);margin-bottom:4px}
+.qcard{border-top:2px dashed var(--line);padding:18px 0 6px}
+.qcard h3{font-size:21px;display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.n{flex:none;width:40px;height:40px;border-radius:50%;background:var(--honey);color:#3d2a00;display:grid;place-items:center;font-size:19px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row input{flex:1 1 220px;min-height:48px;font:700 17px Tajawal;border:2px solid var(--line);border-radius:14px;padding:6px 14px;background:var(--bg);color:var(--ink)}
+.order .chip .badge{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#fff;color:var(--leaf);margin-inline-end:8px;font-weight:800}
+.res{margin-top:26px;text-align:center;background:var(--honey);color:#3d2a00;border-radius:30px;padding:28px 18px;border:4px solid #fff}
+.res .disp{font-size:clamp(34px,6vw,56px)}
+.stars{font-size:44px;letter-spacing:6px;color:#b35d00}
+#conf{position:fixed;inset:0;pointer-events:none;z-index:9}
+@media(max-width:760px){.book{grid-template-columns:1fr}.cover{grid-template-columns:1fr}.hex{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="conf"></canvas>
+<div id="pop" role="status"></div>
+<main class="wrap">
+  <header class="cover">
+    <div class="ribbon">الدراسات الاجتماعية • الصف الرابع الابتدائي</div>
+    <div class="hex">قصة</div>
+    <h1>النحلة وزهرة الأقحوان</h1>
+    <div class="sub">قصة تفاعلية • الوحدة الثالثة • نشاط قصصي</div>
+    <div class="info">
+      <div>الصف<b>الرابع الابتدائي</b></div>
+      <div>المادة<b>الدراسات الاجتماعية</b></div>
+      <div>المعلمة<b>وداد محمد الكحيلي</b></div>
+      <div><label for="sname">اسم الطالبة</label><input id="sname" placeholder="اكتبي اسمك هنا" autocomplete="off"></div>
+    </div>
+  </header>
+
+  <section class="book" aria-live="polite">
+    <div class="pic" id="pic"></div>
+    <div class="txt">
+      <h2 id="stitle"></h2>
+      <div class="tools"><button class="pill" id="readBtn" aria-pressed="false">استمعي للصفحة</button><span class="mute" style="color:var(--mute);font-size:15px">اضغطي على الكلمة الملوّنة لتعرفي معناها</span></div>
+      <p class="story" id="stext"></p>
+      <div id="sstop"></div>
+    </div>
+    <nav class="nav">
+      <button class="btn" id="prev">الصفحة السابقة</button>
+      <div class="dots" id="dots"></div>
+      <button class="btn leaf" id="next">الصفحة التالية</button>
+    </nav>
+  </section>
+
+  <section class="act" id="act">
+    <h2>هيا نجيب عن الأسئلة</h2>
+    <p style="color:var(--mute);margin:0">كل إجابة صحيحة من المحاولة الأولى تمنحك نجمة.</p>
+
+    <div class="qcard" id="q1"><h3><span class="n">1</span>لماذا أُعجبت زهرة الأقحوان بالنحلة؟</h3><div class="opts"></div><p class="fb"></p></div>
+    <div class="qcard" id="q2"><h3><span class="n">2</span>ما الفكرة الرئيسة لهذه القصة؟</h3><div class="opts"></div><p class="fb"></p></div>
+    <div class="qcard" id="q3"><h3><span class="n">3</span>ضعي عنوانًا آخر مناسبًا لهذه القصة</h3>
+      <div class="row"><input id="title3" placeholder="اكتبي عنوانك هنا"><button class="btn leaf" id="save3">اعتمدي العنوان</button></div>
+      <p style="color:var(--mute);margin:8px 0 4px;font-size:15px">تحتاجين فكرة؟ اضغطي على اقتراح:</p>
+      <div class="opts" id="sugg"></div><p class="fb"></p></div>
+    <div class="qcard" id="q4"><h3><span class="n">4</span>لماذا نعتقد أنه لا يمكن أن نحقق جميع أمنياتنا؟</h3><div class="opts"></div><p class="fb"></p></div>
+    <div class="qcard order" id="q5"><h3><span class="n">5</span>تحدّي البطلة: رتّبي أحداث القصة</h3>
+      <p style="color:var(--mute);margin:0 0 10px;font-size:15px">اضغطي على الأحداث بالترتيب من الأول إلى الأخير.</p><div class="opts" style="flex-direction:column"></div><p class="fb"></p></div>
+  </section>
+
+  <section class="res" id="res">
+    <div class="stars" id="stars">☆☆☆</div>
+    <div class="disp" id="resT">أجيبي عن الأسئلة لتحصلي على نجومك</div>
+    <p id="resP" style="font-weight:700">الدرس الذي تعلمناه: التواضع جميل، وكلنا يحتاج إلى الآخر.</p>
+    <button class="btn leaf" id="again">ابدئي القصة من جديد</button>
+  </section>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const G={"خلّابة":"جميلة جدًا تجذب النظر","عبِقة":"رائحتها طيبة تنتشر في المكان","الكثبان الرملية":"تلال من الرمل","مغرورة":"معجبة بنفسها وتتكبر على غيرها","تُمعن النظر":"تنظر بتركيز وانتباه","سئمت":"ملّت وتعبت","الطلح":"شجرة صحراوية شوكية من أشجار بلادنا","الغنّاء":"الكثيرة الأشجار والأزهار","تغطرس":"تكبّر وتعالٍ على الآخرين","القيظ":"شدة حرّ الصيف","تذبل":"تضعف وتفقد نضارتها","رحيق":"سائل حلو في الأزهار يصنع منه النحل العسل","بتبختر":"بمشية فيها تكبر وإعجاب بالنفس","باحتقار":"باستصغار وعدم احترام","بادرت":"أسرعت"};
+const B=(l,t,w,h,bg,txt,cls='')=>({l,t,w,h,bg,txt,cls});
+const S=[
+ {t:"في الروضة الجميلة",img:"garden.jpg",text:"في يومٍ ربيعيٍّ مشمس، وفي روضةٍ من رياض وطننا الجميل، حيث تظهر الأزهار مرةً واحدةً في السنة بألوانٍ [خلّابة]؛ تفوح منها روائح [عبِقة]، تزيّنها الأوراق الخضراء وتحفّها [الكثبان الرملية]... كانت هناك نحلةٌ [مغرورة] تطير بمرحٍ وسعادة، وكانت زهرة الأقحوان [تُمعن النظر] فيها وتتأمّل بإعجابٍ جمالها...",
+  stop:{q:"كيف كانت زهرة الأقحوان تنظر إلى النحلة؟",o:[["بإعجاب",1],["بغضب",0],["بخوف",0]],ok:"أحسنتِ! كانت تتأمل جمالها بإعجاب."}},
+ {t:"أمنية زهرة الأقحوان",img:"wish.jpg",bubbles:[B(10,21,28,17,"#f6ebd9","؟","q")],text:"بعد أن [سئمت] النحلة من الطيران حطّت على غصن شجرة [الطلح]؛ بجوار زهرة الأقحوان التي أرادت أن تتحدث معها قائلة: <span class=say>«كيف تطيرين أيتها النحلة؟ كم كنتُ أتمنى أن أكون مثلكِ، وأن أرى جمال تلك الروضة [الغنّاء]. ليس لديّ أجنحة تساعدني على الطيران... ولهذا لا أرى سوى ما حولي من الأزهار والأشجار، فهل يمكنكِ حملي في جولةٍ يومًا ما؟»</span>",
+  stop:{q:"توقّعي: ماذا ستقول النحلة؟",o:[["«سأحملكِ بكل سرور!»",2],["«لن أحملكِ، فأنا أفضل منكِ!»",2]],ok:"توقّع جميل! اقلبي الصفحة لتكتشفي ماذا قالت النحلة."}},
+ {t:"غرور النحلة",img:"proud.jpg",bubbles:[B(24,15.5,34,12,"#fdfbf4","لن أحملكِ، فأنا أفضل منكِ!"),B(12,41.5,26,12,"#fdfbf4","حزنتُ لأنكِ لم تساعديني.","sm")],text:"تنظر النحلة إلى زهرة الأقحوان بتكبّرٍ و[تغطرس] ثم تقول: <span class=say>«لن أحملكِ... ثم أنا أفضل منكِ؛ لأني أستطيع رؤية كل شيء، وأتجوّل في كل مكان...»</span> ثم طارت النحلة بعيدًا... فحزنت زهرة الأقحوان.",
+  stop:{q:"ما الصفة التي ظهرت في تصرّف النحلة؟",o:[["التواضع",0],["الغرور",1],["الكرم",0]],ok:"صحيح! تكبّرت النحلة على الزهرة."}},
+ {t:"حرّ الصيف",img:"garden.jpg",heat:1,text:"مرّت الأيام، واشتدّت حرارة الطقس تدريجيًّا، وبدأت أوراق النباتات تجفّ والأزهار [تذبل] إلا زهرة الأقحوان التي تقاوم أشعة الشمس ولهيب [القيظ]..."},
+ {t:"النحلة تحتاج المساعدة",img:"wish.jpg",warm:1,bubbles:[B(19,4.5,62,10.5,"#fff8e8","النحلة تحتاج المساعدة","ttl"),B(10,21,28,17,"#f6ebd9","لماذا لا تدعينني أهبط فوق أوراقكِ؟"),B(58,17.5,35,21,"#f6ebd9","ألا تتذكرين ما قلتِه لي؟!")],text:"وفي ذلك اليوم احتاجت النحلة إلى أن تحطّ فوق الأزهار لتصنع العسل؛ فلم تجد غير زهرة الأقحوان التي رفضت اقتراب النحلة منها... فاندهشت النحلة قائلة: <span class=say>«لماذا لا تدعينني أهبط فوق أوراقكِ؟ فأنا بحاجةٍ إلى [رحيق] أزهاركِ من أجل صنع العسل.»</span> أجابت زهرة الأقحوان: <span class=say>«ألا تتذكرين ما قلتِه لي قبل ثلاثة أسابيع؟! وقد كنتِ تطيرين [بتبختر] وتنظرين إليّ [باحتقار]... هل تتذكرين؟»</span>",
+  stop:{q:"لو كنتِ مكان النحلة، ماذا ستفعلين؟",o:[["أعتذر وأطلب منها أن تسامحني",1],["أغضب وأطير بعيدًا",0],["أقول لها إني ما زلت أفضل منها",0]],ok:"رائع! الاعتذار من صفات الشخص الشجاع."}},
+ {t:"الاعتذار والصداقة",img:"wish.jpg",love:1,bubbles:[B(19,4.5,62,10.5,"#fff8e8","الاعتذار والصداقة","ttl"),B(10,21,28,17,"#f6ebd9","آسفة، سامحيني يا صديقتي!"),B(58,17.5,35,21,"#f6ebd9","سامحتُكِ، فكلٌّ منّا يحتاج إلى الآخر.")],text:"خجلت النحلة من فعلها... وبسرعةٍ [بادرت] بالاعتذار طالبةً منها أن تسامحها. قبلت زهرة الأقحوان الاعتذار؛ لأنه سيكون كلٌّ منهما – مستقبلًا – في حاجةٍ إلى الآخر."}
+];
+let cur=0,stars=0;const got={};const MAX=11;
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function star(k){if(got[k])return;got[k]=1;stars++;}
+function render(){const s=S[cur];
+ let f='';if(s.heat)f='sepia(.6) saturate(1.5) hue-rotate(-14deg) brightness(1.04)';else if(s.warm)f='sepia(.3) saturate(1.25) hue-rotate(-8deg)';
+ const tr=s.heat?'transform:scale(1.75);transform-origin:88% 76%;':'';
+ let h=`<img src="${s.img}" alt="${esc(s.t)}" style="filter:${f||'none'};${tr}">`;
+ if(s.heat)h+='<div class="sun"></div>';
+ (s.bubbles||[]).forEach(b=>{h+=`<div class="bub ${b.cls}" style="left:${b.l}%;top:${b.t}%;width:${b.w}%;height:${b.h}%;background:${b.bg}">${esc(b.txt)}</div>`});
+ if(s.love)for(let i=0;i<7;i++)h+=`<span class="heart" style="left:${8+i*13}%;animation-delay:${i*.55}s">♥</span>`;
+ h+=`<span class="pageno">صفحة ${cur+1} من ${S.length}</span>`;$('#pic').innerHTML=h;
+ $('#stitle').textContent=s.t;
+ $('#stext').innerHTML=s.text.replace(/\[([^\]]+)\]/g,(m,w)=>`<button class="w" data-w="${w}">${w}</button>`);
+ if(s.stop){$('#sstop').innerHTML=`<div class="stop"><h3>وقفة تفكير: ${esc(s.stop.q)}</h3><div class="opts">${s.stop.o.map((o,i)=>`<button class="chip" data-i="${i}">${esc(o[0])}</button>`).join('')}</div><p class="fb"></p></div>`}else $('#sstop').innerHTML='';
+ $('#prev').disabled=cur===0;$('#next').textContent=cur===S.length-1?'إلى الأسئلة':'الصفحة التالية';
+ $('#dots').innerHTML=S.map((_,i)=>`<button class="dot ${i===cur?'on':''}" data-i="${i}" aria-label="صفحة ${i+1}"></button>`).join('');
+ stopSpeak();hidePop();}
+$('#sstop').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const st=S[cur].stop,o=st.o[+c.dataset.i],box=c.closest('.stop'),fb=box.querySelector('.fb');
+ if(box.dataset.done)return;
+ if(o[1]){box.dataset.done=1;c.classList.add('ok');box.querySelectorAll('.chip').forEach(x=>x!==c&&x.classList.add('dim'));fb.textContent=st.ok;if(!box.dataset.miss)star('s'+cur);tone(1)}
+ else{box.dataset.miss=1;c.classList.add('no');fb.textContent='فكّري مرة أخرى...';tone(0);setTimeout(()=>c.classList.remove('no'),450)}});
+$('#prev').addEventListener('click',()=>{if(cur>0){cur--;render()}});
+$('#next').addEventListener('click',()=>{if(cur<S.length-1){cur++;render();$('.book').scrollIntoView({behavior:'smooth',block:'start'})}else $('#act').scrollIntoView({behavior:'smooth'})});
+$('#dots').addEventListener('click',e=>{const d=e.target.closest('.dot');if(d){cur=+d.dataset.i;render()}});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')$('#next').click();if(e.key==='ArrowRight')$('#prev').click()});
+/* glossary */
+const pop=$('#pop');function hidePop(){pop.style.display='none'}
+$('#stext').addEventListener('click',e=>{const w=e.target.closest('.w');if(!w)return;e.stopPropagation();pop.innerHTML=`<b>${esc(w.dataset.w)}</b>: ${esc(G[w.dataset.w]||'')}`;pop.style.display='block';const r=w.getBoundingClientRect();
+ pop.style.top=Math.min(innerHeight-90,r.bottom+8)+'px';pop.style.left=Math.max(8,Math.min(innerWidth-290,r.left+r.width/2-140))+'px';});
+document.addEventListener('click',hidePop);addEventListener('scroll',hidePop,{passive:true});
+/* narration: recorded audio per page, device voice as fallback */
+const au=new Audio();au.preload='none';const rb=$('#readBtn');
+function setBtn(on){rb.classList.toggle('on',on);rb.setAttribute('aria-pressed',on?'true':'false');rb.textContent=on?'إيقاف القراءة':'استمعي للصفحة'}
+function stopSpeak(){try{au.pause();au.currentTime=0}catch(e){}try{speechSynthesis.cancel()}catch(e){}setBtn(false)}
+function speakFallback(){if(!('speechSynthesis' in window)){setBtn(false);return}try{const u=new SpeechSynthesisUtterance($('#stext').textContent);u.lang='ar-SA';u.rate=.85;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('ar'));if(v)u.voice=v;u.onend=()=>setBtn(false);speechSynthesis.speak(u)}catch(e){setBtn(false)}}
+au.addEventListener('ended',()=>setBtn(false));
+rb.addEventListener('click',()=>{if(rb.classList.contains('on')){stopSpeak();return}
+ setBtn(true);au.src='audio/p'+(cur+1)+'.mp3';const pr=au.play();if(pr&&pr.catch)pr.catch(()=>speakFallback());});
+au.addEventListener('error',()=>{if(rb.classList.contains('on'))speakFallback()});
+function tone(ok){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=ok?880:220;g.gain.value=.05;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.15)}catch(e){}}
+/* activity */
+const Q={q1:{o:[["لأنها تطير وتستطيع أن ترى جمال الروضة",1],["لأنها تصنع العسل",0],["لأن صوتها جميل",0]],ok:"أحسنتِ! تمنّت أن تطير مثلها وترى الروضة."},
+ q2:{o:[["الغرور صفة سيئة، والتواضع جميل لأن كلنا يحتاج إلى الآخر",1],["النحل يصنع العسل من الأزهار",0],["الأزهار تذبل في الصيف",0]],ok:"ممتاز! هذه هي فكرة القصة الرئيسة."},
+ q4:{o:[["لأن لكل منا قدرات محدودة، فالزهرة مثلًا ليس لها أجنحة",1],["لأن الأمنيات كلها سيئة",0],["لأننا لا نحب الأمنيات",0]],ok:"صحيح! نرضى بما لدينا ونسعى لما نستطيع."}};
+const left={};
+function mk(id){const box=$('#'+id+' .opts');box.innerHTML=Q[id].o.map((o,i)=>`<button class="chip" data-i="${i}">${esc(o[0])}</button>`).join('');}
+$('#act').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const card=c.closest('.qcard'),id=card.id;if(!Q[id]||card.dataset.done)return;const fb=card.querySelector('.fb');
+ if(Q[id].o[+c.dataset.i][1]){card.dataset.done=1;c.classList.add('ok');fb.textContent=Q[id].ok;if(!card.dataset.miss)star(id);tone(1);check()}
+ else{card.dataset.miss=1;c.classList.add('no');fb.textContent='حاولي مرة أخرى، تذكّري أحداث القصة.';tone(0);setTimeout(()=>c.classList.remove('no'),450)}});
+const SUG=["الغرور لا ينفع صاحبه","التواضع طريق الصداقة","كلنا يحتاج إلى الآخر","النحلة تتعلم الدرس"];
+$('#sugg').innerHTML=SUG.map(s=>`<button class="chip" data-s="${s}">${s}</button>`).join('');
+$('#sugg').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){$('#title3').value=c.dataset.s;$('#title3').focus()}});
+$('#save3').addEventListener('click',()=>{const v=$('#title3').value.trim(),fb=$('#q3 .fb');if(v.length<3){fb.textContent='اكتبي عنوانًا أولًا.';return}
+ fb.textContent=`عنوان رائع: «${v}»`;$('#q3').dataset.done=1;star('q3');tone(1);check()});
+const EV=["أُعجبت زهرة الأقحوان بالنحلة وتمنّت أن تطير مثلها","رفضت النحلة حمل الزهرة وتكبّرت عليها","اشتدّ الحرّ وذبلت الأزهار إلا زهرة الأقحوان","رفضت الزهرة اقتراب النحلة لتذكّرها بما قالت","اعتذرت النحلة وقبلت الزهرة اعتذارها"];
+let step=0,miss5=0;
+function mk5(){step=0;miss5=0;const order=EV.map((e,i)=>i).sort(()=>Math.random()-.5);
+ $('#q5 .opts').innerHTML=order.map(i=>`<button class="chip" data-k="${i}"><span class="badge">؟</span>${EV[i]}</button>`).join('');$('#q5 .fb').textContent='';}
+$('#q5 .opts').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c||c.classList.contains('ok'))return;
+ if(+c.dataset.k===step){c.classList.add('ok');c.querySelector('.badge').textContent=step+1;step++;tone(1);if(step===EV.length){$('#q5 .fb').textContent='بطلة! رتّبتِ الأحداث كلها.';if(!miss5){star('q5a');star('q5b')}else star('q5a');check()}}
+ else{miss5=1;c.classList.add('no');tone(0);$('#q5 .fb').textContent='ليس هذا الحدث الآن، فكّري: ماذا حدث بعد ذلك؟';setTimeout(()=>c.classList.remove('no'),450)}});
+function check(){const done=['q1','q2','q3','q4'].every(id=>$('#'+id).dataset.done)&&step===EV.length;if(!done)return;
+ const n=$('#sname').value.trim(),p=stars/MAX,st=p>=.8?3:p>=.5?2:1;
+ $('#stars').textContent='★'.repeat(st)+'☆'.repeat(3-st);
+ $('#resT').textContent=(st===3?'رائعة':st===2?'أحسنتِ':'محاولة جميلة')+(n?' يا '+n:'')+'!';
+ $('#resP').textContent=`جمعتِ ${stars} نجمة من ${MAX}. والدرس الذي تعلمناه: التواضع جميل، وكلنا يحتاج إلى الآخر.`;
+ $('#res').scrollIntoView({behavior:'smooth'});confetti();}
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cv=$('#conf'),x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
+ const P=Array.from({length:130},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height,v:2+Math.random()*4,r:5+Math.random()*6,c:['#4f9a2a','#f6b81a','#e2557f','#ffffff'][Math.random()*4|0],a:Math.random()*6}));
+ let t=0;(function f(){x.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.y+=p.v;p.a+=.1;x.fillStyle=p.c;x.beginPath();x.ellipse(p.x+Math.sin(p.a)*8,p.y,p.r,p.r*.6,p.a,0,7);x.fill()});if(++t<220)requestAnimationFrame(f);else x.clearRect(0,0,cv.width,cv.height)})();}
+function reset(){cur=0;stars=0;for(const k in got)delete got[k];['q1','q2','q3','q4'].forEach(id=>{const c=$('#'+id);delete c.dataset.done;delete c.dataset.miss;c.querySelector('.fb').textContent=''});
+ mk('q1');mk('q2');mk('q4');mk5();$('#title3').value='';$('#stars').textContent='☆☆☆';$('#resT').textContent='أجيبي عن الأسئلة لتحصلي على نجومك';render();}
+$('#again').addEventListener('click',()=>{reset();scrollTo({top:0,behavior:'smooth'})});
+reset();
+}
+</script>
+</body>
+</html>
