@@ -310,7 +310,18 @@ let Q = [
       "رخاء",
       "نعمه",
       "طمانينه",
-      "تنميه"
+      "تنميه",
+      "امان",
+      "سعاده",
+      "راحه",
+      "سلام",
+      "تطور",
+      "ازدهار",
+      "اطمئنان",
+      "تقدم",
+      "نمو",
+      "عيش",
+      "رفاه"
      ]
     ],
     "model": "الاستقرار، والرخاء، والنعمة"
@@ -346,7 +357,15 @@ let Q = [
       "رعي",
       "اتلاف",
       "سيارات",
-      "سياره"
+      "سياره",
+      "احتطاب",
+      "حرق",
+      "تلوث",
+      "عمران",
+      "اسراف",
+      "استنزاف",
+      "جائر",
+      "الاشجار"
      ]
     ],
     "model": "قطع الأشجار، أو الرعي الجائر، أو إتلاف التربة بالسيارات"
@@ -619,11 +638,15 @@ function finish(auto,reason){
     score,total,answers:detail,duration_sec:DURATION-Math.max(left,0),auto_submitted:auto,published:false,submitted_at:new Date().toISOString()});
 }
 
+/* للمعلمة في المعاينة فقط: الفقرات التي لم تُحتسب وإجابتك فيها */
+function previewWrong(r){const w=(r.answers||[]).filter(a=>!a.correct);if(!w.length)return"";
+  return `<div style="text-align:right;max-width:560px;margin:8px auto 0;background:#fff4d6;border-radius:10px;padding:8px 12px;font-size:.92rem"><b>فقرات لم تُحتسب:</b>`+w.map(a=>{const q=Q[a.q-1],it=q.items[a.i-1];
+    return `<div style="margin-top:4px">• ${q.title} – فقرة ${(+a.i).toLocaleString("ar-SA")}: ${it.s}<br><span style="color:#b91c1c">إجابتك: ${a.answer===""?"(لم تُجب)":q.type==="mcq"?it.o[a.answer]:q.type==="tf"?(a.answer==="1"?"صح":"خطأ"):a.answer}</span> · <span style="color:#047857">الصحيحة: ${q.type==="mcq"?it.o[it.a]:q.type==="tf"?(it.a?"صح":"خطأ"):q.type==="drag"?it.a:it.model}</span></div>`;}).join("")+`</div>`;}
 /* رصد الدرجة في المنصة */
 async function saveResult(r){
   const st=$("sendState");
   try{localStorage.setItem("result_"+QUIZ_ID,JSON.stringify(r));}catch(e){}
-  if(!SB||PREVIEW){st.innerHTML=PREVIEW?`(معاينة المعلمة: هذا ما تراه الطالبة بعد الإرسال، ولم تُرسل الورقة)<br><span style="display:inline-block;margin-top:6px;background:#fff4d6;border-radius:10px;padding:4px 12px">🔒 للمعلمة فقط – درجة المعاينة: ${(+r.score).toLocaleString("ar-SA")} / ${(+r.total).toLocaleString("ar-SA")}</span>`:"";return;}
+  if(!SB||PREVIEW){st.innerHTML=PREVIEW?`(معاينة المعلمة: هذا ما تراه الطالبة بعد الإرسال، ولم تُرسل الورقة)<br><span style="display:inline-block;margin-top:6px;background:#fff4d6;border-radius:10px;padding:4px 12px">🔒 للمعلمة فقط – درجة المعاينة: ${(+r.score).toLocaleString("ar-SA")} / ${(+r.total).toLocaleString("ar-SA")}</span>${previewWrong(r)}`:"";return;}
   st.textContent="جارٍ تسليم الورقة…";
   try{
     const {error}=await SB.from(PLATFORM.table).insert(r);
