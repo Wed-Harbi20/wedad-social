@@ -276,8 +276,6 @@ async function init(){
     let st=null;try{const r=await SB.rpc("quiz_status",{p_sid:String(ME.sid)});if(r.error)throw r.error;st=(r.data||[]).find(x=>x.quiz_id===QUIZ_ID);}
     catch(e){gate("تعذّر الاتصال بالمنصة، حدّثي الصفحة بعد قليل.");return;}
     if(!st||!st.can_take){
-      let lk=false;try{lk=!!localStorage.getItem("lock_"+QUIZ_ID+"_"+ME.sid);}catch(e){}
-      if(st&&st.submitted&&lk){gate("🔒 أُقفل هذا الاختبار لأنك خرجتِ من صفحته. لا يُفتح إلا من المعلمة.<br><a href=\"index.html\">العودة إلى صفحتي</a>");return;}
       gate(st&&st.submitted?"✔ سلّمتِ هذا الاختبار، وستظهر درجتك في سجل متابعتك عندما تعتمدها المعلمة.<br><a href=\"index.html\">العودة إلى صفحتي</a>"
         :"🔒 الاختبار غير متاح الآن، وسيظهر لكِ في صفحتك عندما ترسله المعلمة.<br><a href=\"index.html\">العودة إلى صفحتي</a>");return;}
     G=st;
@@ -288,22 +286,35 @@ async function init(){
   /* إذا بدأت الاختبار من قبل ثم خرجت من الصفحة: يُقفل */
   const KEY="qs_"+QUIZ_ID+"_"+G.grant_id+"_"+ME.sid;let t0=null;
   if(!PREVIEW)try{t0=+localStorage.getItem(KEY)||null;}catch(e){}
-  if(t0){LEAVES=1;left=0;$("gate").style.display="none";$("quiz").style.display="block";lockOut();return;}
+  if(t0){window.__G=G;resume(KEY,t0);return;}
   gate(`${PREVIEW?'<div style="background:#fff4d6;border-radius:10px;padding:6px;margin-bottom:10px">👁 <b>وضع المعاينة</b>: تظهر لكِ الورقة كما تراها الطالبة، ولا تُرسل الإجابات، وتظهر الإجابات الصحيحة بعد الضغط على «إرسال».</div>':""}<div style="text-align:right;line-height:2">📋 <b>تعليمات الاختبار:</b><br>
    ⏱ مدة الاختبار <b>${(+G.duration_min||35).toLocaleString("ar-SA")} دقيقة</b>، ويُسلَّم تلقائياً عند انتهاء الوقت.<br>
-   🪪 الورقة تحمل اسمك.<br>
-   🔒 <b>إذا خرجتِ من صفحة الاختبار</b> (إلى تطبيق آخر، أو تبويب آخر، أو الصور، أو إغلاق الصفحة) <b>يُقفل الاختبار فوراً</b> وتُسلَّم ورقتك بما أجبتِ، ولا يُفتح إلا من المعلمة.</div>
+   🪪 الورقة تحمل اسمك.<br></div>
    <a href="#" onclick="begin(${JSON.stringify(KEY).replace(/"/g,"&quot;")});return false">ابدئي الاختبار ✏️</a>`);
   window.__G=G;logEv("open");
 }
 function logEv(ev){if(!SB||PREVIEW||!ME)return;try{SB.from("quiz_events").insert({quiz_id:QUIZ_ID,student_id:String(ME.sid),student_name:ME.name,cls:+ME.cls,event:ev}).then(()=>{},()=>{});}catch(e){}}
+function resume(KEY,t0){
+  const G=window.__G;left=DURATION-Math.floor((Date.now()-t0)/1000);
+  if(G.until)left=Math.min(left,Math.floor((new Date(G.until)-Date.now())/1000));
+  $("gate").style.display="none";$("quiz").style.display="block";
+  restoreAns(KEY);if(left<=0){left=0;finish(true);return;}
+  $("sendBtn").style.display="block";showClock();startTimer();protect();autoSave(KEY);
+}
+/* حفظ الإجابات على الجهاز أثناء الحل، لتعود كما هي إذا أُعيد فتح الصفحة */
+function autoSave(KEY){if(PREVIEW)return;setInterval(()=>{if(done)return;try{localStorage.setItem(KEY+"_a",JSON.stringify(ans));}catch(e){}},1500);}
+function restoreAns(KEY){let a={};try{a=JSON.parse(localStorage.getItem(KEY+"_a")||"{}")||{};}catch(e){}
+  Object.keys(a).forEach(id=>{const d=$("it"+id);if(!d)return;const v=a[id];
+    const o=d.querySelector('.opt[data-v="'+v+'"]');if(o){o.click();return;}
+    const inp=d.querySelector("input");if(inp){inp.value=v;ans[id]=v;return;}
+    const slot=d.querySelector(".slot");if(slot){const chip=[...$(slot.dataset.bank).querySelectorAll(".chip")].find(c=>c.textContent===v);if(chip)place(chip,slot);}});}
 function begin(KEY){
   logEv("start");
-  const G=window.__G,t0=Date.now();if(!PREVIEW)try{localStorage.setItem(KEY,t0);localStorage.removeItem("lock_"+QUIZ_ID+"_"+ME.sid);}catch(e){}
+  const G=window.__G,t0=Date.now();if(!PREVIEW)try{localStorage.setItem(KEY,t0);}catch(e){}
   left=DURATION;
   if(G.until)left=Math.min(left,Math.floor((new Date(G.until)-Date.now())/1000));
   if(left<=0){left=0;$("gate").style.display="none";$("quiz").style.display="block";finish(true);return;}
-  $("gate").style.display="none";$("quiz").style.display="block";$("sendBtn").style.display="block";showClock();startTimer();protect();
+  $("gate").style.display="none";$("quiz").style.display="block";$("sendBtn").style.display="block";showClock();startTimer();protect();autoSave(KEY);
   window.scrollTo(0,0);
 }
 /* المؤقت */
@@ -324,19 +335,8 @@ function protect(){
   ["copy","cut","paste","contextmenu","selectstart","dragstart"].forEach(ev=>document.addEventListener(ev,e=>{if(PROT&&!(e.target.closest&&e.target.closest("input")&&ev!=="contextmenu"))e.preventDefault();}));
   document.addEventListener("keydown",e=>{if(!PROT)return;const k=(e.key||"").toLowerCase();
     if(k==="printscreen"||((e.ctrlKey||e.metaKey)&&["p","s","c","u"].includes(k))||(e.metaKey&&e.shiftKey)){e.preventDefault();hideQ();try{navigator.clipboard.writeText("");}catch(_){}}});
-  document.addEventListener("visibilitychange",()=>{if(PROT&&document.hidden)hideQ();});
-  window.addEventListener("blur",()=>{if(PROT)hideQ();});
-  window.addEventListener("pagehide",()=>{if(PROT)hideQ();});
 }
-function hideQ(){if(done)return;
-  if(PREVIEW){$("cover").innerHTML='<div>👁 <b>وضع المعاينة</b><br><span style="font-weight:500">عند الطالبة يُقفل الاختبار هنا وتُسلَّم ورقتها.</span><br><button onclick="this.closest(\'.cover\').classList.remove(\'on\')">متابعة المعاينة</button></div>';$("cover").classList.add("on");return;}
-  LEAVES++;lockOut();}
-function lockOut(){
-  $("cover").innerHTML='<div>🔒 <b>أُقفل الاختبار</b><br><span style="font-weight:500">خرجتِ من صفحة الاختبار، فسُلّمت ورقتك بما أجبتِ. لا يُفتح الاختبار مرة أخرى إلا من المعلمة.</span><br><a href="index.html" style="display:inline-block;margin-top:12px;background:var(--brown);color:#fff;text-decoration:none;padding:9px 22px;border-radius:12px">العودة إلى صفحتي</a></div>';
-  $("cover").classList.add("on");
-  try{localStorage.setItem("lock_"+QUIZ_ID+"_"+ME.sid,"1");}catch(e){}
-  finish(true,"left");
-}
+function hideQ(){}
 
 init();
 
@@ -379,8 +379,7 @@ function finish(auto,reason){
     $("scoreTxt").textContent="✔ تم استلام إجاباتك";
     $("praise").textContent="شكراً لكِ، ستظهر درجتك عندما تعتمدها المعلمة 🌷";
   }
-  if(reason==="left")$("praise").textContent="🔒 أُقفل الاختبار لخروجك من صفحته، وسُلّمت ورقتك بما أجبتِ.";
-  else if(auto)$("praise").textContent="انتهى الوقت وسُلّمت ورقتك تلقائياً – "+$("praise").textContent;
+  if(auto)$("praise").textContent="انتهى الوقت وسُلّمت ورقتك تلقائياً – "+$("praise").textContent;
   $("result").scrollIntoView({behavior:"smooth"});
   PROT=false;
   saveResult({leaves:LEAVES,stage:6,cls:+ME.cls,class_name:CLSN[ME.cls]||"",student_id:String(ME.sid),student_name:ME.name,quiz_id:QUIZ_ID,quiz_title:QUIZ_TITLE,
