@@ -646,7 +646,7 @@ function previewWrong(r){const w=(r.answers||[]).filter(a=>!a.correct);if(!w.len
 async function saveResult(r){
   const st=$("sendState");
   try{localStorage.setItem("result_"+QUIZ_ID,JSON.stringify(r));}catch(e){}
-  if(!SB||PREVIEW){st.innerHTML=PREVIEW?`(معاينة المعلمة: هذا ما تراه الطالبة بعد الإرسال، ولم تُرسل الورقة)<br><span style="display:inline-block;margin-top:6px;background:#fff4d6;border-radius:10px;padding:4px 12px">🔒 للمعلمة فقط – درجة المعاينة: ${(+r.score).toLocaleString("ar-SA")} / ${(+r.total).toLocaleString("ar-SA")}</span>${previewWrong(r)}`:"";return;}
+  if(!SB||PREVIEW){st.innerHTML=PREVIEW?`(معاينة المعلمة: هذا ما تراه الطالبة بعد الإرسال، ولم تُرسل الورقة)<br><span style="display:inline-block;margin-top:6px;background:#fff4d6;border-radius:10px;padding:4px 12px">🔒 للمعلمة فقط – درجة المعاينة: ${(+r.score).toLocaleString("ar-SA")} / ${(+r.total).toLocaleString("ar-SA")} · ⏱ الوقت: ${Math.floor(r.duration_sec/60).toLocaleString("ar-SA")} د ${(r.duration_sec%60).toLocaleString("ar-SA")} ث</span>${previewWrong(r)}`:"";return;}
   st.textContent="جارٍ تسليم الورقة…";
   try{
     const {error}=await SB.from(PLATFORM.table).insert(r);

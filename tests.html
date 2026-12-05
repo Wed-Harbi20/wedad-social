@@ -79,6 +79,7 @@ const sb=PREVIEW?null:supabase.createClient(C.supabaseUrl,C.supabaseKey);
 let ANN=[],AUTO={},ALL=[],REM=[],STU=[],WORKS=[],ACC=[],EV=[],STF='',CONT={},EDIT=false,GR={},TRIED={},state={grade:null,quiz:null,cls:0};
 const CLS=Object.fromEntries(C.grades.flatMap(g=>g.classes));
 
+function durFmt(x){x=+x;if(!(x>0))return"—";const m=Math.floor(x/60),s=Math.round(x%60);return (m?AR(m)+" د ":"")+(s||!m?AR(s)+" ث":"");}
 function modal(h){let m=$("mdl");if(!m){m=document.createElement("div");m.id="mdl";m.style.cssText="position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px";m.onclick=e=>{if(e.target===m)m.remove();};document.body.appendChild(m);}
   m.innerHTML=`<div class="card" style="max-width:560px;width:100%;margin:0;position:relative"><button class="btn" style="position:absolute;top:10px;left:10px" onclick="$('mdl').remove()">✕</button>${h}</div>`;}
 function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",2600);}
@@ -95,7 +96,7 @@ function demo(){
   const q=C.quizzes[0],keys=Object.keys(q.items);
   ALL=STU.filter((s,i)=>i%11!==10).map((s,i)=>{const skill=.35+((i*37)%60)/100;
     const answers=keys.map((k,j)=>({q:+k[0],i:+k[2],correct:((j*7+i*3)%100)/100<skill+(k[0]==="2"?.12:0)-(k==="3_2"||k==="4_2"?.25:0)}));
-    return {id:i+1,quiz_id:q.id,quiz_title:q.title,stage:6,cls:s.cls,class_name:CLS[s.cls],student_id:s.id,student_name:s.name,score:answers.filter(a=>a.correct).length,total:20,answers,published:false,created_at:new Date(Date.now()-(30-i)*60000).toISOString(),leaves:i%7===3?1:0,auto_submitted:i%7===3||i%9===4};}).filter((r,i)=>i<14);
+    return {id:i+1,quiz_id:q.id,quiz_title:q.title,stage:6,cls:s.cls,class_name:CLS[s.cls],student_id:s.id,student_name:s.name,score:answers.filter(a=>a.correct).length,total:20,answers,published:false,duration_sec:540+i*83%900,created_at:new Date(Date.now()-(30-i)*60000).toISOString(),leaves:0,auto_submitted:i%7===3||i%9===4};}).filter((r,i)=>i<14);
   const ago=m=>new Date(Date.now()-m*60000).toISOString();
   EV=[{quiz_id:q.id,student_id:STU[14].id,event:"open",created_at:ago(12)},{quiz_id:q.id,student_id:STU[14].id,event:"start",created_at:ago(11)},
       {quiz_id:q.id,student_id:STU[15].id,event:"open",created_at:ago(5)},{quiz_id:q.id,student_id:STU[16].id,event:"open",created_at:ago(3)},{quiz_id:q.id,student_id:STU[16].id,event:"start",created_at:ago(2)}];
@@ -165,7 +166,7 @@ function render(){
   if(!rows.length){$("content").innerHTML=h+`<div class="card empty">لم تُسلَّم أي ورقة بعد.</div>`;return;}
   const A=analyse(rows,quiz);
   h+=`<div class="card"><h2>📊 إحصائية ${label}</h2>
-  <div class="stats"><div class="stat"><b>${AR(Math.round(A.avg*100))}٪</b><span>متوسط الأداء</span></div><div class="stat"><b>${AR(A.max)}/${AR(A.total)}</b><span>أعلى درجة</span></div>
+  <div class="stats"><div class="stat"><b>${AR(Math.round(A.avg*100))}٪</b><span>متوسط الأداء</span></div><div class="stat"><b style="font-size:1.1rem">${(()=>{const d=rows.map(r=>+r.duration_sec).filter(x=>x>0);return d.length?durFmt(d.reduce((x,y)=>x+y,0)/d.length):"—";})()}</b><span>⏱ متوسط وقت الإجابة</span></div><div class="stat"><b>${AR(A.max)}/${AR(A.total)}</b><span>أعلى درجة</span></div>
    <div class="stat"><b>${AR(A.min)}/${AR(A.total)}</b><span>أدنى درجة</span></div><div class="stat"><b>${AR(Math.round(A.mastery*100))}٪</b><span>نسبة الإتقان (٨٠٪ فأكثر)</span></div>
    <div class="stat"><b style="color:var(--red)">${AR(A.failed)}</b><span>أخفقت (أقل من ${AR(C.failRatio*100)}٪)</span></div></div>`;
   if(!state.cls){
@@ -186,8 +187,8 @@ function render(){
    <div class="sub" style="margin-top:6px"><select id="wsel"><option value="">اختاري عمود الرصد…</option>${WORKS.map(w=>`<option value="${w.id}">${esc(w.title)} (من ${AR(w.max_score)})</option>`).join("")}</select>
    <label style="font-size:.88rem"><input type="checkbox" id="ovr"> استبدال الدرجات الموجودة</label>
    <button class="btn g" ${unpub.length?"":"disabled"} onclick="publish()">✔ اعتماد وإرسال (${AR(unpub.length)})</button></div></div>
-   <table><tr><th>الطالبة</th><th>الفصل</th><th>الدرجة</th><th>المستوى</th><th>الحالة</th><th class="noprint"></th></tr>`+
-   [...rows].sort((a,b)=>b.score-a.score).map(r=>{const p=r.score/r.total;return `<tr><td class="n">${esc(r.student_name)}</td><td>${esc(r.class_name)}</td><td><b>${AR(r.score)}</b> / ${AR(r.total)}</td>
+   <table><tr><th>الطالبة</th><th>الفصل</th><th>الدرجة</th><th>⏱ الوقت المستغرق</th><th>المستوى</th><th>الحالة</th><th class="noprint"></th></tr>`+
+   [...rows].sort((a,b)=>b.score-a.score).map(r=>{const p=r.score/r.total;return `<tr><td class="n">${esc(r.student_name)}</td><td>${esc(r.class_name)}</td><td><b>${AR(r.score)}</b> / ${AR(r.total)}</td><td style="white-space:nowrap">${durFmt(r.duration_sec)}</td>
    <td><span class="tag" style="background:${LCOL[level(p)]}22;color:${LCOL[level(p)]}">${level(p)}</span></td>
    <td>${r.published?'<span class="tag t-ok">أُرسلت</span>':'<span class="tag t-w">بانتظار اعتمادك</span>'}${r.auto_submitted&&!r.leaves?' <span class="tag t-no">انتهى وقتها</span>':''}${r.leaves?` <span class="tag t-no" title="خرجت من صفحة الاختبار أثناء الحل، فأُقفل وسُلّمت ورقتها بما أجابت">🔒 أُقفل لخروجها</span>`:''}</td>
    <td class="noprint" style="white-space:nowrap"><button class="btn" style="padding:3px 10px;font-size:.82rem" onclick="paper(${r.id})">📄 ورقتها</button> <button class="btn" style="padding:3px 10px;font-size:.82rem" onclick="sendOne('${r.student_id}')">🔁 إعادة إرسال</button> <button class="btn r" style="padding:3px 10px;font-size:.82rem" onclick="delPaper(${r.id})">🗑</button></td></tr>`;}).join("")+`</table></div>`;
@@ -470,7 +471,7 @@ function paper(id){
   const o=document.createElement("div");
   o.style.cssText="position:fixed;inset:0;background:#0007;z-index:30;display:flex;align-items:center;justify-content:center;padding:12px";
   o.innerHTML=`<div class="card" style="max-width:720px;width:100%;max-height:92vh;overflow:auto;margin:0"><div class="row"><h2>📄 ورقة ${esc(r.student_name)}</h2><button class="btn r" id="ppx">✖ إغلاق</button></div>
-   <p style="margin:4px 0">${esc(r.class_name)} · الدرجة <b>${AR(r.score)} / ${AR(r.total)}</b> · ${fmt(r.created_at)}${r.leaves?' · <span class="tag t-no">🔒 أُقفل لخروجها</span>':''}</p>${h}</div>`;
+   <p style="margin:4px 0">${esc(r.class_name)} · الدرجة <b>${AR(r.score)} / ${AR(r.total)}</b> · ⏱ ${durFmt(r.duration_sec)} · ${fmt(r.created_at)}${r.leaves?' · <span class="tag t-no">🔒 أُقفل لخروجها</span>':''}</p>${h}</div>`;
   document.body.appendChild(o);o.querySelector("#ppx").onclick=()=>o.remove();
 }
 function delPaper(id){
