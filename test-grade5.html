@@ -486,7 +486,7 @@ async function init(){
     let st=null;try{const r=await SB.rpc("quiz_status",{p_sid:String(ME.sid)});if(r.error)throw r.error;st=(r.data||[]).find(x=>x.quiz_id===QUIZ_ID);}
     catch(e){gate("تعذّر الاتصال بالمنصة، حدّثي الصفحة بعد قليل.");return;}
     if(!st||!st.can_take){
-      gate(st&&st.submitted?"✔ سلّمتِ هذا الاختبار، ورُصدت درجتك في سجل متابعتك.<br><a href=\"index.html\">العودة إلى صفحتي</a>"
+      gate(st&&st.submitted?"✔ سلّمتِ هذا الاختبار، وستظهر درجتك في سجل متابعتك عندما ترسلها المعلمة.<br><a href=\"index.html\">العودة إلى صفحتي</a>"
         :"🔒 الاختبار غير متاح الآن، وسيظهر لكِ في صفحتك عندما ترسله المعلمة.<br><a href=\"index.html\">العودة إلى صفحتي</a>");return;}
     G=st;
   }
@@ -499,7 +499,8 @@ async function init(){
   if(t0){window.__G=G;resume(KEY,t0);return;}
   gate(`${PREVIEW?'<div style="background:#fff4d6;border-radius:10px;padding:6px;margin-bottom:10px">👁 <b>وضع المعاينة</b>: تظهر لكِ الورقة كما تراها الطالبة، ولا تُرسل الإجابات، وتظهر الإجابات الصحيحة بعد الضغط على «إرسال».</div>':""}<div style="text-align:right;line-height:2">📋 <b>تعليمات الاختبار:</b><br>
    ⏱ مدة الاختبار <b>${(+G.duration_min||35).toLocaleString("ar-SA")} دقيقة</b>، ويُسلَّم تلقائياً عند انتهاء الوقت.<br>
-   🪪 الورقة تحمل اسمك.<br></div>
+   🪪 الورقة تحمل اسمك.<br>
+   📝 لكِ <b>محاولة واحدة فقط</b>: بعد الإرسال لا يُفتح الاختبار مرة أخرى إلا إذا أعادته المعلمة.<br></div>
    <a href="#" onclick="begin(${JSON.stringify(KEY).replace(/"/g,"&quot;")});return false">ابدئي الاختبار ✏️</a>`);
   window.__G=G;logEv("open");
 }
@@ -586,9 +587,8 @@ function finish(auto,reason){
     document.querySelectorAll(".ok,.bad").forEach(e=>e.classList.remove("ok","bad"));
     document.querySelectorAll(".fb").forEach(e=>e.textContent="");
     $("result").firstElementChild.textContent="";
-    $("scoreTxt").textContent=score.toLocaleString("ar-SA")+" / "+total.toLocaleString("ar-SA");
-    const p=score/total;
-    $("praise").textContent=(p===1?"ممتازة! أداء رائع 🌟":p>=.8?"أحسنتِ! أداء متميز 👏":p>=.6?"جيد، واصلي التقدم 💪":"راجعي الدروس وستتقدمين بإذن الله 🌱")+" — رُصدت درجتك في سجل متابعتك ✔";
+    $("scoreTxt").textContent="✔ تم استلام إجاباتك";
+    $("praise").textContent="شكراً لكِ، ستظهر درجتك عندما ترسلها المعلمة 🌷";
   }
   if(auto)$("praise").textContent="انتهى الوقت وسُلّمت ورقتك تلقائياً – "+$("praise").textContent;
   $("result").scrollIntoView({behavior:"smooth"});

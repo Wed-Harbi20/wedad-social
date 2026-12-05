@@ -114,6 +114,7 @@ async function load(){
     try{EV=await all("quiz_events","*");}catch(e){EV=[];}
     try{(await all("quiz_content","*")).forEach(c=>{CONT[c.quiz_id]={sections:c.data.sections,at:c.updated_at};});}catch(e){}
     try{(await all("quiz_auto","*")).forEach(a=>{AUTO[a.quiz_id]=a;});}catch(e){AUTO=null;}
+    if(AUTO&&!PREVIEW)for(const a of Object.values(AUTO))if(a.work_id){try{await sb.from("quiz_auto").update({work_id:null}).eq("quiz_id",a.quiz_id);a.work_id=null;}catch(e){}}
     try{ANN=await all("announcements","id,body");}catch(e){ANN=[];}
     ALL.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));WORKS.sort((a,b)=>a.sort_order-b.sort_order);
   }catch(e){$("content").innerHTML=`<div class="card empty">تعذّر تحميل البيانات. تأكدي من تنفيذ كود الجداول في Supabase ثم حدّثي الصفحة.</div>`;return;}
@@ -352,25 +353,23 @@ async function sumUnsend(id){
 }
 /* ===== الرصد التلقائي فور تسليم الطالبة ===== */
 function autoCard(quiz,grade){
-  if(AUTO===null)return `<div class="card noprint"><h2>⚡ الرصد التلقائي</h2><p class="note" style="margin:0">لتفعيل رصد الدرجة فور انتهاء الطالبة من الاختبار، نفّذي ملف <b>08_quiz_auto.sql</b> في Supabase مرة واحدة ثم حدّثي الصفحة.</p></div>`;
-  const a=AUTO[quiz.id]||{},on=!!(a.enabled&&a.work_id);
-  return `<div class="card noprint" style="${on?"border-color:var(--green)":""}"><h2>⚡ الرصد التلقائي فور انتهاء الطالبة</h2>
-  <p class="note" style="margin-top:0">عند تفعيله: تُرصد درجة الطالبة في سجل متابعتها فور تسليمها الاختبار، ويُحدَّث <b>تحليل النتائج</b> في ملف الشواهد (البند ١٠ – الفقرة ١) تلقائياً بعد كل ورقة.</p>
-  <div class="sub"><select id="aw"><option value="">اختاري عمود الرصد…</option>${WORKS.map(w=>`<option value="${w.id}" ${String(w.id)===String(a.work_id)?"selected":""}>${esc(w.title)} (من ${AR(w.max_score)})</option>`).join("")}</select>
-  <label style="font-weight:700"><input type="checkbox" id="aon" ${on||!a.quiz_id?"checked":""}> مفعّل</label>
+  if(AUTO===null)return `<div class="card noprint"><h2>⚡ تحليل النتائج التلقائي</h2><p class="note" style="margin:0">لتحديث تحليل النتائج في ملف الشواهد تلقائياً بعد كل ورقة، نفّذي ملف <b>08_quiz_auto.sql</b> في Supabase مرة واحدة ثم حدّثي الصفحة.</p></div>`;
+  const a=AUTO[quiz.id]||{},on=a.quiz_id?!!a.enabled:true;
+  return `<div class="card noprint" style="${on?"border-color:var(--green)":""}"><h2>⚡ تحليل النتائج التلقائي في ملف الشواهد</h2>
+  <p class="note" style="margin-top:0">بعد كل ورقة تسلّمها طالبة يُحدَّث <b>تحليل النتائج</b> في ملف الشواهد (البند ١٠ – الفقرة ١) تلقائياً. <b>الدرجات لا تصل للطالبات</b>: تظهر لكِ هنا فقط، وأنتِ ترسلينها لهن بزر «✔ اعتماد وإرسال» متى شئتِ.</p>
+  <div class="sub"><label style="font-weight:700"><input type="checkbox" id="aon" ${on?"checked":""}> مفعّل</label>
   <button class="btn g" onclick="saveAuto()">💾 حفظ</button>
-  ${on?'<span class="tag t-ok">✔ مفعّل</span>':'<span class="tag t-w">غير مفعّل</span>'}</div></div>`;
+  ${a.quiz_id&&a.enabled?'<span class="tag t-ok">✔ مفعّل</span>':'<span class="tag t-w">غير مفعّل بعد</span>'}</div></div>`;
 }
 async function saveAuto(){
   const quiz=C.quizzes.find(q=>q.id===state.quiz),grade=C.grades.find(g=>g.name===state.grade);
-  const wid=$("aw").value,on=$("aon").checked;
-  if(on&&!wid){toast("اختاري عمود الرصد أولاً");return;}
+  const on=$("aon").checked;
   applyLabels(quiz);
-  const row={quiz_id:quiz.id,enabled:on,work_id:wid||null,stage:grade.stage,grade:grade.name,quiz_title:quiz.title,
+  const row={quiz_id:quiz.id,enabled:on,work_id:null,stage:grade.stage,grade:grade.name,quiz_title:quiz.title,
     sections:secs(quiz).map((s,i)=>quiz.sections[i]||s.title),items:quiz.items,updated_at:new Date().toISOString()};
   if(!PREVIEW){const {error}=await sb.from("quiz_auto").upsert(row);if(error){toast("تعذّر الحفظ، تأكدي من تنفيذ 08_quiz_auto.sql");return;}
     if(on)try{await sb.rpc("quiz_auto_refresh",{p_quiz:quiz.id});}catch(e){}}
-  AUTO[quiz.id]=row;toast(on?"✔ فُعّل الرصد التلقائي لهذا الاختبار":"أُوقف الرصد التلقائي");render();
+  AUTO[quiz.id]=row;toast(on?"✔ فُعّل تحليل النتائج التلقائي":"أُوقف التحليل التلقائي");render();
 }
 function editorCard(quiz){
   const c=CONT[quiz.id];
