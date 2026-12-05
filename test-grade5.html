@@ -163,7 +163,7 @@ body{background:radial-gradient(circle at 12% 8%,#ffe4f1 0,transparent 32%),radi
 const _C = window.TESTS_CONFIG || {};
 const PLATFORM = { supabaseUrl: _C.supabaseUrl || "", supabaseKey: _C.supabaseKey || "", table: "quiz_results" };
 /* الدرجة لا تظهر للطالبة ولا تُعتمد تلقائياً؛ تُحفظ كمسودة (published:false) وتعتمدها المعلمة متى شاءت */
-let SHOW_RESULT_TO_STUDENT = /[?&]preview/.test(location.search);
+let SHOW_RESULT_TO_STUDENT = false; // الطالبة لا ترى درجتها؛ تظهر للمعلمة في صفحة الاختبارات
 const QUIZ_ID = "g5-security-geo-test1";
 const QUIZ_TITLE = "اختبار الأمن وجغرافية وطني (الصف الخامس)";
 let DURATION = 35*60;
@@ -475,7 +475,7 @@ async function loadContent(){
 }
 async function init(){
   /* جهاز المعلمة: يتحول الاختبار إلى معاينة تلقائياً ولا يُحسب لأي طالبة */
-  if(!PREVIEW&&SB){try{const s=await SB.auth.getSession();if(s.data&&s.data.session){const r=await SB.rpc("is_teacher");if(r.data===true){PREVIEW=true;SHOW_RESULT_TO_STUDENT=true;}}}catch(e){}}
+  if(!PREVIEW&&SB){try{const s=await SB.auth.getSession();if(s.data&&s.data.session){const r=await SB.rpc("is_teacher");if(r.data===true){PREVIEW=true;}}}catch(e){}}
   await loadContent();buildQuiz();
   if(PREVIEW){ME={sid:"preview",name:"معاينة المعلمة",cls:3,stage:5};document.title="معاينة – "+document.title;}
   if(!ME||!ME.sid){loginGate();return;}
@@ -497,7 +497,7 @@ async function init(){
   const KEY="qs_"+QUIZ_ID+"_"+G.grant_id+"_"+ME.sid;let t0=null;
   if(!PREVIEW)try{t0=+localStorage.getItem(KEY)||null;}catch(e){}
   if(t0){window.__G=G;resume(KEY,t0);return;}
-  gate(`${PREVIEW?'<div style="background:#fff4d6;border-radius:10px;padding:6px;margin-bottom:10px">👁 <b>وضع المعاينة</b>: تظهر لكِ الورقة كما تراها الطالبة، ولا تُرسل الإجابات، وتظهر الإجابات الصحيحة بعد الضغط على «إرسال».</div>':""}<div style="text-align:right;line-height:2">📋 <b>تعليمات الاختبار:</b><br>
+  gate(`${PREVIEW?'<div style="background:#fff4d6;border-radius:10px;padding:6px;margin-bottom:10px">👁 <b>وضع المعاينة</b>: تظهر لكِ الورقة كما تراها الطالبة، ولا تُرسل الإجابات، وبعد «إرسال» ترين ما تراه الطالبة (دون درجتها).</div>':""}<div style="text-align:right;line-height:2">📋 <b>تعليمات الاختبار:</b><br>
    ⏱ مدة الاختبار <b>${(+G.duration_min||35).toLocaleString("ar-SA")} دقيقة</b>، ويُسلَّم تلقائياً عند انتهاء الوقت.<br>
    🪪 الورقة تحمل اسمك.<br>
    📝 لكِ <b>محاولة واحدة فقط</b>: بعد الإرسال لا يُفتح الاختبار مرة أخرى إلا إذا أعادته المعلمة.<br></div>
@@ -623,7 +623,7 @@ function finish(auto,reason){
 async function saveResult(r){
   const st=$("sendState");
   try{localStorage.setItem("result_"+QUIZ_ID,JSON.stringify(r));}catch(e){}
-  if(!SB||PREVIEW){st.textContent=PREVIEW?"(معاينة: لم تُرسل الورقة)":"";return;}
+  if(!SB||PREVIEW){st.innerHTML=PREVIEW?`(معاينة المعلمة: هذا ما تراه الطالبة بعد الإرسال، ولم تُرسل الورقة)<br><span style="display:inline-block;margin-top:6px;background:#fff4d6;border-radius:10px;padding:4px 12px">🔒 للمعلمة فقط – درجة المعاينة: ${(+r.score).toLocaleString("ar-SA")} / ${(+r.total).toLocaleString("ar-SA")}</span>`:"";return;}
   st.textContent="جارٍ تسليم الورقة…";
   try{
     const {error}=await SB.from(PLATFORM.table).insert(r);
