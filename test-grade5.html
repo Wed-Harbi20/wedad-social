@@ -478,9 +478,9 @@ async function init(){
   if(!PREVIEW&&SB){try{const s=await SB.auth.getSession();if(s.data&&s.data.session){const r=await SB.rpc("is_teacher");if(r.data===true){PREVIEW=true;SHOW_RESULT_TO_STUDENT=true;}}}catch(e){}}
   await loadContent();buildQuiz();
   if(PREVIEW){ME={sid:"preview",name:"معاينة المعلمة",cls:3,stage:5};document.title="معاينة – "+document.title;}
-  if(!ME||!ME.sid){gate('ادخلي إلى منصة الدراسات الاجتماعية أولاً، ثم افتحي الاختبار من صفحتك 🌷<br><a href="index.html">الدخول إلى المنصة</a>');return;}
+  if(!ME||!ME.sid){loginGate();return;}
   $("sName").textContent=ME.name;$("sClass").textContent=CLSN[ME.cls]||"";
-  if(+ME.stage!==5){gate("هذا الاختبار خاص بالصف الخامس.");return;}
+  if(+ME.stage!==5){gate("هذا الاختبار خاص بالصف الخامس.<br><a href=\"#\" onclick=\"switchUser();return false\">الدخول باسم طالبة أخرى</a>");return;}
   let G={duration_min:35,until:null,grant_id:"p"};
   if(SB&&!PREVIEW){
     let st=null;try{const r=await SB.rpc("quiz_status",{p_sid:String(ME.sid)});if(r.error)throw r.error;st=(r.data||[]).find(x=>x.quiz_id===QUIZ_ID);}
@@ -504,6 +504,28 @@ async function init(){
    <a href="#" onclick="begin(${JSON.stringify(KEY).replace(/"/g,"&quot;")});return false">ابدئي الاختبار ✏️</a>`);
   window.__G=G;logEv("open");
 }
+/* الدخول من رابط الاختبار مباشرة (مثلاً من تيمز) */
+function loginGate(msg){
+  gate(`<div style="font-size:1.15rem;font-weight:800;margin-bottom:6px">✏️ ادخلي باسمك لبدء الاختبار</div>
+  <input id="lgU" placeholder="اسمك كما في كشف الفصل" autocomplete="off" style="display:block;width:100%;max-width:340px;margin:8px auto;font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:12px;text-align:center">
+  <input id="lgP" type="password" placeholder="كلمة المرور" onkeydown="if(event.key==='Enter')doLogin()" style="display:block;width:100%;max-width:340px;margin:8px auto;font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:12px;text-align:center">
+  <a href="#" onclick="doLogin();return false">دخول</a><div id="lgMsg" style="color:var(--red);font-weight:700;margin-top:8px">${msg||""}</div>`);
+}
+async function doLogin(){
+  const u=($("lgU").value||"").trim(),p=($("lgP").value||"").trim();
+  if(!u||!p){$("lgMsg").textContent="اكتبي اسمك وكلمة المرور";return;}
+  if(!SB){$("lgMsg").textContent="تعذّر الاتصال، حاولي بعد قليل";return;}
+  $("lgMsg").textContent="جارٍ الدخول…";
+  try{const r=await SB.rpc("student_login",{p_name:u,p_password:p});const d=r.data;
+    if(r.error||!d){$("lgMsg").textContent="تعذّر الاتصال، حاولي مرة أخرى";return;}
+    if(d.error==="bad_password"){$("lgMsg").textContent="كلمة المرور غير صحيحة";return;}
+    if(d.error==="ambiguous"){$("lgMsg").textContent="يوجد أكثر من طالبة بهذا الاسم، أضيفي بقية اسمك";return;}
+    if(d.error==="locked"){$("lgMsg").textContent="تكرّر الخطأ، حاولي بعد ١٠ دقائق";return;}
+    if(d.error){$("lgMsg").textContent="لم أجد هذا الاسم، اكتبيه كما في كشف الفصل";return;}
+    localStorage.setItem("stu",JSON.stringify({t:0,token:d.token,sid:d.sid,name:d.name,cls:d.cls,stage:d.stage}));location.reload();
+  }catch(e){$("lgMsg").textContent="تعذّر الاتصال، حاولي مرة أخرى";}
+}
+function switchUser(){try{localStorage.removeItem("stu");}catch(e){}ME=null;loginGate();}
 function logEv(ev){if(!SB||PREVIEW||!ME)return;try{SB.from("quiz_events").insert({quiz_id:QUIZ_ID,student_id:String(ME.sid),student_name:ME.name,cls:+ME.cls,event:ev}).then(()=>{},()=>{});}catch(e){}}
 function resume(KEY,t0){
   const G=window.__G;left=DURATION-Math.floor((Date.now()-t0)/1000);

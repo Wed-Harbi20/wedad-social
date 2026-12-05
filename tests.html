@@ -79,6 +79,8 @@ const sb=PREVIEW?null:supabase.createClient(C.supabaseUrl,C.supabaseKey);
 let ANN=[],AUTO={},ALL=[],REM=[],STU=[],WORKS=[],ACC=[],EV=[],STF='',CONT={},EDIT=false,GR={},TRIED={},state={grade:null,quiz:null,cls:0};
 const CLS=Object.fromEntries(C.grades.flatMap(g=>g.classes));
 
+function modal(h){let m=$("mdl");if(!m){m=document.createElement("div");m.id="mdl";m.style.cssText="position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px";m.onclick=e=>{if(e.target===m)m.remove();};document.body.appendChild(m);}
+  m.innerHTML=`<div class="card" style="max-width:560px;width:100%;margin:0;position:relative"><button class="btn" style="position:absolute;top:10px;left:10px" onclick="$('mdl').remove()">✕</button>${h}</div>`;}
 function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",2600);}
 function mask(n){const p=String(n||"").trim().split(/\s+/);return p[0]+(p[1]?" "+p[1][0]+".":"");}
 function level(p){return p>=.9?"ممتاز":p>=.8?"جيد جداً":p>=.65?"جيد":p>=.5?"مقبول":"يحتاج دعماً";}
@@ -330,6 +332,19 @@ function confirmBox(msg,ok){
 const secs=quiz=>JSON.parse(JSON.stringify((CONT[quiz.id]&&CONT[quiz.id].sections)||quiz.questions||[]));
 function applyLabels(quiz){const S=CONT[quiz.id]&&CONT[quiz.id].sections;if(!S)return;
   S.forEach((s,si)=>s.items.forEach((it,ii)=>{const k=(si+1)+"_"+(ii+1);let l=String(it.s||"").replace(/[:؟?]\s*$/,"");if(l.length>45)l=l.slice(0,45)+"…";quiz.items[k]=l;}));}
+/* ===== رابط الاختبار (للإرسال في تيمز) ===== */
+function quizURL(quiz){return new URL(quiz.file,location.href.split("#")[0].split("?")[0]).href;}
+function shareQ(){
+  const quiz=C.quizzes.find(q=>q.id===state.quiz),url=quizURL(quiz),msg=`📝 ${quiz.title}\nادخلي باسمك وكلمة مرورك ثم ابدئي الاختبار 🌷`;
+  const teams="https://teams.microsoft.com/share?href="+encodeURIComponent(url)+"&msgText="+encodeURIComponent(msg)+"&preview=true";
+  modal(`<h2 style="margin-top:0">🔗 رابط ${esc(quiz.title)}</h2>
+  <input id="qLink" readonly value="${url}" style="width:100%;font:inherit;padding:10px;border:2px solid var(--line);border-radius:10px;direction:ltr;text-align:left" onclick="this.select()">
+  <div class="sub" style="margin-top:10px"><button class="btn g" onclick="copyQ()">📋 نسخ الرابط</button>
+  <a class="btn b" href="${teams}" target="_blank" rel="noopener">💬 مشاركة في تيمز</a>
+  ${navigator.share?'<button class="btn" onclick="navigator.share({title:document.title,text:'+esc(JSON.stringify(msg))+',url:'+esc(JSON.stringify(url))+'}).catch(()=>{})">📤 مشاركة…</button>':''}</div>
+  <p class="note">تفتح الطالبة الرابط وتدخل باسمها وكلمة مرورها، ويظهر لها الاختبار <b>فقط إذا أرسلتِه لفصلها</b> من بطاقة «🔓 إرسال الاختبار». ولكل طالبة محاولة واحدة.</p>`);
+}
+async function copyQ(){const i=$("qLink");try{await navigator.clipboard.writeText(i.value);}catch(e){i.select();document.execCommand("copy");}toast("✔ نُسخ الرابط، الصقيه في تيمز");}
 /* ===== الملخصات: فتحها وإرسالها لطالبات الصف عبر لوحة الإعلانات ===== */
 function sumGo(){const el=$("sumCard");if(el){el.scrollIntoView({behavior:"smooth"});el.style.boxShadow="0 0 0 4px var(--green)";setTimeout(()=>el.style.boxShadow="",1600);}}
 const sumTag=s=>`[[sum:${s.file}:${s.stage}]]`;
@@ -376,6 +391,7 @@ function editorCard(quiz){
   let h=`<div class="card noprint"><div class="row"><h2>✏️ الاختبار وأسئلته</h2><div style="display:flex;gap:8px;flex-wrap:wrap">
    <button class="btn b" onclick="previewQ()">👁 معاينة الاختبار</button>
    ${quiz.paper?`<a class="btn" href="${quiz.paper}" target="_blank">🖨️ طباعة الاختبار (نسخة ورقية)</a>`:""}
+   <button class="btn b" onclick="shareQ()">🔗 رابط الاختبار لتيمز</button>
    <button class="btn ${EDIT?"":"g"}" onclick="EDIT=!EDIT;render()">${EDIT?"✖ إغلاق التعديل":"✏️ تعديل الأسئلة"}</button></div></div>
    <p class="note" style="margin:0">${c?"آخر تعديل منكِ: "+fmt(c.at):"الأسئلة الأصلية (لم تُعدَّل بعد)"} · المعاينة تعرض الورقة كما تراها الطالبة، ولا تُرسل شيئاً.</p>`;
   if(!EDIT)return h+`</div>`;
