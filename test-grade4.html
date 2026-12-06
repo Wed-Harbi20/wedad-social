@@ -580,7 +580,7 @@ let LG=[],LGt=null;
 function nameType(){clearTimeout(LGt);LGt=setTimeout(doLogin,450);}
 async function doLogin(){
   const u=($("lgU").value||"").trim(),L=$("lgList");
-  if(u.split(/\s+/).filter(Boolean).length<2){L.style.display="none";return;}
+  if(u.replace(/\s+/g,"").length<5){L.style.display="none";return;}
   if(!SB){L.style.display="block";L.innerHTML='<div class="m">تعذّر الاتصال، حاولي بعد قليل</div>';return;}
   try{const r=await SB.rpc("quiz_find_student",{p_name:u});
     if(r.error){L.style.display="block";L.innerHTML='<div class="m">تعذّر الاتصال، حاولي مرة أخرى</div>';return;}
