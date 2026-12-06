@@ -183,9 +183,9 @@ function render(){
   const roster=STU.filter(s=>clsIds.includes(+s.cls)&&(!state.cls||+s.cls===state.cls));
   const missing=roster.filter(s=>!rowsAll.some(r=>r.student_id===String(s.id)));
   const label=state.cls?CLS[state.cls]:"الصف "+grade.name;
-  let h=sumCard(grade)+editorCard(quiz)+autoCard(quiz,grade);
+  let h=accessCard(quiz,grade)+sumCard(grade)+editorCard(quiz)+autoCard(quiz,grade);
   /* تقرير حالة الطالبات */
-  h+=statusCard(quiz,label,roster,rowsAll)+accessCard(quiz,grade);
+  h+=statusCard(quiz,label,roster,rowsAll);
   if(!rows.length){$("content").innerHTML=h+`<div class="card empty">لم تُسلَّم أي ورقة بعد.</div>`;return;}
   const A=analyse(rows,quiz);
   h+=`<div class="card"><h2>📊 إحصائية ${label}</h2>
@@ -321,6 +321,27 @@ function readTime(dur,until){
   if(u&&u<=new Date()){toast("اختاري وقتاً بعد الآن في «متاح حتى»");return null;}
   return {duration_min:d,until:u?u.toISOString():null};
 }
+/* نافذة «إرسال الاختبار»: اختيار الفصل/الفصول والمدة */
+function sendBox(){
+  const quiz=C.quizzes.find(q=>q.id===state.quiz),grade=C.grades.find(g=>g.name===state.grade);
+  modal(`<h2 style="margin-top:0">📨 إرسال «${esc(quiz.title)}»</h2>
+  <div style="font-weight:700;margin-bottom:6px">١) اختاري الفصل:</div>
+  <div class="sub">${grade.classes.map(([id,nm])=>{const a=ACC.find(x=>x.quiz_id===quiz.id&&!x.student_id&&+x.cls===id&&active(x));
+    return `<label class="btn" style="cursor:pointer"><input type="checkbox" class="sbC" value="${id}" ${state.cls===id||(!state.cls&&grade.classes.length===1)?"checked":""}> ${nm}${a?' <small style="color:var(--green)">(مُرسل ✔)</small>':""}</label>`;}).join("")}</div>
+  <div style="font-weight:700;margin:12px 0 6px">٢) مدة الحل ووقت الإغلاق:</div>
+  <div class="sub"><label>المدة <input id="sbD" type="number" min="5" max="180" value="35" style="width:80px;font:inherit;padding:6px;border-radius:8px;border:1.5px solid var(--line)"> دقيقة</label>
+  <label>متاح حتى <input id="sbU" type="datetime-local" value="${defUntil()}" style="font:inherit;padding:6px;border-radius:8px;border:1.5px solid var(--line)"></label></div>
+  <div class="sub" style="justify-content:center;margin-top:14px"><button class="btn g" style="font-size:1.1rem;padding:12px 30px" onclick="sendSel()">📨 إرسال الآن</button></div>
+  <p class="note">يظهر الاختبار في صفحة طالبات الفصل المختار فقط، ويفتح لهن من رابط الاختبار أيضاً.</p>`);
+}
+async function sendSel(){
+  const ids=[...document.querySelectorAll(".sbC:checked")].map(x=>+x.value);if(!ids.length){toast("اختاري فصلاً واحداً على الأقل");return;}
+  const tm=readTime($("sbD").value,$("sbU").value);if(!tm)return;
+  let ok=0;for(const cls of ids){const old=ACC.filter(a=>a.quiz_id===state.quiz&&!a.student_id&&+a.cls===cls).map(a=>a.id);
+    if(!(await accDel(old)))continue;if(await accSave({quiz_id:state.quiz,cls,...tm}))ok++;}
+  const m=$("mdl");if(m)m.remove();
+  if(ok)toast("✔ أُرسل الاختبار إلى "+ids.map(c=>CLS[c]).join(" و "));render();
+}
 async function sendClass(cls){
   const tm=readTime($("d"+cls).value,$("u"+cls).value);if(!tm)return;
   const old=ACC.filter(a=>a.quiz_id===state.quiz&&!a.student_id&&+a.cls===cls).map(a=>a.id);
@@ -419,6 +440,7 @@ async function saveAuto(){
 function editorCard(quiz){
   const c=CONT[quiz.id];
   let h=`<div class="card noprint"><div class="row"><h2>✏️ الاختبار وأسئلته</h2><div style="display:flex;gap:8px;flex-wrap:wrap">
+   <button class="btn g" style="font-size:1.05rem;padding:10px 22px" onclick="sendBox()">📨 إرسال الاختبار</button>
    <button class="btn b" onclick="previewQ()">👁 معاينة الاختبار</button>
    ${quiz.paper?`<a class="btn" href="${quiz.paper}" target="_blank">🖨️ طباعة الاختبار (نسخة ورقية)</a>`:""}
    <button class="btn b" onclick="shareQ()">🔗 رابط الاختبار لتيمز</button>
