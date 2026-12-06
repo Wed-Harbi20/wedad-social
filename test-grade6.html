@@ -2,6 +2,14 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<meta name="build" content="20261206114519">
+<script>/* auto-update: open the newest published version without a manual refresh */
+(function(){function chk(){try{var b=(document.querySelector('meta[name=build]')||{}).content;if(!b||window.__started||window.__noAutoUpdate)return;
+fetch(location.pathname+'?nocache='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);
+if(!m||m[1]<=b||window.__started||window.__noAutoUpdate||document.querySelector('#mdl,.modal.on'))return;var k='upd_'+location.pathname;if(sessionStorage.getItem(k)===m[1])return;sessionStorage.setItem(k,m[1]);
+var u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.href);}).catch(function(){});}catch(e){}}
+chk();var h=0;document.addEventListener('visibilitychange',function(){if(document.hidden)h=Date.now();else if(h&&Date.now()-h>30000)chk();});})();</script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>اختبار الدراسات الاجتماعية – الصف السادس</title>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -335,7 +343,7 @@ function pickMe(i){const x=LG[i];$("lgU").value=x.name;$("lgList").style.display
   try{localStorage.setItem("quizMe",JSON.stringify({sid:x.sid,name:x.name,cls:x.cls,stage:x.stage}));}catch(e){}setTimeout(()=>location.reload(),350);}
 function switchUser(){try{localStorage.removeItem("quizMe");}catch(e){}ME=null;loginGate();}
 function logEv(ev){if(!SB||PREVIEW||!ME)return;try{SB.from("quiz_events").insert({quiz_id:QUIZ_ID,student_id:String(ME.sid),student_name:ME.name,cls:+ME.cls,event:ev}).then(()=>{},()=>{});}catch(e){}}
-function resume(KEY,t0){
+function resume(KEY,t0){window.__started=1;
   const G=window.__G;left=DURATION-Math.floor((Date.now()-t0)/1000);
   if(G.until)left=Math.min(left,Math.floor((new Date(G.until)-Date.now())/1000));
   $("gate").style.display="none";$("quiz").style.display="block";
