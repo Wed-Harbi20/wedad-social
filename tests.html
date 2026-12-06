@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="20261206114519">
+<meta name="build" content="20261206122005">
 <script>/* auto-update: open the newest published version without a manual refresh */
 (function(){function chk(){try{var b=(document.querySelector('meta[name=build]')||{}).content;if(!b||window.__started||window.__noAutoUpdate)return;
 fetch(location.pathname+'?nocache='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);
@@ -306,7 +306,8 @@ function accessCard(quiz,grade){
   <p class="note" style="margin-top:0">لا يظهر الاختبار لأي طالبة إلا بعد إرساله. حدّدي مدة الحل، والوقت الذي يبقى فيه الاختبار متاحاً، ثم اضغطي «إرسال للفصل».</p>
   <table><tr><th>الفصل</th><th>الحالة</th><th>مدة الحل (دقيقة)</th><th>متاح حتى</th><th></th></tr>`+
   cls.map(([id,nm])=>{const a=ACC.find(x=>x.quiz_id===quiz.id&&!x.student_id&&+x.cls===id&&active(x));
-    return `<tr><td><b>${nm}</b></td><td>${a?`<span class="tag t-ok">مُرسل ✔</span><div class="note" style="margin:2px 0 0">${a.until?"حتى "+fmt(a.until):"بلا موعد إغلاق"} · ${AR(a.duration_min)} دقيقة</div>`:'<span class="tag t-w">مغلق – لم يُرسل</span>'}</td>
+    const ind=ACC.filter(x=>x.quiz_id===quiz.id&&x.student_id&&active(x)&&STU.some(t=>String(t.id)===x.student_id&&+t.cls===id));
+    return `<tr><td><b>${nm}</b></td><td>${a?`<span class="tag t-ok">مُرسل ✔</span><div class="note" style="margin:2px 0 0">${a.until?"حتى "+fmt(a.until):"بلا موعد إغلاق"} · ${AR(a.duration_min)} دقيقة</div>`:ind.length?`<span class="tag t-ok">مُرسل فردياً ✔</span><div class="note" style="margin:2px 0 0">لـ${ind.length===1?esc(ind[0].student_name):AR(ind.length)+" طالبات"}</div>`:'<span class="tag t-w">مغلق – لم يُرسل</span>'}</td>
     <td><input id="d${id}" type="number" min="5" max="180" value="${a?a.duration_min:35}" style="width:80px;font:inherit;padding:6px;border-radius:8px;border:1.5px solid var(--line)"></td>
     <td><input id="u${id}" type="datetime-local" value="${a&&a.until?localDT(new Date(a.until)):defUntil()}" style="font:inherit;padding:6px;border-radius:8px;border:1.5px solid var(--line)"></td>
     <td style="white-space:nowrap"><button class="btn g" onclick="sendClass(${id})">${a?"تحديث":"📨 إرسال للفصل"}</button> ${a?`<button class="btn r" onclick="closeClass(${id})">🔒 إغلاق</button>`:""}</td></tr>`;}).join("")+`</table>
@@ -335,7 +336,7 @@ function sendBox(){
   modal(`<h2 style="margin-top:0">📨 إرسال «${esc(quiz.title)}»</h2>
   <div style="font-weight:700;margin-bottom:6px">١) اختاري الفصل:</div>
   <div class="sub">${grade.classes.map(([id,nm])=>{const a=ACC.find(x=>x.quiz_id===quiz.id&&!x.student_id&&+x.cls===id&&active(x));
-    return `<label class="btn" style="cursor:pointer"><input type="checkbox" class="sbC" value="${id}" ${state.cls===id||(!state.cls&&grade.classes.length===1)?"checked":""}> ${nm}${a?' <small style="color:var(--green)">(مُرسل ✔)</small>':""}</label>`;}).join("")}</div>
+    return `<label class="btn" style="cursor:pointer"><input type="checkbox" class="sbC" value="${id}" ${state.cls===id||(!state.cls&&grade.classes.length===1)?"checked":""}> ${nm}${a?' <small style="color:var(--green)">(مُرسل ✔)</small>':ACC.some(x=>x.quiz_id===quiz.id&&x.student_id&&active(x)&&STU.some(t=>String(t.id)===x.student_id&&+t.cls===id))?' <small style="color:var(--green)">(مُرسل فردياً ✔)</small>':""}</label>`;}).join("")}</div>
   <div style="font-weight:700;margin:12px 0 6px">٢) مدة الحل ووقت الإغلاق:</div>
   <div class="sub"><label>المدة <input id="sbD" type="number" min="5" max="180" value="35" style="width:80px;font:inherit;padding:6px;border-radius:8px;border:1.5px solid var(--line)"> دقيقة</label>
   <label>متاح حتى <input id="sbU" type="datetime-local" value="${defUntil()}" style="font:inherit;padding:6px;border-radius:8px;border:1.5px solid var(--line)"></label></div>
