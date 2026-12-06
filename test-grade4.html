@@ -124,6 +124,12 @@ body.sent .wrap{min-height:100vh;display:flex;align-items:center;justify-content
 body.sent .result{display:block!important;width:100%;max-width:560px;margin:0;padding:34px 24px;text-align:center}
 body.sent .result:before{content:"✅";display:block;font-size:4.5rem;line-height:1;margin-bottom:10px}
 body.sent #scoreTxt{font-size:2rem}
+.nmw{position:relative}
+.nmw input{width:100%;font:inherit;font-weight:600;margin-top:4px;padding:9px 12px;border:2px solid var(--brown);border-radius:10px;background:#fff;color:var(--ink);box-shadow:0 0 0 4px #7c3aed22}
+.nml{position:absolute;top:100%;right:0;left:0;z-index:30;background:#fff;border:1.5px solid var(--line);border-radius:12px;box-shadow:0 10px 24px #0002;margin-top:4px;overflow:hidden}
+.nml button{display:block;width:100%;text-align:right;font:inherit;font-weight:600;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.nml button:hover{background:var(--sand2)}.nml button small{color:var(--brown);font-weight:700}
+.nml .m{padding:10px 12px;color:var(--red);font-weight:700;font-size:.9rem}
 </style>
 </head>
 <body>
@@ -533,7 +539,7 @@ async function init(){
   await loadContent();buildQuiz();
   if(PREVIEW){ME={sid:"preview",name:"معاينة المعلمة",cls:1,stage:4};document.title="معاينة – "+document.title;}
   if(!ME||!ME.sid){loginGate();return;}
-  $("sName").textContent=ME.name;$("sClass").textContent=CLSN[ME.cls]||"";if(!PREVIEW){const l=document.createElement("a");l.href="#";l.textContent=" (لستِ أنتِ؟)";l.style.cssText="font-size:.8rem;color:var(--brown)";l.onclick=e=>{e.preventDefault();if(window.__started)return;switchUser();};$("sName").after(l);}
+  $("sName").textContent=ME.name;$("sClass").textContent=CLSN[ME.cls]||"";if(PREVIEW){$("sName").outerHTML=`<div class="nmw" id="sName"><input id="lgU" placeholder="جرّبي كتابة اسم طالبة ✏️" autocomplete="off" oninput="nameType()"><div class="nml" id="lgList" style="display:none"></div></div>`;}if(!PREVIEW){const l=document.createElement("a");l.href="#";l.textContent=" (لستِ أنتِ؟)";l.style.cssText="font-size:.8rem;color:var(--brown)";l.onclick=e=>{e.preventDefault();if(window.__started)return;switchUser();};$("sName").after(l);}
   if(+ME.stage!==4){gate("هذا الاختبار خاص بالصف الرابع.<br><a href=\"#\" onclick=\"switchUser();return false\">الدخول باسم طالبة أخرى</a>");return;}
   let G={duration_min:30,until:null,grant_id:"p"};
   if(SB&&!PREVIEW){
@@ -560,27 +566,31 @@ async function init(){
   window.__G=G;logEv("open");
 }
 /* الدخول من رابط الاختبار مباشرة (مثلاً من تيمز) */
+/* كتابة الاسم في خانة «اسم الطالبة» أعلى الورقة، ويُكتب الفصل تلقائياً */
 function loginGate(msg){
-  gate(`<div style="font-size:1.15rem;font-weight:800;margin-bottom:6px">✏️ اكتبي اسمك لبدء الاختبار</div>
-  <input id="lgU" placeholder="اسمك الأول واسم والدك (مثل: نورة محمد)" autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()" style="display:block;width:100%;max-width:360px;margin:8px auto;font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:12px;text-align:center">
-  <a href="#" onclick="doLogin();return false">دخول</a><div id="lgList"></div><div id="lgMsg" style="color:var(--red);font-weight:700;margin-top:8px">${msg||""}</div>`);
+  {const n=$("sName").nextElementSibling;if(n&&n.tagName==="A")n.remove();}
+  $("sName").outerHTML=`<div class="nmw" id="sName"><input id="lgU" placeholder="اكتبي اسمك هنا ✏️" autocomplete="off" oninput="nameType()"><div class="nml" id="lgList" style="display:none"></div></div>`;
+  $("sClass").textContent="يُكتب تلقائياً";
+  gate(`<div style="font-size:1.15rem;font-weight:800">⬆️ اكتبي اسمك في خانة «اسم الطالبة» أعلى الورقة</div>
+  <div style="margin-top:6px">اكتبي اسمك الأول واسم والدك، ثم اختاري اسمك من القائمة، فيظهر فصلك تلقائياً ويبدأ الاختبار.</div>
+  <div id="lgMsg" style="color:var(--red);font-weight:700;margin-top:8px">${msg||""}</div>`);
+  setTimeout(()=>{try{$("lgU").focus();}catch(e){}},200);
 }
-let LG=[];
+let LG=[],LGt=null;
+function nameType(){clearTimeout(LGt);LGt=setTimeout(doLogin,450);}
 async function doLogin(){
-  const u=($("lgU").value||"").trim();$("lgList").innerHTML="";
-  if(u.split(/\s+/).length<2){$("lgMsg").textContent="اكتبي اسمك الأول واسم والدك على الأقل";return;}
-  if(!SB){$("lgMsg").textContent="تعذّر الاتصال، حاولي بعد قليل";return;}
-  $("lgMsg").textContent="جارٍ البحث…";
+  const u=($("lgU").value||"").trim(),L=$("lgList");
+  if(u.split(/\s+/).filter(Boolean).length<2){L.style.display="none";return;}
+  if(!SB){L.style.display="block";L.innerHTML='<div class="m">تعذّر الاتصال، حاولي بعد قليل</div>';return;}
   try{const r=await SB.rpc("quiz_find_student",{p_name:u});
-    if(r.error){$("lgMsg").textContent="تعذّر الاتصال، حاولي مرة أخرى";return;}
-    LG=(r.data||[]).filter(x=>+x.stage===4);
-    if(!LG.length){$("lgMsg").textContent="لم أجد هذا الاسم في الصف الرابع، اكتبيه كما في كشف الفصل";return;}
-    if(LG.length===1){pickMe(0);return;}
-    $("lgMsg").textContent="";
-    $("lgList").innerHTML=`<div style="margin-top:10px;font-weight:700">اختاري اسمك:</div>`+LG.map((x,i)=>`<a href="#" style="display:block;max-width:360px;margin:6px auto" onclick="pickMe(${i});return false">${x.name} – ${CLSN[x.cls]||""}</a>`).join("");
-  }catch(e){$("lgMsg").textContent="تعذّر الاتصال، حاولي مرة أخرى";}
+    if(r.error){L.style.display="block";L.innerHTML='<div class="m">تعذّر الاتصال، حاولي مرة أخرى</div>';return;}
+    LG=(r.data||[]).filter(x=>+x.stage===4);L.style.display="block";
+    L.innerHTML=LG.length?LG.map((x,i)=>`<button onclick="pickMe(${i})">${x.name} <small>– ${CLSN[x.cls]||""}</small></button>`).join(""):'<div class="m">لم أجد هذا الاسم في الصف الرابع، اكتبيه كما في كشف الفصل</div>';
+  }catch(e){L.style.display="block";L.innerHTML='<div class="m">تعذّر الاتصال، حاولي مرة أخرى</div>';}
 }
-function pickMe(i){const x=LG[i];try{localStorage.setItem("quizMe",JSON.stringify({sid:x.sid,name:x.name,cls:x.cls,stage:x.stage}));}catch(e){}location.reload();}
+function pickMe(i){const x=LG[i];$("lgU").value=x.name;$("lgList").style.display="none";$("sClass").textContent=CLSN[x.cls]||"";
+  if(PREVIEW){ME.name=x.name;ME.cls=x.cls;try{wmark&&wmark();}catch(e){}return;}
+  try{localStorage.setItem("quizMe",JSON.stringify({sid:x.sid,name:x.name,cls:x.cls,stage:x.stage}));}catch(e){}setTimeout(()=>location.reload(),350);}
 function switchUser(){try{localStorage.removeItem("quizMe");}catch(e){}ME=null;loginGate();}
 function logEv(ev){if(!SB||PREVIEW||!ME)return;try{SB.from("quiz_events").insert({quiz_id:QUIZ_ID,student_id:String(ME.sid),student_name:ME.name,cls:+ME.cls,event:ev}).then(()=>{},()=>{});}catch(e){}}
 function resume(KEY,t0){
