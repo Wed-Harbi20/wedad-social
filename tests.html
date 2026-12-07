@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="20261206122005">
+<meta name="build" content="20261207073002">
 <script>/* auto-update: open the newest published version without a manual refresh */
 (function(){function chk(){try{var b=(document.querySelector('meta[name=build]')||{}).content;if(!b||window.__started||window.__noAutoUpdate)return;
 fetch(location.pathname+'?nocache='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);
@@ -64,6 +64,7 @@ td.n{text-align:right}
     <div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap">
       <a class="btn" href="index.html?t">↩ لوحتي</a>
       <button class="btn g" onclick="sumGo()">📚 الملخصات</button>
+      <button class="btn" onclick="backupAll()">💾 نسخة احتياطية</button>
       <button class="btn b" onclick="print()">🖨️ طباعة</button>
     </div>
   </header>
@@ -298,7 +299,7 @@ async function sync(quiz,grade,rowsAll){
 const active=a=>!a.until||new Date(a.until)>new Date();
 const fmt=d=>{try{return new Date(d).toLocaleString("ar-SA",{weekday:"long",day:"numeric",month:"long",hour:"numeric",minute:"2-digit"});}catch(e){return "";}};
 function localDT(d){const z=new Date(d.getTime()-d.getTimezoneOffset()*60000);return z.toISOString().slice(0,16);}
-function defUntil(){const d=new Date();d.setHours(23,59,0,0);return localDT(d);}
+function defUntil(){const d=new Date();d.setDate(d.getDate()+7);d.setHours(23,59,0,0);return localDT(d);}
 function accessCard(quiz,grade){
   const cls=grade.classes.filter(c=>!state.cls||c[0]===state.cls);
   const one=ACC.filter(a=>a.quiz_id===quiz.id&&a.student_id&&active(a)&&STU.some(s=>String(s.id)===a.student_id&&cls.some(c=>c[0]===+s.cls)));
@@ -307,7 +308,7 @@ function accessCard(quiz,grade){
   <table><tr><th>الفصل</th><th>الحالة</th><th>مدة الحل (دقيقة)</th><th>متاح حتى</th><th></th></tr>`+
   cls.map(([id,nm])=>{const a=ACC.find(x=>x.quiz_id===quiz.id&&!x.student_id&&+x.cls===id&&active(x));
     const ind=ACC.filter(x=>x.quiz_id===quiz.id&&x.student_id&&active(x)&&STU.some(t=>String(t.id)===x.student_id&&+t.cls===id));
-    return `<tr><td><b>${nm}</b></td><td>${a?`<span class="tag t-ok">مُرسل ✔</span><div class="note" style="margin:2px 0 0">${a.until?"حتى "+fmt(a.until):"بلا موعد إغلاق"} · ${AR(a.duration_min)} دقيقة</div>`:ind.length?`<span class="tag t-ok">مُرسل فردياً ✔</span><div class="note" style="margin:2px 0 0">لـ${ind.length===1?esc(ind[0].student_name):AR(ind.length)+" طالبات"}</div>`:'<span class="tag t-w">مغلق – لم يُرسل</span>'}</td>
+    return `<tr><td><b>${nm}</b></td><td>${a?`<span class="tag t-ok">مُرسل ✔</span><div class="note" style="margin:2px 0 0">${a.until?"حتى "+fmt(a.until):"بلا موعد إغلاق"} · ${AR(a.duration_min)} دقيقة</div>`:ind.length?`<span class="tag t-ok">مُرسل فردياً ✔</span><div class="note" style="margin:2px 0 0">لـ${ind.length===1?esc(ind[0].student_name):AR(ind.length)+" طالبات"}</div>`:(()=>{const ex=ACC.filter(x=>x.quiz_id===quiz.id&&!x.student_id&&+x.cls===id).sort((p,q)=>String(q.until).localeCompare(String(p.until)))[0];return ex?`<span class="tag" style="background:#eef2ff;color:#3730a3">أُرسل ✔ – انتهت مدة الإتاحة</span><div class="note" style="margin:2px 0 0">كان متاحاً حتى ${fmt(ex.until)} · لإتاحته مرة أخرى اضغطي «📨 إرسال للفصل»</div>`:'<span class="tag t-w">مغلق – لم يُرسل</span>';})()}</td>
     <td><input id="d${id}" type="number" min="5" max="180" value="${a?a.duration_min:35}" style="width:80px;font:inherit;padding:6px;border-radius:8px;border:1.5px solid var(--line)"></td>
     <td><input id="u${id}" type="datetime-local" value="${a&&a.until?localDT(new Date(a.until)):defUntil()}" style="font:inherit;padding:6px;border-radius:8px;border:1.5px solid var(--line)"></td>
     <td style="white-space:nowrap"><button class="btn g" onclick="sendClass(${id})">${a?"تحديث":"📨 إرسال للفصل"}</button> ${a?`<button class="btn r" onclick="closeClass(${id})">🔒 إغلاق</button>`:""}</td></tr>`;}).join("")+`</table>
@@ -405,6 +406,17 @@ function shareQ(){
   <p class="note">تفتح الطالبة الرابط وتدخل باسمها وكلمة مرورها، ويظهر لها الاختبار <b>فقط إذا أرسلتِه لفصلها</b> من بطاقة «🔓 إرسال الاختبار». ولكل طالبة محاولة واحدة.</p>`);
 }
 async function copyQ(){const i=$("qLink");try{await navigator.clipboard.writeText(i.value);}catch(e){i.select();document.execCommand("copy");}toast("✔ نُسخ الرابط، الصقيه في تيمز");}
+/* ===== نسخة احتياطية لكل أوراق الطالبات ودرجاتهن (Excel) ===== */
+function backupAll(){
+  if(!ALL||!ALL.length){toast("لا توجد أوراق بعد");return;}
+  const title=id=>(C.quizzes.find(q=>q.id===id)||{}).title||id;
+  const rows=[["الاختبار","الطالبة","الفصل","الدرجة","من","الوقت المستغرق (دقيقة)","تاريخ التسليم","اعتُمدت وأُرسلت"]].concat(
+    ALL.map(r=>[title(r.quiz_id),r.student_name,r.class_name||CLS[r.cls]||r.cls,r.score,r.total,r.duration_sec?Math.round(r.duration_sec/6)/10:"",new Date(r.created_at).toLocaleString("ar-SA"),r.published?"نعم":"لا"]));
+  const csv="\ufeff"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  a.download="نسخة-احتياطية-درجات-الاختبارات-"+new Date().toISOString().slice(0,10)+".csv";document.body.appendChild(a);a.click();a.remove();
+  toast("✔ حُفظت نسخة احتياطية بكل الأوراق ("+AR(ALL.length)+")");
+}
 /* ===== الملخصات: فتحها وإرسالها لطالبات الصف عبر لوحة الإعلانات ===== */
 function sumGo(){const el=$("sumCard");if(el){el.scrollIntoView({behavior:"smooth"});el.style.boxShadow="0 0 0 4px var(--green)";setTimeout(()=>el.style.boxShadow="",1600);}}
 const sumTag=s=>`[[sum:${s.file}:${s.stage}]]`;
