@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="20261207073002">
+<meta name="build" content="20261209084108">
 <script>/* auto-update: open the newest published version without a manual refresh */
 (function(){function chk(){try{var b=(document.querySelector('meta[name=build]')||{}).content;if(!b||window.__started||window.__noAutoUpdate)return;
 fetch(location.pathname+'?nocache='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);
@@ -137,24 +137,33 @@ async function load(){
 let LIVE=null;
 async function pollLive(){
   if(PREVIEW||document.hidden||!ALL)return;
+  let changed=false,note="";
   try{
     const last=ALL.length?ALL[ALL.length-1].created_at:"1970-01-01";
     const r=await sb.from("quiz_results").select("*").gt("created_at",last).order("created_at");
-    if(r.error||!r.data||!r.data.length)return;
-    const fresh=r.data.filter(x=>!ALL.some(y=>y.id===x.id));if(!fresh.length)return;
-    ALL=ALL.concat(fresh);
-    try{EV=await all("quiz_events","*");}catch(e){}
-    const names=fresh.map(x=>x.student_name).slice(0,3).join("، ")+(fresh.length>3?` و${AR(fresh.length-3)} أخريات`:"");
-    liveNote(`📥 وصلت ${fresh.length>1?AR(fresh.length)+" أوراق":"ورقة"} جديدة: ${names}`);
-    if(!EDIT&&!$("mdl"))render();
+    const fresh=(r.data||[]).filter(x=>!ALL.some(y=>y.id===x.id));
+    if(fresh.length){ALL=ALL.concat(fresh);changed=true;
+      const names=fresh.map(x=>x.student_name).slice(0,3).join("، ")+(fresh.length>3?` و${AR(fresh.length-3)} أخريات`:"");
+      note=`📥 وصلت ${fresh.length>1?AR(fresh.length)+" أوراق":"ورقة"} جديدة: ${names}`;}
   }catch(e){}
+  /* حالة الطالبات أثناء الحل (فتحت / بدأت) تتحدّث أيضاً */
+  try{
+    const lastE=(EV||[]).reduce((m,x)=>x.created_at>m?x.created_at:m,"1970-01-01");
+    const r=await sb.from("quiz_events").select("*").gt("created_at",lastE).order("created_at");
+    const fe=(r.data||[]).filter(x=>!(EV||[]).some(y=>y.id===x.id));
+    if(fe.length){EV=(EV||[]).concat(fe);changed=true;
+      const st=fe.filter(x=>x.event==="start").map(x=>x.student_name);
+      if(!note&&st.length)note=`✏️ بدأت الاختبار الآن: ${[...new Set(st)].slice(0,3).join("، ")}`;}
+  }catch(e){}
+  if(note)liveNote(note);
+  if(changed&&!EDIT&&!$("mdl"))render();
 }
 function liveNote(t){
   let n=$("liveN");if(!n){n=document.createElement("div");n.id="liveN";n.style.cssText="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:70;background:#1f6f4a;color:#fff;font-weight:800;padding:12px 22px;border-radius:16px;box-shadow:0 8px 24px #0004;cursor:pointer;max-width:92vw;text-align:center";n.onclick=()=>n.remove();document.body.appendChild(n);}
   n.textContent=t+"  ✕";clearTimeout(n._t);n._t=setTimeout(()=>n.remove(),12000);
   try{const A=new (window.AudioContext||window.webkitAudioContext)(),o=A.createOscillator(),g=A.createGain();o.frequency.value=880;g.gain.value=.08;o.connect(g);g.connect(A.destination);o.start();o.stop(A.currentTime+.18);}catch(e){}
 }
-function startLive(){if(LIVE||PREVIEW)return;LIVE=setInterval(pollLive,15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollLive();});}
+function startLive(){if(LIVE||PREVIEW)return;LIVE=setInterval(pollLive,10000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollLive();});}
 
 /* ===== التحليل ===== */
 function latest(rows){const m={};rows.forEach(r=>{m[r.student_id]=r;});return Object.values(m);}

@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="20261207073002">
+<meta name="build" content="20261209084108">
 <script>/* auto-update: open the newest published version without a manual refresh */
 (function(){function chk(){try{var b=(document.querySelector('meta[name=build]')||{}).content;if(!b||window.__started||window.__noAutoUpdate)return;
 fetch(location.pathname+'?nocache='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);
@@ -524,6 +524,7 @@ async function init(){
   if(SB&&!PREVIEW){
     let st=null;try{const r=await SB.rpc("quiz_status",{p_sid:String(ME.sid)});if(r.error)throw r.error;st=(r.data||[]).find(x=>x.quiz_id===QUIZ_ID);}
     catch(e){gate("تعذّر الاتصال بالمنصة، حدّثي الصفحة بعد قليل.");return;}
+    if(await resendPending(st))st=Object.assign({},st||{},{submitted:true,can_take:false});
     if(!st||!st.can_take){
       if(st&&st.submitted){document.body.classList.add("sent");$("scoreTxt").textContent="تم إرسال إجاباتك";$("praise").innerHTML="سلّمتِ هذا الاختبار، وستظهر درجتك عندما ترسلها المعلمة 🌷<br><a href=\"index.html\" style=\"display:inline-block;margin-top:14px;background:var(--brown);color:#fff;text-decoration:none;padding:8px 22px;border-radius:12px\">العودة إلى صفحتي</a>";$("result").firstElementChild.textContent="";return;}
       gate(st&&st.submitted?"✔ سلّمتِ هذا الاختبار، وستظهر درجتك في سجل متابعتك عندما ترسلها المعلمة.<br><a href=\"index.html\">العودة إلى صفحتي</a>"
@@ -674,11 +675,20 @@ async function saveResult(r){
   try{localStorage.setItem("result_"+QUIZ_ID,JSON.stringify(r));}catch(e){}
   if(!SB||PREVIEW){st.innerHTML=PREVIEW?`(معاينة المعلمة: هذا ما تراه الطالبة بعد الإرسال، ولم تُرسل الورقة)<br><span style="display:inline-block;margin-top:6px;background:#fff4d6;border-radius:10px;padding:4px 12px">🔒 للمعلمة فقط – درجة المعاينة: ${(+r.score).toLocaleString("ar-SA")} / ${(+r.total).toLocaleString("ar-SA")} · ⏱ الوقت: ${Math.floor(r.duration_sec/60).toLocaleString("ar-SA")} د ${(r.duration_sec%60).toLocaleString("ar-SA")} ث</span>${previewWrong(r)}`:"";return;}
   st.textContent="جارٍ تسليم الورقة…";
-  try{
-    const {error}=await SB.from(PLATFORM.table).insert(r);
-    if(error)throw error;
-    st.textContent="✔ وصلت ورقتك إلى المعلمة.";
-  }catch(e){st.textContent="حُفظت إجاباتك، وتعذّر الاتصال بالمنصة الآن. أخبري معلمتك.";}
+  const PK="pend_"+QUIZ_ID+"_"+ME.sid;try{localStorage.setItem(PK,JSON.stringify(r));}catch(e){}
+  let n=0;
+  const send=async()=>{n++;try{const {error}=await SB.from(PLATFORM.table).insert(r);if(error)throw error;
+      try{localStorage.removeItem(PK);}catch(e){}st.textContent="✔ وصلت ورقتك إلى المعلمة.";return true;}
+    catch(e){st.textContent="⏳ جارٍ إعادة المحاولة لإيصال ورقتك… لا تغلقي الصفحة (محاولة "+n.toLocaleString("ar-SA")+")";return false;}};
+  if(await send())return;
+  const iv=setInterval(async()=>{if(await send()||n>=120)clearInterval(iv);},10000);
+}
+/* ورقة لم تصل بسبب انقطاع الاتصال: تُرسل تلقائياً عند فتح الصفحة مرة أخرى */
+async function resendPending(st){
+  const PK="pend_"+QUIZ_ID+"_"+ME.sid;let r=null;try{r=JSON.parse(localStorage.getItem(PK)||"null");}catch(e){}
+  if(!r||!SB||PREVIEW)return false;
+  if(st&&st.submitted){try{localStorage.removeItem(PK);}catch(e){}return false;}
+  try{const {error}=await SB.from(PLATFORM.table).insert(r);if(error)throw error;try{localStorage.removeItem(PK);}catch(e){}return true;}catch(e){return false;}
 }
 </script>
 </body>
