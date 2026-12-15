@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="20261215083000">
+<meta name="build" content="20261215090500">
 <script>/* auto-update: open the newest published version without a manual refresh */
 (function(){function chk(){try{var b=(document.querySelector('meta[name=build]')||{}).content;if(!b||window.__started||window.__noAutoUpdate)return;
 fetch(location.pathname+'?nocache='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);
@@ -76,7 +76,7 @@ td.n{text-align:right}
 
 <div class="toast" id="toast"></div>
 
-<script src="tests-config.js?v=20261202f"></script>
+<script src="tests-config.js?v=20261215r"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const C=window.TESTS_CONFIG;
@@ -176,6 +176,9 @@ function liveNote(t){
 function startLive(){if(LIVE||PREVIEW)return;LIVE=setInterval(pollLive,10000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollLive();});}
 
 /* ===== التحليل ===== */
+let RES={};
+function resHtml(L){return (L&&L.length)?L.map(x=>`<a href="${x.url}" target="_blank">${x.type==="لعبة"?"🎮":x.type==="ملخص"?"📚":"📄"} ${esc(x.type)}: ${esc(x.title)}</a>`).join(" · ")+(L.some(x=>x.type!=="ملخص")?"":` <span class="note">(أي لعبة أو ورقة عمل تسجلين رابطها في تقرير درس من دروس هذا الاختبار تُضاف هنا تلقائياً)</span>`):`<span class="note">جارٍ جمع الملخص والألعاب وأوراق العمل…</span>`;}
+async function loadRes(quiz){if(RES[quiz.id]||!window.remedialResources)return;RES[quiz.id]=await window.remedialResources(quiz,PREVIEW?null:sb);const e=$("remRes");if(e)e.innerHTML=resHtml(RES[quiz.id]);}
 function remOf(r){return REM.find(x=>x.quiz_id===r.quiz_id&&String(x.student_id)===String(r.student_id));}
 function effScore(r){const m=remOf(r);return m&&m.improved_score!=null&&+m.improved_score>+r.score?+m.improved_score:+r.score;}
 function latest(rows){const m={};rows.forEach(r=>{m[r.student_id]=r;});return Object.values(m);}
@@ -254,10 +257,11 @@ function render(){
       const wrong=(r.answers||[]).filter(a=>!a.correct).map(a=>quiz.items[a.q+"_"+a.i]);
       return `<tr><td class="n">${esc(r.student_name)}</td><td>${esc(r.class_name)}</td><td>${AR(r.score)}/${AR(r.total)}</td><td class="n" style="font-size:.82rem">${wrong.join("، ")}</td>
       <td>${!rm?'<span class="tag t-w">يُجهَّز</span>':rm.status==="done"?`<span class="tag t-ok">حلّتها ✔ صحّحت ${AR(rm.score)} من ${AR(rm.total)}</span>`:'<span class="tag t-no">أُرسلت – لم تحلّها بعد</span>'}</td><td>${rm&&rm.improved_score!=null?`<b style="color:#1f6f4a">${AR(rm.improved_score)}</b> / ${AR(r.total)} <small>(كانت ${AR(r.score)})</small>`:"—"}</td></tr>`;}).join("")+`</table>`;
-    h+=`<div style="margin-top:10px"><b>روابط إضافية مع ورقة العمل:</b> `+(quiz.resources.length?quiz.resources.map(x=>`<a href="${x.url}" target="_blank">${esc(x.type)}: ${esc(x.title)}</a>`).join(" · "):`<span class="note">لم تُضف روابط أوراق العمل والألعاب بعد.</span>`)+`</div>`;
+    h+=`<div style="margin-top:10px"><b>تُرسل مع ورقة العمل تلقائياً:</b> <span id="remRes">${resHtml(RES[quiz.id]||quiz.resources)}</span></div>`;
   }
   h+=`</div><div class="card noprint"><h2>📁 ملف شواهد الأداء الوظيفي</h2><p style="margin:0">يُحدَّث تلقائياً: <b>البند ١٠ – الفقرة ١</b> (تحليل النتائج) و<b>البند ٥ – الفقرة ١</b> (تقرير الخطة العلاجية).</p><p class="note" id="pstate"></p></div>`;
   $("content").innerHTML=h;
+  loadRes(quiz);
   sync(quiz,grade,rowsAll);
 }
 
@@ -308,7 +312,7 @@ async function sync(quiz,grade,rowsAll){
       dist:A.dist,perClass,items:A.items.map(i=>({label:i.label,section:i.section,pct:i.pct})),failRatio:C.failRatio}};
   const remRows=REM.filter(x=>x.quiz_id===quiz.id&&grade.classes.some(c=>c[0]===+x.cls));
   const r5={item:"5-1",quiz_id:quiz.id,quiz_title:quiz.title,grade:grade.name,updated_at:new Date().toISOString(),
-    data:{date:new Date().toISOString(),failRatio:C.failRatio,total:A.total,resources:quiz.resources,
+    data:{date:new Date().toISOString(),failRatio:C.failRatio,total:A.total,resources:RES[quiz.id]||quiz.resources,
       weakItems:[...A.items].sort((a,b)=>a.pct-b.pct).slice(0,5).map(i=>({label:i.label,pct:i.pct})),
       students:remRows.map(x=>({name:mask(x.student_name),cls:x.class_name,first:x.first_score,firstTotal:x.first_total,
         weak:(x.items||[]).map(k=>quiz.items[k]),status:x.status,score:x.score,rTotal:x.total,improved:x.improved_score}))}};

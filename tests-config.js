@@ -59,10 +59,10 @@ window.TESTS_CONFIG = {
         "4_4": "سبالة موضي",
         "4_5": "وفاة الملك عبدالعزيز في الطائف"
       },
-      // أوراق العمل والألعاب التي تُرسل مع الاختبار العلاجي (ضعي روابطك هنا)
+      // الدروس التي يغطيها الاختبار: تُضاف ألعابها وأوراق عملها (المسجلة في تقارير الدروس) تلقائياً مع ورقة العمل العلاجية
+      lessons: ["تأسيس الدولة السعودية الثانية", "أئمة الدولة السعودية الثانية", "الجوانب الحضارية للدولتين السعوديتين", "الملك عبدالعزيز بن عبدالرحمن آل سعود"],
       resources: [
-        // { type: "لعبة", title: "لعبة أئمة الدولة السعودية الثانية", url: "https://wordwall.net/..." },
-        // { type: "ورقة عمل", title: "ورقة عمل استرداد الرياض", url: "https://www.liveworksheets.com/..." }
+        { type: "لعبة", title: "لعبة «من التأسيس إلى التوحيد» – الدول السعودية", url: "https://claude.ai/artifact/MWFG83a3KSSZ2uw4qiDfqe" }
       ]
     },
     {
@@ -97,6 +97,7 @@ window.TESTS_CONFIG = {
         "4_4": "حركة الحجاج والمعتمرين",
         "4_5": "الحيوانات البرية في وطني"
       },
+      lessons: ["مفهوم الجغرافيا", "الموقع", "المكان", "البيئة", "الحركة"],
       resources: []
     },
     {
@@ -131,7 +132,32 @@ window.TESTS_CONFIG = {
         "4_4": "أسباب التصحر البشرية",
         "4_5": "فائدة السدود"
       },
+      lessons: ["الأمن", "أجهزة الأمن", "الموقع والحدود", "مظاهر السطح", "المناطق الرملية", "الأودية"],
       resources: []
     }
   ]
 };
+
+/* موارد ورقة العمل العلاجية تُجمع تلقائياً:
+   ١) ملخص الدروس (PDF) للصف  ٢) الألعاب وأوراق العمل المحددة للاختبار
+   ٣) كل لعبة أو ورقة عمل سجّلتها المعلمة لدروس هذا الاختبار في تقارير الدروس (lesson_reports) */
+window.remedialResources = async function (quiz, sb) {
+  const C = window.TESTS_CONFIG, out = [], seen = new Set();
+  const add = r => { if (r && r.url && !seen.has(r.url)) { seen.add(r.url); out.push(r); } };
+  (C.summaries || []).filter(x => +x.stage === +quiz.stage).forEach(x => add({ type: "ملخص", title: x.title, url: encodeURI(x.file) }));
+  (quiz.resources || []).forEach(add);
+  if (sb && (quiz.lessons || []).length) {
+    try {
+      const r = await sb.from("lesson_reports").select("lesson,kind,tool,link,created_at").eq("stage", quiz.stage).not("link", "is", null).order("created_at");
+      const strip = t => String(t || "").split(/[:：]/).pop().trim();
+      (r.data || []).forEach(x => {
+        if (!/^https?:\/\//.test(x.link || "") || x.tool === "لوحة التعزيز") return;
+        if (!quiz.lessons.some(l => strip(x.lesson) === l || String(x.lesson || "").includes("«" + l + "»"))) return;
+        const game = /لعب|wordwall|blooket|kahoot|quizizz|3D|ثلاثية/i.test((x.kind || "") + (x.tool || "") + x.link);
+        add({ type: game ? "لعبة" : "ورقة عمل", title: strip(x.lesson) + (x.tool ? " – " + x.tool : ""), url: x.link });
+      });
+    } catch (e) {}
+  }
+  return out;
+};
+
