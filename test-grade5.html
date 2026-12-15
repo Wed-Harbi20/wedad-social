@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="20261209084108">
+<meta name="build" content="20261215113000">
 <script>/* auto-update: open the newest published version without a manual refresh */
 (function(){function chk(){try{var b=(document.querySelector('meta[name=build]')||{}).content;if(!b||window.__started||window.__noAutoUpdate)return;
 fetch(location.pathname+'?nocache='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);
@@ -526,6 +526,7 @@ async function init(){
     catch(e){gate("تعذّر الاتصال بالمنصة، حدّثي الصفحة بعد قليل.");return;}
     if(await resendPending(st))st=Object.assign({},st||{},{submitted:true,can_take:false});
     if(!st||!st.can_take){
+      if(st&&st.submitted){const P=await myPaper();if(P){reviewPaper(P);return;}}
       if(st&&st.submitted){document.body.classList.add("sent");$("scoreTxt").textContent="تم إرسال إجاباتك";$("praise").innerHTML="سلّمتِ هذا الاختبار، وستظهر درجتك عندما ترسلها المعلمة 🌷<br><a href=\"index.html\" style=\"display:inline-block;margin-top:14px;background:var(--brown);color:#fff;text-decoration:none;padding:8px 22px;border-radius:12px\">العودة إلى صفحتي</a>";$("result").firstElementChild.textContent="";return;}
       gate(st&&st.submitted?"✔ سلّمتِ هذا الاختبار، وستظهر درجتك في سجل متابعتك عندما ترسلها المعلمة.<br><a href=\"index.html\">العودة إلى صفحتي</a>"
         :"🔒 الاختبار غير متاح الآن، وسيظهر لكِ في صفحتك عندما ترسله المعلمة.<br><a href=\"index.html\">العودة إلى صفحتي</a>");return;}
@@ -587,6 +588,37 @@ function restoreAns(KEY){let a={};try{a=JSON.parse(localStorage.getItem(KEY+"_a"
     const o=d.querySelector('.opt[data-v="'+v+'"]');if(o){o.click();return;}
     const inp=d.querySelector("input");if(inp){inp.value=v;ans[id]=v;return;}
     const slot=d.querySelector(".slot");if(slot){const chip=[...$(slot.dataset.bank).querySelectorAll(".chip")].find(c=>c.textContent===v);if(chip)place(chip,slot);}});}
+/* عرض ورقة الطالبة بعد أن تعتمد المعلمة الدرجة وترسلها */
+async function myPaper(){if(!SB||PREVIEW)return null;try{const r=await SB.rpc("quiz_my_paper",{p_sid:String(ME.sid),p_quiz:QUIZ_ID});if(r.error)return null;return (r.data||[])[0]||null;}catch(e){return null;}}
+function reviewPaper(p){
+  window.__started=1;window.__noAutoUpdate=1;
+  const a={},C={};(p.answers||[]).forEach(x=>{const id=(x.q-1)+"_"+(x.i-1);a[id]=x.answer;C[id]=!!x.correct;});
+  const K="rv_"+QUIZ_ID;try{localStorage.setItem(K+"_a",JSON.stringify(a));}catch(e){}
+  try{restoreAns(K);}catch(e){}try{localStorage.removeItem(K+"_a");}catch(e){}
+  done=true;
+  Q.forEach((q,qi)=>q.items.forEach((it,ii)=>{const id=qi+"_"+ii,d=$("it"+id);if(!d)return;const fb=d.querySelector(".fb"),ok=C[id]===true;let right="";
+    if(q.type==="mcq"){right=it.o[it.a];d.querySelectorAll(".opt").forEach(o=>{if(+o.dataset.v===it.a)o.classList.add("ok");else if(o.classList.contains("sel"))o.classList.add("bad");});}
+    if(q.type==="tf"){right=it.a?"صح":"خطأ";d.querySelectorAll(".opt").forEach(o=>{if((o.dataset.v==="1")===it.a)o.classList.add("ok");else if(o.classList.contains("sel"))o.classList.add("bad");});}
+    if(q.type==="drag"){right=it.a;const s=d.querySelector(".slot");if(s)s.classList.add(ok?"ok":"bad");}
+    if(q.type==="short"){right=it.model;const i=d.querySelector("input");if(i)i.classList.add(ok?"ok":"bad");}
+    if(fb){fb.className="fb "+(ok?"g":"r");fb.textContent=ok?"إجابة صحيحة ✔":(a[id]===undefined||a[id]===""?"لم تُجيبي – ":"")+"الإجابة الصحيحة: "+right;}
+  }));
+  document.querySelectorAll("#quiz input,#quiz select").forEach(e=>e.disabled=true);
+  $("quiz").style.pointerEvents="none";
+  ["gate","sendBtn"].forEach(k=>{const e=$(k);if(e)e.style.display="none";});
+  document.querySelectorAll(".timer").forEach(e=>e.style.display="none");
+  const f=n=>(+n).toLocaleString("ar-SA",{maximumFractionDigits:1}),sc=p.improved_score!=null?+p.improved_score:+p.score,pc=sc/(+p.total||1);
+  const right=(p.answers||[]).filter(x=>x.correct).length,all=(p.answers||[]).length;
+  const box=document.createElement("div");
+  box.style.cssText="background:#fff;border:3px solid #1f6f4a;border-radius:18px;padding:18px;margin:14px 0;text-align:center;pointer-events:auto";
+  box.innerHTML=`<div style="font-size:1.3rem;font-weight:800">📄 ورقتي في الاختبار</div>
+  <div style="font-size:2.2rem;font-weight:900;color:#1f6f4a;margin:6px 0">${f(sc)} / ${f(p.total)}</div>
+  ${p.improved_score!=null?`<div style="font-size:.95rem">🌱 تحسّنت درجتك بعد ورقة العمل العلاجية (كانت ${f(p.score)})</div>`:""}
+  <div style="margin:6px 0">${pc>=.9?"ممتازة! أداء رائع 🌟":pc>=.8?"أحسنتِ! أداء متميز 👏":pc>=.65?"جيد، واصلي التقدم 💪":"راجعي الدروس وستتقدمين بإذن الله 🌱"}</div>
+  <div style="font-size:.9rem;color:#555">أجبتِ إجابة صحيحة عن ${f(right)} من ${f(all)} فقرة · الأخضر ✔ إجابة صحيحة، والأحمر خطأ مع الإجابة الصحيحة تحته</div>
+  <a href="index.html" style="display:inline-block;margin-top:12px;background:var(--brown,#7a4b1e);color:#fff;text-decoration:none;padding:8px 22px;border-radius:12px">العودة إلى صفحتي</a>`;
+  $("quiz").before(box);$("quiz").style.display="block";window.scrollTo(0,0);
+}
 function begin(KEY){window.__started=1;
   logEv("start");
   const G=window.__G,t0=Date.now();if(!PREVIEW)try{localStorage.setItem(KEY,t0);}catch(e){}
