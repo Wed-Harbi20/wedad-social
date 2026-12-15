@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="20261215090500">
+<meta name="build" content="20261215085000">
 <script>/* auto-update: open the newest published version without a manual refresh */
 (function(){function chk(){try{var b=(document.querySelector('meta[name=build]')||{}).content;if(!b||window.__started||window.__noAutoUpdate)return;
 fetch(location.pathname+'?nocache='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);
@@ -76,7 +76,7 @@ td.n{text-align:right}
 
 <div class="toast" id="toast"></div>
 
-<script src="tests-config.js?v=20261215r"></script>
+<script src="tests-config.js?v=20261215m"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const C=window.TESTS_CONFIG;
@@ -247,11 +247,11 @@ function render(){
    <td>${r.published?'<span class="tag t-ok">أُرسلت</span>':'<span class="tag t-w">بانتظار اعتمادك</span>'}${r.auto_submitted&&!r.leaves?' <span class="tag t-no">انتهى وقتها</span>':''}${r.leaves?` <span class="tag t-no" title="خرجت من صفحة الاختبار أثناء الحل، فأُقفل وسُلّمت ورقتها بما أجابت">🔒 أُقفل لخروجها</span>`:''}</td>
    <td class="noprint" style="white-space:nowrap"><button class="btn" style="padding:3px 10px;font-size:.82rem" onclick="paper(${r.id})">📄 ورقتها</button> <button class="btn" style="padding:3px 10px;font-size:.82rem" onclick="sendOne('${r.student_id}')">🔁 إعادة إرسال</button> <button class="btn r" style="padding:3px 10px;font-size:.82rem" onclick="delPaper(${r.id})">🗑</button></td></tr>`;}).join("")+`</table></div>`;
   /* العلاج */
-  const fails=rows.filter(r=>r.score/r.total<C.failRatio);
-  h+=`<div class="card"><h2>🩹 الخطة العلاجية لمن أخفقت</h2>`;
-  if(!fails.length)h+=`<div class="empty">لا توجد طالبات أخفقن في هذا الاختبار 🌟</div>`;
+  const fails=rows.filter(r=>r.score/r.total<(C.remedialRatio||C.failRatio));
+  h+=`<div class="card"><h2>🩹 الخطة العلاجية (يحتاج دعماً + مقبول)</h2>`;
+  if(!fails.length)h+=`<div class="empty">لا توجد طالبات بمستوى «يحتاج دعماً» أو «مقبول» في هذا الاختبار 🌟</div>`;
   else{
-    h+=`<p class="note" style="margin-top:0">تُرسل تلقائياً لكل طالبة أخفقت <b>ورقة عمل علاجية واحدة</b> تجمع كل المهارات التي أخطأت فيها، وتظهر لها في صفحتها بالمنصة. وعند حلّها ترتفع درجة اختبارها إلى <b>١٣ من ٢٠ على الأقل</b> (٦٥٪)، وكل مهارة تصحّحها تضيف <b>نصف درجة</b> فوق ذلك إن كان أعلى (الدرجة الأولى محفوظة كما هي)، ثم تعود ورقتها «بانتظار اعتمادك» لترسلي الدرجة المحسّنة بزر الاعتماد.</p>
+    h+=`<p class="note" style="margin-top:0">تُرسل تلقائياً لكل طالبة درجتها أقل من ٦٥٪ (يحتاج دعماً أو مقبول) <b>ورقة عمل علاجية واحدة</b> تجمع كل المهارات التي أخطأت فيها، وتظهر لها في صفحتها بالمنصة. وعند حلّها ترتفع درجة اختبارها إلى <b>١٣ من ٢٠ على الأقل</b> (٦٥٪)، وكل مهارة تصحّحها تضيف <b>نصف درجة</b> فوق ذلك إن كان أعلى (الدرجة الأولى محفوظة كما هي)، ثم تعود ورقتها «بانتظار اعتمادك» لترسلي الدرجة المحسّنة بزر الاعتماد.</p>
     <table><tr><th>الطالبة</th><th>الفصل</th><th>الدرجة الأولى</th><th>المهارات التي أخفقت فيها</th><th>ورقة العمل العلاجية</th><th>الدرجة بعد التحسين</th></tr>`+
     fails.map(r=>{const rm=REM.find(x=>x.quiz_id===quiz.id&&x.student_id===r.student_id);
       const wrong=(r.answers||[]).filter(a=>!a.correct).map(a=>quiz.items[a.q+"_"+a.i]);
@@ -293,7 +293,7 @@ async function publish(){
 /* ===== العلاج + ملف الشواهد (تلقائي) ===== */
 async function sync(quiz,grade,rowsAll){
   const ps=$("pstate");
-  const fails=rowsAll.filter(r=>r.score/r.total<C.failRatio);
+  const fails=rowsAll.filter(r=>r.score/r.total<(C.remedialRatio||C.failRatio));
   const newRem=fails.filter(r=>!REM.some(x=>x.quiz_id===quiz.id&&x.student_id===r.student_id))
     .map(r=>({quiz_id:quiz.id,quiz_title:quiz.title,stage:r.stage,cls:r.cls,class_name:r.class_name,student_id:r.student_id,student_name:r.student_name,
       first_score:r.score,first_total:r.total,items:(r.answers||[]).filter(a=>!a.correct).map(a=>a.q+"_"+a.i),resources:quiz.resources,status:"sent"}));
