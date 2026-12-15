@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="build" content="20261209084108">
+<meta name="build" content="20261215090000">
 <script>/* auto-update: open the newest published version without a manual refresh */
 (function(){function chk(){try{var b=(document.querySelector('meta[name=build]')||{}).content;if(!b||window.__started||window.__noAutoUpdate)return;
 fetch(location.pathname+'?nocache='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);
@@ -593,7 +593,7 @@ function testsCardS() {
   if (!L.length && !R.length) return '';
   return `<div class="card"><h2>📝 اختباراتي</h2>${L.map(q => { const d = QZ.done.find(x => x.quiz_id === q.id);
     return `<div class="an" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><b>${esc(q.title)}</b>${d.can_take ? `<div class="mu">⏱ ${d.duration_min} دقيقة${d.until ? ' · متاح حتى ' + new Date(d.until).toLocaleString('ar-SA', { weekday: 'long', hour: 'numeric', minute: '2-digit' }) : ''}</div>` : ''}</div>${d.can_take ? `<a href="${esc(q.file)}" style="text-decoration:none"><button>ابدئي الاختبار ✏️</button></a>` : d.published ? `<span class="tag t-ok">رُصدت درجتك في سجل متابعتي ✔</span>` : `<span class="tag t-wa">سُلّم ✔ بانتظار اعتماد المعلمة</span>`}</div>`; }).join('')}
-${R.map(x => `<div class="an" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border:2px dashed var(--pr)"><div><b>🌱 اختبار علاجي: ${esc(x.quiz_title || '')}</b><div class="mu">معلمتك جهّزت لكِ أسئلة وأوراق عمل وألعاباً لتتقوّي فيها</div></div><a href="remedial.html?q=${encodeURIComponent(x.quiz_id)}" style="text-decoration:none"><button>ابدئي ✨</button></a></div>`).join('')}</div>`;
+${R.map(x => `<div class="an" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border:2px dashed var(--pr)"><div><b>🌱 ورقة عمل علاجية: ${esc(((window.TESTS_CONFIG.quizzes.find(q => q.id === x.quiz_id) || {}).title) || x.quiz_title || '')}</b><div class="mu">جمعت لكِ معلمتك المهارات التي تحتاجين إلى تقويتها، وحلّها يُحسّن درجة اختبارك ✨</div></div><a href="remedial.html?q=${encodeURIComponent(x.quiz_id)}" style="text-decoration:none"><button>حلّي ورقة العمل ✏️</button></a></div>`).join('')}</div>`;
 }
 function studentV() {
   const h = SV.home;

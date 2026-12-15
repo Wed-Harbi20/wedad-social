@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="20261209084108">
+<meta name="build" content="20261215090000">
 <script>/* auto-update: open the newest published version without a manual refresh */
 (function(){function chk(){try{var b=(document.querySelector('meta[name=build]')||{}).content;if(!b||window.__started||window.__noAutoUpdate)return;
 fetch(location.pathname+'?nocache='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);
@@ -11,7 +11,7 @@ var u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.hre
 chk();var h=0;document.addEventListener('visibilitychange',function(){if(document.hidden)h=Date.now();else if(h&&Date.now()-h>30000)chk();});})();</script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>اختباري العلاجي</title>
+<title>ورقة العمل العلاجية</title>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--brown:#7a4a26;--sand:#f6ecdc;--sand2:#efe0c6;--green:#1f6f4a;--red:#b23a2e;--ink:#2e2218;--line:#d9c3a0}
@@ -40,7 +40,7 @@ input,select{font:inherit;padding:9px 12px;border:1.5px solid var(--line);border
 </head>
 <body>
 <div class="wrap">
-  <div class="head"><h1>🌱 اختباري العلاجي</h1><div>الدراسات الاجتماعية – المعلمة وداد محمد الكحيلي</div></div>
+  <div class="head"><h1>🌱 ورقة العمل العلاجية</h1><div>الدراسات الاجتماعية – المعلمة وداد محمد الكحيلي</div></div>
   <div class="card" id="who"><p class="msg" id="wmsg">جارٍ التحميل…</p></div>
   <div id="main"></div>
 </div>
@@ -75,6 +75,50 @@ const BANK={
   "4_3":{t:"short",s:"من حاكم الرياض الذي انتصر عليه الملك عبدالعزيز عند قصر المصمك؟",k:["عجلان"],m:"عجلان"},
   "4_4":{t:"short",s:"في أي موقع بالدرعية أُسست سبالة موضي؟",k:["طريف"],m:"الطريف"},
   "4_5":{t:"short",s:"من تولى الحكم بعد وفاة الملك عبدالعزيز؟",k:["سعود"],m:"الملك سعود بن عبدالعزيز"}
+ },
+ "g4-geo-u3-test1":{
+  "1_1":{t:"mcq",s:"يقع وطني المملكة العربية السعودية في أقصى جنوب غرب قارة:",o:["أفريقيا","آسيا","أوروبا"],a:1},
+  "1_2":{t:"mcq",s:"إذا وقفتُ في الصباح والشمس أمامي، فإن جهة الشرق تكون:",o:["أمامي","خلفي","عن يميني"],a:0},
+  "1_3":{t:"mcq",s:"أيّ مما يلي جهة فرعية؟",o:["الجنوب","الغرب","الجنوب الغربي"],a:2},
+  "1_4":{t:"tf",s:"المكان جزء محدد على الأرض، وقد يكون صغيرًا أو كبيرًا.",a:true},
+  "1_5":{t:"mcq",s:"من أمثلة الحركة:",o:["زراعة النخيل","انتقال البضائع بالشاحنات من مدينة إلى أخرى","نوم الإنسان ليلًا"],a:1},
+  "2_1":{t:"mcq",s:"عدد الجهات الأصلية:",o:["اثنتان","ثمانٍ","أربع"],a:2},
+  "2_2":{t:"tf",s:"معرفة الجهات تساعد المسلم على تحديد اتجاه القبلة في صلاته.",a:true},
+  "2_3":{t:"mcq",s:"تحوّل الأراضي الخصبة إلى أراضٍ صحراوية يُسمّى:",o:["التكيّف","التصحر","الحركة"],a:1},
+  "2_4":{t:"tf",s:"يصدّر وطني النفط إلى دول العالم.",a:true},
+  "2_5":{t:"mcq",s:"من طرق تكيّف الإنسان مع الجو الحار:",o:["ارتداء الملابس الصوفية الثقيلة","ارتداء ملابس قطنية خفيفة","إشعال المدفأة"],a:1},
+  "3_1":{t:"mcq",s:"رموز وأسماء تسهّل الوصول إلى منزلي بدقة تُسمّى:",o:["العنوان الوطني","البوصلة","الخريطة الملونة"],a:0},
+  "3_2":{t:"tf",s:"المحمية منطقة تحددها الدولة للمحافظة على النباتات والحيوانات المعرضة للانقراض.",a:true},
+  "3_3":{t:"mcq",s:"النباتات والحيوانات التي تعيش في الطبيعة دون تدخل الإنسان تُسمّى:",o:["الحيوانات الأليفة","الثروة الزراعية","الحياة الفطرية"],a:2},
+  "3_4":{t:"mcq",s:"تقع دومة الجندل في منطقة:",o:["عسير","الجوف","مكة المكرمة"],a:1},
+  "3_5":{t:"tf",s:"تساعدنا الخرائط على معرفة المواقع والمسافات.",a:true},
+  "4_1":{t:"short",s:"اكتبي اسم القارة التي يقع فيها وطني.",k:["اسيا","اسيه"],m:"قارة آسيا"},
+  "4_2":{t:"short",s:"اذكري مثالًا على استفادة الإنسان من البيئة.",k:["زراع","ترب","صيد","سمك","نفط","معادن","معدن","شجر","بناء","رعي","مياه","ماء","طاقه","غذاء","طعام","صناع","ثمار","مزارع"],m:"الزراعة، أو صيد الأسماك، أو استخراج النفط"},
+  "4_3":{t:"short",s:"اذكري سلعة يصدّرها وطني إلى دول العالم.",k:["نفط","بترول","تمر","تمور","غاز","بتروكيم","زيت"],m:"النفط أو التمور"},
+  "4_4":{t:"short",s:"لماذا يزور ملايين المسلمين مكة المكرمة كل عام؟",k:["حج","عمره","عمر","زياره","حرم","كعبه","عباده","صلاه","طواف","مسجد"],m:"لأداء الحج والعمرة"},
+  "4_5":{t:"short",s:"اذكري حيوانًا يعيش في البيئة البرية لوطني.",k:["نمر","غزال","ذئب","ذيب","نعام","مها","وعل","ضب","ارنب","ثعلب","وشق","جمل","ابل","صقر","حباري","ضبع","قنفذ"],m:"الغزال أو النمر العربي أو المها"}
+ },
+ "g5-security-geo-test1":{
+  "1_1":{t:"mcq",s:"شعور الناس بالطمأنينة على أنفسهم وأموالهم في وطنهم يُسمّى:",o:["التصحر","الأمن","الحركة"],a:1},
+  "1_2":{t:"tf",s:"يشغل وطني أكثر من ثلثي مساحة شبه الجزيرة العربية.",a:true},
+  "1_3":{t:"mcq",s:"أكثر جبال وطني امتدادًا وارتفاعًا:",o:["جبال طويق","جبال الحجاز","جبل أُحد"],a:1},
+  "1_4":{t:"tf",s:"وادي الرمة هو أطول أودية وطني.",a:true},
+  "1_5":{t:"mcq",s:"يقع الربع الخالي في ……… وطني.",o:["شمال","غرب","جنوب"],a:2},
+  "2_1":{t:"mcq",s:"خط الدفاع الأول عن أمن الوطن هو:",o:["المواطن الصالح","الصحراء","البحر"],a:0},
+  "2_2":{t:"mcq",s:"لا توجد في وطني ……… تجري طوال العام.",o:["آبار","أنهار","أودية"],a:1},
+  "2_3":{t:"mcq",s:"السطوح اللابية السوداء الناتجة عن تدفقات بركانية قديمة تُسمّى:",o:["الكثبان","السهول","الحرّات"],a:2},
+  "2_4":{t:"tf",s:"هضبة نجد هضبة واسعة تقع وسط وطني.",a:true},
+  "2_5":{t:"mcq",s:"يمتد وادي السرحان من منطقة الجوف إلى:",o:["اليمن","الأردن","عُمان"],a:1},
+  "3_1":{t:"mcq",s:"رمال الدهناء على شكل قوس تصل بين النفود الكبير و:",o:["الربع الخالي","البحر الأحمر","جبال الحجاز"],a:0},
+  "3_2":{t:"mcq",s:"من أسماء جبال طويق في نجد:",o:["جبال السروات","جبال العارض","جبال أجا"],a:1},
+  "3_3":{t:"mcq",s:"تقع الدرعية على ضفاف وادي:",o:["الرمة","السرحان","حنيفة"],a:2},
+  "3_4":{t:"mcq",s:"جبل أُحد الذي قال فيه النبي ﷺ: «يحبنا ونحبه» يقع في:",o:["المدينة المنورة","الرياض","أبها"],a:0},
+  "3_5":{t:"tf",s:"أُقيم سد الملك فهد على وادي بيشة.",a:true},
+  "4_1":{t:"short",s:"اذكري ثمرة من ثمرات الأمن في وطني.",k:["استقرار","رخاء","نعمه","طمانينه","تنميه","امان","سعاده","راحه","سلام","ازدهار","اطمئنان","تقدم","رفاه"],m:"الاستقرار والرخاء"},
+  "4_2":{t:"short",s:"اذكري مسطحًا مائيًا يطل عليه وطني.",k:["احمر","خليج"],m:"البحر الأحمر أو الخليج العربي"},
+  "4_3":{t:"short",s:"ما اسم الشركة الوطنية التي تستخرج النفط في وطني؟",k:["ارامكو"],m:"شركة أرامكو السعودية"},
+  "4_4":{t:"short",s:"اذكري سلوكًا بشريًا يسبب التصحر.",k:["قطع","رعي","اتلاف","سيار","احتطاب","حرق","جائر","اشجار"],m:"قطع الأشجار أو الرعي الجائر"},
+  "4_5":{t:"short",s:"اذكري فائدة واحدة للسدود.",k:["ميا","ماء","سيول","سيل","زراع","جوفي","فيضان","تخزين","حجز","حفظ","شرب"],m:"حجز مياه السيول والاستفادة منها"}
  }
 };
 const norm=s=>String(s||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[ً-ْـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").trim();
@@ -84,22 +128,24 @@ async function find(){
   if(DEMO&&!ME)ME={sid:"preview",name:"طالبة تجريبية"};
   if(!ME||!ME.sid){$("wmsg").innerHTML='ادخلي إلى المنصة أولاً 🌷<br><a class="btn" style="display:inline-block;margin-top:10px;text-decoration:none" href="index.html">الدخول إلى المنصة</a>';return;}
   let list=[];
-  if(DEMO){list=[{id:1,quiz_id:"g6-saudi2-test1",quiz_title:C.quizzes[0].title,student_id:"preview",status:"sent",first_score:8,first_total:20,items:["1_3","2_3","3_2","3_5","4_1","4_2"],resources:C.quizzes[0].resources}];}
+  if(DEMO){const dq=C.quizzes.find(q=>q.id===new URLSearchParams(location.search).get("q"))||C.quizzes[0];
+    list=[{id:1,quiz_id:dq.id,quiz_title:dq.title,student_id:"preview",status:"sent",first_score:8,first_total:20,items:["1_2","1_3","2_3","3_2","3_5","4_1","4_2","4_5"],resources:dq.resources}];}
   else{const {data,error}=await sb.rpc("get_remedial",{p_sid:String(ME.sid)});if(error){$("wmsg").textContent="تعذّر الاتصال، حاولي لاحقاً.";return;}list=data||[];}
   const want=new URLSearchParams(location.search).get("q");
   A=list.find(x=>x.status==="sent"&&(!want||x.quiz_id===want));
-  if(!A){$("wmsg").innerHTML='لا يوجد لكِ اختبار علاجي الآن 🌟<br><a class="btn" style="display:inline-block;margin-top:10px;text-decoration:none" href="index.html">العودة إلى صفحتي</a>';return;}
+  if(!A){$("wmsg").innerHTML='لا توجد لكِ ورقة عمل علاجية الآن 🌟<br><a class="btn" style="display:inline-block;margin-top:10px;text-decoration:none" href="index.html">العودة إلى صفحتي</a>';return;}
   $("who").style.display="none";show();
 }
 find();
 function show(){
   const bank=BANK[A.quiz_id]||{};const res=A.resources||[];
-  let h=`<div class="card"><h2>📚 قبل أن تبدئي</h2><p style="margin:0 0 6px">راجعي أوراق العمل والألعاب، ثم أجيبي عن الأسئلة.</p><div class="res">`+
+  let h="";if(res.length)h=`<div class="card"><h2>📚 قبل أن تبدئي</h2><p style="margin:0 0 6px">راجعي أوراق العمل والألعاب، ثم أجيبي عن الأسئلة.</p><div class="res">`+
    (res.length?res.map(r=>`<a href="${r.url}" target="_blank">${r.type==="لعبة"?"🎮":"📄"} ${r.type}: ${r.title} ↗</a>`).join(""):`<p class="msg">ستضيف معلمتك أوراق العمل والألعاب قريباً.</p>`)+`</div></div>`;
-  h+=`<div class="card"><h2>✏️ ${A.quiz_title}</h2>`;
+  const QC=C.quizzes.find(q=>q.id===A.quiz_id)||{};
+  h+=`<div class="card"><h2>✏️ ورقة عمل: ${QC.title||A.quiz_title}</h2><p style="margin:0 0 8px">جمعت لكِ معلمتك في هذه الورقة المهارات التي تحتاجين إلى تقويتها. أجيبي عنها بتركيز، وكل إجابة صحيحة تُحسّن درجة اختبارك 🌟</p>`;
   A.items.forEach((k,i)=>{const q=bank[k];if(!q)return;
-    h+=`<div class="item" id="r${k}"><div class="stem">${AR(i+1)}. ${q.s}</div>`;
-    if(q.t==="mcq")h+=`<div class="opts">`+q.o.map((o,oi)=>`<div class="opt" data-k="${k}" data-v="${oi}">${o}</div>`).join("")+`</div>`;
+    h+=`<div class="item" id="r${k}">${QC.items&&QC.items[k]?`<div style="font-size:.8rem;color:var(--green);font-weight:800">🎯 المهارة: ${QC.items[k]}</div>`:""}<div class="stem">${AR(i+1)}. ${q.s}</div>`;
+    if(q.t==="mcq"){const ord=q.o.map((o,oi)=>oi).sort(()=>Math.random()-.5);h+=`<div class="opts">`+ord.map(oi=>`<div class="opt" data-k="${k}" data-v="${oi}">${q.o[oi]}</div>`).join("")+`</div>`;}
     if(q.t==="tf")h+=`<div class="opts" style="grid-template-columns:repeat(2,120px)"><div class="opt" data-k="${k}" data-v="1">صح ✓</div><div class="opt" data-k="${k}" data-v="0">خطأ ✗</div></div>`;
     if(q.t==="short")h+=`<input data-k="${k}" maxlength="60" placeholder="اكتبي إجابتك في سطر واحد…" autocomplete="off">`;
     h+=`<div class="fb"></div></div>`;});
@@ -119,7 +165,7 @@ async function submit(){
     const inp=d.querySelector("input");if(inp){inp.disabled=true;inp.classList.add(ok?"ok":"bad");}
     const fb=d.querySelector(".fb");fb.style.color=ok?"var(--green)":"var(--red)";fb.textContent=ok?"أحسنتِ ✔":"الإجابة الصحيحة: "+(q.t==="mcq"?q.o[q.a]:q.t==="tf"?(q.a?"صح":"خطأ"):q.m);});
   $("sb").style.display="none";
-  $("out").innerHTML=`<b style="font-size:1.3rem;color:var(--green)">${AR(s)} / ${AR(t)}</b><br>${s===t?"رائع! تجاوزتِ الصعوبة 🌟":"أحسنتِ المحاولة، راجعي الإجابات الصحيحة 💪"}`;
+  $("out").innerHTML=`<b style="font-size:1.3rem;color:var(--green)">${AR(s)} / ${AR(t)}</b><br>${s===t?"رائع! تجاوزتِ الصعوبة 🌟":"أحسنتِ المحاولة، راجعي الإجابات الصحيحة 💪"}<br><span style="font-size:.95rem">${s>0?"✨ تحسّنت درجة اختبارك، وسترسلها لكِ معلمتك بعد اعتمادها.":""}</span>`;
   if(!DEMO)await sb.rpc("submit_remedial",{p_id:A.id,p_sid:String(ME.sid),p_score:s,p_total:t});
   $("out").insertAdjacentHTML("beforeend",'<br><a class="btn" style="display:inline-block;margin-top:10px;text-decoration:none" href="index.html">العودة إلى صفحتي</a>');
 }
