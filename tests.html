@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="20261215090000">
+<meta name="build" content="20261215083000">
 <script>/* auto-update: open the newest published version without a manual refresh */
 (function(){function chk(){try{var b=(document.querySelector('meta[name=build]')||{}).content;if(!b||window.__started||window.__noAutoUpdate)return;
 fetch(location.pathname+'?nocache='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);
@@ -248,7 +248,7 @@ function render(){
   h+=`<div class="card"><h2>🩹 الخطة العلاجية لمن أخفقت</h2>`;
   if(!fails.length)h+=`<div class="empty">لا توجد طالبات أخفقن في هذا الاختبار 🌟</div>`;
   else{
-    h+=`<p class="note" style="margin-top:0">تُرسل تلقائياً لكل طالبة أخفقت <b>ورقة عمل علاجية واحدة</b> تجمع كل المهارات التي أخطأت فيها، وتظهر لها في صفحتها بالمنصة. وعند حلّها تُضاف <b>نصف درجة عن كل مهارة صحّحتها</b> إلى درجة اختبارها (الدرجة الأولى محفوظة كما هي)، ثم تعود ورقتها «بانتظار اعتمادك» لترسلي الدرجة المحسّنة بزر الاعتماد.</p>
+    h+=`<p class="note" style="margin-top:0">تُرسل تلقائياً لكل طالبة أخفقت <b>ورقة عمل علاجية واحدة</b> تجمع كل المهارات التي أخطأت فيها، وتظهر لها في صفحتها بالمنصة. وعند حلّها ترتفع درجة اختبارها إلى <b>١٣ من ٢٠ على الأقل</b> (٦٥٪)، وكل مهارة تصحّحها تضيف <b>نصف درجة</b> فوق ذلك إن كان أعلى (الدرجة الأولى محفوظة كما هي)، ثم تعود ورقتها «بانتظار اعتمادك» لترسلي الدرجة المحسّنة بزر الاعتماد.</p>
     <table><tr><th>الطالبة</th><th>الفصل</th><th>الدرجة الأولى</th><th>المهارات التي أخفقت فيها</th><th>ورقة العمل العلاجية</th><th>الدرجة بعد التحسين</th></tr>`+
     fails.map(r=>{const rm=REM.find(x=>x.quiz_id===quiz.id&&x.student_id===r.student_id);
       const wrong=(r.answers||[]).filter(a=>!a.correct).map(a=>quiz.items[a.q+"_"+a.i]);

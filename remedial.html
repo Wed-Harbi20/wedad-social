@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="20261215090000">
+<meta name="build" content="20261215083000">
 <script>/* auto-update: open the newest published version without a manual refresh */
 (function(){function chk(){try{var b=(document.querySelector('meta[name=build]')||{}).content;if(!b||window.__started||window.__noAutoUpdate)return;
 fetch(location.pathname+'?nocache='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);
@@ -165,7 +165,7 @@ async function submit(){
     const inp=d.querySelector("input");if(inp){inp.disabled=true;inp.classList.add(ok?"ok":"bad");}
     const fb=d.querySelector(".fb");fb.style.color=ok?"var(--green)":"var(--red)";fb.textContent=ok?"أحسنتِ ✔":"الإجابة الصحيحة: "+(q.t==="mcq"?q.o[q.a]:q.t==="tf"?(q.a?"صح":"خطأ"):q.m);});
   $("sb").style.display="none";
-  $("out").innerHTML=`<b style="font-size:1.3rem;color:var(--green)">${AR(s)} / ${AR(t)}</b><br>${s===t?"رائع! تجاوزتِ الصعوبة 🌟":"أحسنتِ المحاولة، راجعي الإجابات الصحيحة 💪"}<br><span style="font-size:.95rem">${s>0?"✨ تحسّنت درجة اختبارك، وسترسلها لكِ معلمتك بعد اعتمادها.":""}</span>`;
+  $("out").innerHTML=`<b style="font-size:1.3rem;color:var(--green)">${AR(s)} / ${AR(t)}</b><br>${s===t?"رائع! تجاوزتِ الصعوبة 🌟":"أحسنتِ المحاولة، راجعي الإجابات الصحيحة 💪"}<br><span style="font-size:.95rem">✨ تحسّنت درجة اختبارك، وسترسلها لكِ معلمتك بعد اعتمادها.</span>`;
   if(!DEMO)await sb.rpc("submit_remedial",{p_id:A.id,p_sid:String(ME.sid),p_score:s,p_total:t});
   $("out").insertAdjacentHTML("beforeend",'<br><a class="btn" style="display:inline-block;margin-top:10px;text-decoration:none" href="index.html">العودة إلى صفحتي</a>');
 }
