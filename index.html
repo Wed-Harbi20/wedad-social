@@ -1,13 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="build" content="20261215113000">
-<script>/* auto-update: open the newest published version without a manual refresh */
-(function(){function chk(){try{var b=(document.querySelector('meta[name=build]')||{}).content;if(!b||window.__started||window.__noAutoUpdate)return;
-fetch(location.pathname+'?nocache='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);
-if(!m||m[1]<=b||window.__started||window.__noAutoUpdate||document.querySelector('#mdl,.modal.on'))return;var k='upd_'+location.pathname;if(sessionStorage.getItem(k)===m[1])return;sessionStorage.setItem(k,m[1]);
-var u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.href);}).catch(function(){});}catch(e){}}
-chk();var h=0;document.addEventListener('visibilitychange',function(){if(document.hidden)h=Date.now();else if(h&&Date.now()-h>30000)chk();});})();</script>
-<title>منصة مادة الدراسات الاجتماعية</title>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>منصة مادة الدراسات الاجتماعية</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -175,7 +167,6 @@ body{overflow-x:hidden}.card{background:rgba(255,253,247,.96)}
 })();
 </script><div id="bg"></div><div class="w" id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="tests-config.js?v=20261215m"></script>
 <script>
 /* ============================================================
    منصة مادة الدراسات الاجتماعية - الواجهة (متصلة بـ Supabase)
@@ -405,7 +396,7 @@ function loginV() {
 <div class="row"><input id="u" type="text" readonly onfocus="this.removeAttribute('readonly')" name="sname" placeholder="اسم الطالبة بالعربية" style="width:100%" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other"></div>
 <div class="row"><div class="eyew"><input id="pwS" type="text" readonly onfocus="this.removeAttribute('readonly')" name="spw" placeholder="كلمة المرور" onkeydown="if(event.key==='Enter')loginS()" style="width:100%;-webkit-text-security:disc;text-security:disc" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other"><button type="button" class="eyeb" tabindex="-1" aria-label="إظهار" onclick="eyeT('pwS',this)">${EYE_H}</button></div></div>
 <button onclick="loginS()" style="width:100%" ${busy ? 'disabled' : ''}>دخول</button><p class="t-bad">${esc(msg)}</p>
-<button class="g" onclick="tm_=true;roleSet(true);msg='';app()">👩‍🏫 دخول المعلمة</button>`}</div><p class="mu" style="text-align:center;font-size:.7rem;opacity:.6">إصدار ٢٠٢٦.١٢.٠١-ن</p>` + img;
+<button class="g" onclick="tm_=true;roleSet(true);msg='';app()">👩‍🏫 دخول المعلمة</button>`}</div><p class="mu" style="text-align:center;font-size:.7rem;opacity:.6">إصدار ٢٠٢٦.١٢.١٦-ص</p>` + img;
 }
 async function loginS() {
   const u = ($('u').value || '').trim(), p = ($('pwS').value || '').trim(); if (!u || busy) return;
@@ -486,7 +477,6 @@ async function loadStudent() {
     sb.rpc('awards_list', { p_token: me.token }),
     sb.rpc('leaderboard', { p_token: me.token })]);
   if (h.error || !h.data || h.data.error) { localStorage.removeItem('stu'); return false; }
-  try { await loadQuizS(); } catch (e) { QZ = { done: [], rem: [] }; }
   SV = { home: h.data, chat: (c.data && !c.data.error) ? c.data : null, ach: (a.data && !a.data.error) ? a.data : [], awards: (aw && Array.isArray(aw.data)) ? aw.data : [], lb: (lb && lb.data && !lb.data.error) ? lb.data : null };
   return true;
 }
@@ -556,12 +546,12 @@ function setRep(id) {
 function jumpMsg(id) { const e = $('mg' + id); if (!e) return; e.scrollIntoView({ block: 'center' }); e.classList.add('hl'); setTimeout(() => e.classList.remove('hl'), 1200); }
 function msgsHtml(L, del) {
   L.forEach(m => MM[m.id] = m);
-  return L.map(m => `<div class="m ${m.is_teacher ? 'te' : ''} ${m.mine ? 'me' : ''}" id="mg${m.id}"><b>${esc(m.author)}</b>${m.reply_author ? `<div class="rq" onclick="${m.reply_to ? `jumpMsg(${m.reply_to})` : ''}"><b>↩ ${esc(m.reply_author)}</b><span>${esc(m.reply_body || '')}</span></div>` : ''}${m.is_teacher ? lk(m.body || '') : esc(m.body || '')}${m.is_teacher && m.image_path ? `<img src="${pub('chat', m.image_path)}" onclick="zoom(this.src)" loading="lazy">` : ''}<small><a class="rp" onclick="setRep(${m.id})">↩ رد</a>${tm(m.created_at)}${del ? ` <a onclick="delMsg(${m.id})">حذف</a>` : ''}</small></div>`).join('') || '<p class="mu">لا توجد رسائل بعد</p>';
+  return L.map(m => `<div class="m ${m.is_teacher ? 'te' : ''} ${m.mine ? 'me' : ''}" id="mg${m.id}"><b>${esc(m.author)}</b>${m.reply_author ? `<div class="rq" onclick="${m.reply_to ? `jumpMsg(${m.reply_to})` : ''}"><b>↩ ${esc(m.reply_author)}</b><span>${esc(m.reply_body || '')}</span></div>` : ''}${lk(m.body || '')}${m.image_path ? `<img src="${pub('chat', m.image_path)}" onclick="zoom(this.src)" loading="lazy">` : ''}<small><a class="rp" onclick="setRep(${m.id})">↩ رد</a>${tm(m.created_at)}${del ? ` <a onclick="delMsg(${m.id})">حذف</a>` : ''}</small></div>`).join('') || '<p class="mu">لا توجد رسائل بعد</p>';
 }
 function chatBoxS() {
   const c = SV.chat; if (!c) return '';
   if (!c.open) return `<div class="card chat"><h2>💬 دردشة ${stName(me.stage)}</h2><p class="mu">${c.auto ? 'أُغلقت الدردشة مؤقتاً بسبب كثرة الرسائل 🔒' : 'الدردشة مغلقة حالياً من المعلمة 🔒'}</p></div>`;
-  return `<div class="card chat"><h2>💬 دردشة ${stName(me.stage)}</h2><div class="cb" id="cb">${msgsHtml(c.messages, false)}</div>${repBar()}<div class="row"><input id="ci" placeholder="اكتبي رسالتك (نص فقط)" maxlength="300" style="flex:1" onkeydown="if(event.key==='Enter')sendS()"><button onclick="sendS()">إرسال</button></div></div>`;
+  return `<div class="card chat"><h2>💬 دردشة ${stName(me.stage)}</h2><div class="cb" id="cb">${msgsHtml(c.messages, false)}</div>${repBar()}<div class="row"><input id="ci" placeholder="${c.links_ok === true && c.img_ok === true ? 'اكتبي رسالتك (يمكنك إرسال الروابط والصور)' : c.links_ok === true ? 'اكتبي رسالتك (الروابط مسموحة، الصور غير مسموحة)' : c.img_ok === true ? 'اكتبي رسالتك (الصور مسموحة، الروابط غير مسموحة)' : 'اكتبي رسالتك (نص فقط)'}" maxlength="300" style="flex:1" onkeydown="if(event.key==='Enter')sendS()">${c.img_ok === true ? '<label style="cursor:pointer;padding:8px 12px;border-radius:10px;background:var(--pr2);color:var(--pr)" title="إرفاق صورة">📷<input type="file" accept="image/*" hidden onchange="sendImgS(this)"></label>' : ''}<button onclick="sendS()">إرسال</button></div></div>`;
 }
 function gradCard() {
   if (!me || me.t || +me.stage !== 6) return '';
@@ -580,50 +570,54 @@ const PADLET = 'https://padlet.com/doodym_n_k/padlet-s0253r8d0cpridgoj77e';
 function padletCard() {
   return `<div class="card"><h2>📌 لوحة بادلت لرفع أعمالك</h2><p class="mu">ارفعي هنا ملخصك أو حلّ ورقة العمل، وسترصد معلمتك درجة المشاركة وأوراق العمل لمن رفعت.</p><a href="${PADLET}" target="_blank" rel="noopener" style="text-decoration:none"><button style="width:100%">فتح لوحة بادلت ↗</button></a></div>`;
 }
-/* ---------- الاختبارات الإلكترونية (صفحة الطالبة) ---------- */
-let QZ = { done: [], rem: [] };
-async function loadQuizS() {
-  const [d, r] = await Promise.all([sb.rpc('quiz_status', { p_sid: String(me.sid) }), sb.rpc('get_remedial', { p_sid: String(me.sid) })]);
-  QZ = { done: (d && Array.isArray(d.data)) ? d.data : [], rem: (r && Array.isArray(r.data)) ? r.data : [] };
-}
-function testsCardS() {
-  const C = window.TESTS_CONFIG; if (!C || !me || me.t) return '';
-  const L = C.quizzes.filter(q => QZ.done.some(x => x.quiz_id === q.id && (x.can_take || x.submitted)));
-  const R = QZ.rem.filter(x => x.status === 'sent');
-  if (!L.length && !R.length) return '';
-  return `<div class="card"><h2>📝 اختباراتي</h2>${L.map(q => { const d = QZ.done.find(x => x.quiz_id === q.id);
-    return `<div class="an" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><b>${esc(q.title)}</b>${d.can_take ? `<div class="mu">⏱ ${d.duration_min} دقيقة${d.until ? ' · متاح حتى ' + new Date(d.until).toLocaleString('ar-SA', { weekday: 'long', hour: 'numeric', minute: '2-digit' }) : ''}</div>` : ''}</div>${d.can_take ? `<a href="${esc(q.file)}" style="text-decoration:none"><button>ابدئي الاختبار ✏️</button></a>` : d.published ? `<span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="tag t-ok">رُصدت درجتك ✔</span><a href="${esc(q.file)}" style="text-decoration:none"><button>📄 اعرضي ورقتي</button></a></span>` : `<span class="tag t-wa">سُلّم ✔ بانتظار اعتماد المعلمة</span>`}</div>`; }).join('')}
-${R.map(x => `<div class="an" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border:2px dashed var(--pr)"><div><b>🌱 ورقة عمل علاجية: ${esc(((window.TESTS_CONFIG.quizzes.find(q => q.id === x.quiz_id) || {}).title) || x.quiz_title || '')}</b><div class="mu">جمعت لكِ معلمتك المهارات التي تحتاجين إلى تقويتها، وحلّها يُحسّن درجة اختبارك ✨</div></div><a href="remedial.html?q=${encodeURIComponent(x.quiz_id)}" style="text-decoration:none"><button>حلّي ورقة العمل ✏️</button></a></div>`).join('')}</div>`;
-}
 function studentV() {
   const h = SV.home;
   const pr = h.done ? h.progress + '%' : '—';
   return `<div class="top"><h1>${esc(greetS(h.name))} <span class="tag">${esc(CN[h.cls] || '')}</span></h1><div>${TG} <button class="g" onclick="chpwS()">🔑 كلمة المرور</button> <button class="g" onclick="out()">خروج</button></div></div>
 <div class="stats"><div class="st" style="grid-column:1/-1"><span>نسبة تقدمك</span><b>${pr}</b><div style="height:10px;background:var(--bd);border-radius:99px;overflow:hidden;margin-top:6px"><div style="width:${h.done ? h.progress : 0}%;height:100%;background:var(--pr)"></div></div>${h.done ? '' : '<span>لم تُرصد أعمال بعد</span>'}</div><div class="stx"><b>${h.done}</b><span>أعمال مصحّحة</span></div><div class="st"><b>${h.left}</b><span>متبقية</span></div></div>
-${testsCardS()}
 ${badgesHtml(h.works)}
 ${gradCard()}
 ${padletCard()}
 ${boardCard()}
 ${awardsCard()}
 ${chatBoxS()}
-<div class="card"><h2>إعلانات</h2>${h.announcements.filter(a => annFor(a.body, h.cls)).map(a => `<div class="an">${annBody(a.body, true)}<div class="mu">${dt(a.at)}</div></div>`).join('') || '<p class="mu">لا توجد إعلانات</p>'}</div>
+<div class="card"><h2>إعلانات</h2>${h.announcements.map(a => `<div class="an">${esc(a.body)}<div class="mu">${dt(a.at)}</div></div>`).join('') || '<p class="mu">لا توجد إعلانات</p>'}</div>
 <div class="card reg"><div class="rh"><span>﷽</span><h2>سجل متابعتي</h2><span>${esc(CN[h.cls] || '')}</span></div><div class="rb"><div class="sc"><table><tr><th>العمل</th><th>الدرجة</th><th>الحالة</th><th>ملاحظة المعلمة</th></tr>
 ${h.works.map(w => `<tr><td>${esc(w.title)}</td><td>${w.max}</td><td class="${w.rating ? rcls(w.rating) : ''}">${w.rating ? esc(w.rating) : ''}</td><td>${esc(w.note || '')}</td></tr>`).join('')}</table></div></div></div>
 <div class="card"><h2>🏆 إنجازاتي</h2><p class="mu">اختاري نوع العمل ثم ارفعي صورته (الصور فقط) لتُرصد لكِ الدرجات تلقائيًا.</p><div class="row"><select id="ak" style="min-width:130px"><option value="">نوع العمل…</option><option value="ws">📄 ورقة عمل</option><option value="pt">🎯 مهمة أدائية</option></select><input id="at2" placeholder="عنوان العمل (اختياري)" maxlength="60" style="flex:1"><label style="cursor:pointer;padding:8px 14px;border-radius:10px;background:var(--pr);color:#fff">⬆ رفع صورة<input type="file" accept="image/*" multiple hidden onchange="addAch(this)"></label></div>
 <div class="ag">${SV.ach.map(a => `<div class="ai"><img src="${pub('achievements', a.path)}" loading="lazy" onclick="zoom(this.src)"><div class="mu">${esc(a.title || '')}${a.title ? ' · ' : ''}${dt(a.at)}</div><button class="d" onclick="delAch('${a.id}')">حذف</button></div>`).join('') || '<p class="mu">لم تُرفعي أي إنجاز بعد</p>'}</div></div>
 <div class="card"><h2>القادم</h2>${h.upcoming.map(w => `<div class="an"><b>${esc(w.title)}</b> · الموعد ${esc(w.hijri || w.due || '')}</div>`).join('') || '<p class="mu">لا يوجد أعمال قادمة</p>'}</div>`;
 }
+async function sendImgS(el) {
+  const f = el.files[0]; el.value = ''; if (!f || busy) return;
+  if (!f.type.startsWith('image/')) return alert('اختاري صورة فقط');
+  busy = true;
+  try {
+    const blob = await shrink(f, 1000, .8, 600000);
+    const path = 's/' + me.sid + '/' + uid() + '.jpg';
+    const up = await sb.storage.from('chat').upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+    if (up.error) throw up.error;
+    const i = $('ci'), b = i ? i.value.trim().slice(0, 300) : '';
+    if (/(https?:|www\.)/i.test(b) && !(SV.chat && SV.chat.links_ok === true)) { busy = false; return alert('إرسال الروابط غير مسموح حاليًا من المعلمة'); }
+    const a = { p_token: me.token, p_body: b, p_image: path }; if (REP) a.p_reply_to = REP.id;
+    const r = await sb.rpc('chat_send', a);
+    const d = r.data || {};
+    if (r.error || d.error) { busy = false; await refreshChat(); return alert(d.error === 'img_off' ? 'إرسال الصور غير مسموح حاليًا من المعلمة' : d.error === 'closed' ? 'الدردشة مغلقة حاليًا' : 'تعذّر إرسال الصورة، حاولي مرة أخرى'); }
+    if (i) i.value = ''; REP = null; const rb_ = $('rpb'); if (rb_) rb_.outerHTML = repBar();
+    busy = false; await refreshChat(true); if (d.closed) app(); return;
+  } catch (e) { alert('تعذّر إرسال الصورة، حاولي مرة أخرى'); }
+  busy = false;
+}
 async function sendS() {
   const i = $('ci'); if (!i || busy) return;
   const b = i.value.trim().slice(0, 300); if (!b) return;
-  if (/(https?:|www\.|\.(com|net|org|sa|me|io|ly|co|tv|app)\b)/i.test(b)) return alert('الدردشة للكتابة فقط، والروابط غير مسموحة');
+  if (!(SV.chat && SV.chat.links_ok === true) && /(https?:|www\.|\.(com|net|org|sa|me|io|ly|co|tv|app)\b)/i.test(b)) return alert('إرسال الروابط غير مسموح حاليًا من المعلمة');
   busy = true;
   const r = await sb.rpc('chat_send', REP ? { p_token: me.token, p_body: b, p_reply_to: REP.id } : { p_token: me.token, p_body: b });
   busy = false;
   const d = r.data || {};
   if (r.error) return alert('تعذّر الإرسال، حاولي مرة أخرى');
-  if (d.error === 'links') return alert('الدردشة للكتابة فقط، والروابط غير مسموحة');
+  if (d.error === 'links') { await refreshChat(); return alert('إرسال الروابط غير مسموح حاليًا من المعلمة'); }
   if (d.error === 'closed') { await refreshChat(); return app(); }
   i.value = ''; REP = null; const rb_ = $('rpb'); if (rb_) rb_.outerHTML = repBar();
   await refreshChat(true);
@@ -773,11 +767,11 @@ function visitsTab() {
 <p class="mu" style="font-size:.72rem">هذا العدّاد عام للزوّار ولا يحفظ أسماء، وزياراتك أنتِ لا تُحسب.</p></div>${absentCard()}${stuVisitsCard()}`;
 }
 function teacherV() {
-  const T = [['chat', '💬 الدردشة'], ['tests', '📝 الاختبارات'], ['grades', 'رصد الدرجات'], ['students', 'الطالبات'], ['works', 'الأعمال'], ['reports', 'التقارير'], ['board', '🏆 المتصدرات'], ['awards', '🎖️ الشهادات'], ['ann', 'الإعلانات'], ['visits', '📊 الزيارات']];
+  const T = [['chat', '💬 الدردشة'], ['grades', 'رصد الدرجات'], ['students', 'الطالبات'], ['works', 'الأعمال'], ['reports', 'التقارير'], ['board', '🏆 المتصدرات'], ['awards', '🎖️ الشهادات'], ['ann', 'الإعلانات'], ['visits', '📊 الزيارات']];
   return `<div class="top"><h1>لوحة المعلمة</h1><div>${TG} <button class="g" onclick="chpw()">تغيير كلمة المرور</button> <button class="g" onclick="out()">خروج</button></div></div>
 <div class="tabs">${T.map(t => `<button class="${tab === t[0] ? '' : 'g'}" onclick="goTab('${t[0]}')">${t[1]}</button>`).join('')}</div>${tabV()}`;
 }
-async function goTab(t) { if (t === 'tests') { location.href = 'tests.html?v=20261202f'; return; } tab = t; if (t === 'chat') { await loadTeacherChat(); } if (t === 'awards') { await loadAwards(); } if (t === 'visits') { await loadVisits(); } app(); }
+async function goTab(t) { tab = t; if (t === 'chat') { await loadTeacherChat(); } if (t === 'awards') { await loadAwards(); } if (t === 'visits') { await loadVisits(); } app(); }
 function tabV() {
   if (tab === 'chat') return chatTab();
   if (tab === 'grades') return gradesTab();
@@ -919,17 +913,6 @@ function delAward(id) {
 
 /* ---------- لوحة المتصدرات ---------- */
 const stageOf = c => +c <= 2 ? 4 : +c <= 5 ? 5 : 6;
-// إعلانات خاصة بصف: استبيان قياس الأثر [[impact:رقم:الصف]] · ملخص للمراجعة [[sum:الملف:الصف]]
-const IMPACT_RE = /\[\[impact:(\d+):(\d)\]\]/, SUM_RE = /\[\[sum:([^:\]]+):(\d)\]\]/;
-function annFor(body, cls) { const m = String(body).match(IMPACT_RE) || String(body).match(SUM_RE); return !m || +m[2] === stageOf(cls); }
-function annBody(body, student) {
-  const b = String(body), m = b.match(IMPACT_RE), sm = b.match(SUM_RE);
-  const txt = esc(b.replace(IMPACT_RE, '').replace(SUM_RE, '').trim()).replace(/\n/g, '<br>');
-  const btn = (href, label) => `<div style="margin-top:10px"><a href="${href}" target="_blank" rel="noopener" style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font-weight:800;padding:10px 20px;border-radius:14px;text-decoration:none">${label}</a></div>`;
-  if (m) return txt + (student ? btn('survey.html?id=' + m[1], '📊 ابدئي الاستبيان') : `<div class="mu" style="margin-top:4px">📊 استبيان قياس أثر (يظهر لطالبات الصف المعني فقط)</div>`);
-  if (sm) return txt + (student ? btn(encodeURI(sm[1]), '📚 افتحي الملخص') : `<div class="mu" style="margin-top:4px">📚 ملخص للمراجعة (يظهر لطالبات الصف ${sm[2] == 4 ? 'الرابع' : sm[2] == 5 ? 'الخامس' : 'السادس'} فقط)</div>`);
-  return txt;
-}
 const MEDAL = r => r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : '';
 const fmtN = n => { n = Math.round((+n || 0) * 10) / 10; return String(n); };
 function lbRow(rk, nm, pts, mx, me) {
@@ -961,8 +944,19 @@ function chatTab() {
   const rm = D.rooms[cs] || { is_open: true };
   return `<div class="row">${STG.map(x => `<button class="${cs === x[0] ? '' : 'g'}" onclick="setStage(${x[0]})">${x[1]}${D.rooms[x[0]] && !D.rooms[x[0]].is_open ? ' 🔒' : ''}</button>`).join('')} <button class="d" onclick="allRooms(false)">🔒 إغلاق الكل</button> <button class="g" onclick="allRooms(true)">🔓 فتح الكل</button></div>
 <div class="card chat"><h2>💬 دردشة ${stName(cs)}${rm.is_open ? '' : ' <span class="tag t-bad">مغلقة</span>'}</h2>${!rm.is_open && rm.auto_closed ? '<p class="t-bad">أُغلقت تلقائياً بسبب كثرة الرسائل، افتحيها متى شئتِ.</p>' : ''}<button class="${rm.is_open ? 'd' : 'g'}" style="margin-bottom:8px" onclick="togRoom()">${rm.is_open ? '🔒 إغلاق الدردشة' : '🔓 فتح الدردشة للطالبات'}</button>
+<div class="row"><b>ما تسمحين به للطالبات:</b><button class="${rm.allow_links === true ? '' : 'g'}" onclick="togOpt('allow_links')">🔗 الروابط: ${rm.allow_links === true ? 'مسموحة ✓' : 'ممنوعة'}</button><button class="${rm.allow_images === true ? '' : 'g'}" onclick="togOpt('allow_images')">📷 الصور: ${rm.allow_images === true ? 'مسموحة ✓' : 'ممنوعة'}</button><button class="g" onclick="allMedia(false)">منع الكل</button><button class="g" onclick="allMedia(true)">سماح للكل</button></div>
 <div class="cb" id="cb">${msgsHtml(TM, true)}</div>
 ${repBar()}<div class="row"><input id="ci" placeholder="اكتبي رسالتك (يمكنك إرسال الروابط والصور)..." maxlength="300" style="flex:1" onkeydown="if(event.key==='Enter')tSend()"><label style="cursor:pointer;padding:8px 12px;border-radius:10px;background:var(--pr2);color:var(--pr)" title="إرفاق صورة">📷<input type="file" accept="image/*" hidden onchange="tImg(this)"></label><button onclick="tSend()">إرسال</button></div></div>`;
+}
+async function togOpt(k) {
+  const rm = D.rooms[cs] || {}, nv = !(rm[k] === true);
+  const r = await sb.from('chat_rooms').update({ [k]: nv }).eq('stage', cs);
+  if (r.error) return alert('تعذّر التغيير. تأكدي من تشغيل ملف 12_chat_media.sql في Supabase.');
+  await loadTeacherChat(); app();
+}
+async function allMedia(v) {
+  for (const s of [4, 5, 6]) { const r = await sb.from('chat_rooms').update({ allow_links: v, allow_images: v }).eq('stage', s); if (r.error) return alert('تعذّر التغيير. تأكدي من تشغيل ملف 12_chat_media.sql في Supabase.'); }
+  const r = await sb.from('chat_rooms').select('*'); if (!r.error) D.rooms = Object.fromEntries(r.data.map(x => [x.stage, x])); await loadTeacherChat(); app();
 }
 async function setStage(k) { cs = k; await loadTeacherChat(); app(); }
 async function setRoom(stage, open) {
@@ -1063,14 +1057,34 @@ ${r.ok.length ? `<button id="bka" style="width:100%">✔ رصد الدرجة ل�
     if (await saveRows(rows)) { o.remove(); toast((BK.mode === 'add' ? 'أُضيفت الدرجة لـ ' : 'رُصدت الدرجة لـ ') + rows.length + ' طالبة' + (skipped ? ' (تجاوزتُ ' + skipped + ' لديهن درجة)' : '') + (capped ? ' · ' + capped + ' وصلن للدرجة العظمى' : '') + ' ✓'); app(); }
   };
 }
+
+function qaOpen() {
+  const o = document.createElement('div');
+  o.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9;padding:16px';
+  const c0 = CL.includes(+fc) ? +fc : CL[0];
+  o.innerHTML = `<div class="card" style="max-width:420px;width:100%;margin:0"><h2 style="margin-top:0">➕ إضافة طالبة</h2>
+<input id="qan" placeholder="اسم الطالبة كاملًا" style="width:100%;margin-bottom:8px"><select id="qac" style="width:100%;margin-bottom:10px">${CL.map(c => `<option value="${c}" ${c === c0 ? 'selected' : ''}>${CN[c]}</option>`).join('')}</select>
+<p class="mu">يُعطى لها رقم تلقائي، وكلمة مرورها الأولى 1111.</p><div class="row"><button id="qaok">إضافة</button><button class="g" id="qano">إلغاء</button></div></div>`;
+  document.body.appendChild(o); $('qan').focus();
+  $('qano').onclick = () => o.remove();
+  $('qaok').onclick = async () => {
+    const name = $('qan').value.replace(/\s+/g, ' ').trim(), cls = +$('qac').value;
+    if (name.length < 3) return alert('اكتبي اسم الطالبة');
+    if (D.students.some(s => nrm(s.name).replace(/ /g, '') === nrm(name).replace(/ /g, ''))) return alert('هذه الطالبة موجودة مسبقًا');
+    const r = await sb.from('students').insert({ name, num: nextNum(), cls }).select('id,num,name,cls').single();
+    if (r.error) return alert('تعذّرت الإضافة، حاولي مرة أخرى');
+    o.remove(); D.students.push(r.data); D.students.sort((a, b) => a.cls - b.cls || a.num.localeCompare(b.num, undefined, { numeric: true }));
+    app(); toast('أُضيفت «' + name + '» إلى ' + CN[cls] + ' ✓');
+  };
+}
 function gradesTab() {
 
   const L = fs();
   return `<div class="card reg"><div class="rh"><span>﷽</span><h2>سجل المتابعة</h2><span>${clsLabel()}</span></div><div class="rb">${clsSel()}
-<p><button onclick="bulkOpen()">📥 رصد جماعي من قائمة أسماء</button> <a href="${PADLET}" target="_blank" rel="noopener" style="text-decoration:none"><button class="g">📌 فتح بادلت ↗</button></a></p><p class="mu">اكتبي الدرجة وتُحفظ تلقائياً. لتعبئة عمود كامل: اكتبي الدرجة في «للكل» ثم اضغطي ⬇ (أو اتركيها فارغة لنسخ درجة أول طالبة). الدرجة المكتوبة تُضاف إلى درجة كل طالبة (ولا تتجاوز درجة العمل)، ومن بلغت الدرجة العظمى تبقى كما هي. <label><input type="checkbox" ${fo ? 'checked' : ''} onchange="fo=this.checked"> استبدال بدل الإضافة</label></p>
+<p><button onclick="bulkOpen()">📥 رصد جماعي من قائمة أسماء</button> <button onclick="qaOpen()">➕ إضافة طالبة</button> <a href="${PADLET}" target="_blank" rel="noopener" style="text-decoration:none"><button class="g">📌 فتح بادلت ↗</button></a></p><p class="mu">اكتبي الدرجة وتُحفظ تلقائياً. لتعبئة عمود كامل: اكتبي الدرجة في «للكل» ثم اضغطي ⬇ (أو اتركيها فارغة لنسخ درجة أول طالبة). الدرجة المكتوبة تُضاف إلى درجة كل طالبة (ولا تتجاوز درجة العمل)، ومن بلغت الدرجة العظمى تبقى كما هي. <label><input type="checkbox" ${fo ? 'checked' : ''} onchange="fo=this.checked"> استبدال بدل الإضافة</label></p>
 <div class="sc"><table><tr><th>م</th><th>الطالبة</th>${D.works.map(w => `<th>${esc(w.title)}<br><span class="mu">من ${w.max_score}</span></th>`).join('')}</tr>
 <tr><td></td><td></td>${D.works.map(w => `<td><input class="gi" id="f_${w.id}" placeholder="للكل"> <button onclick="fillCol('${w.id}')">⬇</button> <button class="d" title="حذف درجات العمود" onclick="clearCol('${w.id}')">🗑</button> <button class="g" title="عبارات تعزيز تلقائية حسب الدرجة" onclick="autoNotes('${w.id}')">💬</button></td>`).join('')}</tr>
-${L.map((s, i) => `<tr><td>${i + 1}</td><td>${nmLink(s)} <span style="cursor:pointer" title="ملف الطالبة" onclick="showAch('${s.id}')">📂</span></td>${D.works.map(w => { const g = G(s.id, w.id); return `<td><input class="gi" type="number" min="0" max="${w.max_score}" step="0.5" value="${g.score ?? ''}" onchange="setG('${s.id}','${w.id}',this)"> <span onclick="noteDlg('${s.id}','${w.id}')" style="cursor:pointer" title="${esc(g.note || '')}">${g.note ? '📝' : '✏️'}</span></td>`; }).join('')}</tr>`).join('')}</table></div></div></div>`;
+${L.map((s, i) => `<tr><td>${i + 1}</td><td>${nmLink(s)} <span style="cursor:pointer" title="ملف الطالبة" onclick="showAch('${s.id}')">📂</span> <span style="cursor:pointer" title="حذف الطالبة" onclick="delS('${s.id}')">🗑</span></td>${D.works.map(w => { const g = G(s.id, w.id); return `<td><input class="gi" type="number" min="0" max="${w.max_score}" step="0.5" value="${g.score ?? ''}" onchange="setG('${s.id}','${w.id}',this)"> <span onclick="noteDlg('${s.id}','${w.id}')" style="cursor:pointer" title="${esc(g.note || '')}">${g.note ? '📝' : '✏️'}</span></td>`; }).join('')}</tr>`).join('')}</table></div></div></div>`;
 }
 async function saveRows(rows) {
   const r = await sb.from('grades').upsert(rows, { onConflict: 'student_id,work_id' });
@@ -1187,8 +1201,14 @@ async function showAch(id) {
     const c = document.createElement('div'); c.className = 'ai';
     c.innerHTML = '<img loading="lazy"><div class="mu"></div><button class="d">حذف</button>';
     const im = c.querySelector('img'); im.src = pub('achievements', a.image_path); im.onclick = () => zoom(im.src);
-    c.querySelector('.mu').textContent = (a.title || '') + (a.title ? ' · ' : '') + dt(a.created_at);
-    c.querySelector('button').onclick = () => dlg('حذف هذا الإنجاز؟', null, async () => {
+    c.querySelector('.mu').textContent = (a.title || '') + (a.title ? ' · ' : '') + dt(a.created_at) + (a.deleted_at ? ' · 🗑 حذفتها الطالبة' : '');
+    if (a.deleted_at) {
+      c.style.opacity = '.6';
+      const rb = document.createElement('button'); rb.textContent = '↩ استرجاع'; rb.style.marginInlineEnd = '6px';
+      rb.onclick = async () => { const u = await sb.from('achievements').update({ deleted_at: null }).eq('id', a.id); if (u.error) return alert('تعذّر الاسترجاع'); c.style.opacity = ''; c.querySelector('.mu').textContent = (a.title || '') + (a.title ? ' · ' : '') + dt(a.created_at); rb.remove(); };
+      c.insertBefore(rb, c.querySelector('button.d') || c.querySelector('button'));
+    }
+    c.querySelector('button.d').onclick = () => dlg('حذف هذا الإنجاز؟', null, async () => {
       await sb.from('achievements').delete().eq('id', a.id); await sb.storage.from('achievements').remove([a.image_path]); c.remove();
     });
     box.appendChild(c);
@@ -1196,13 +1216,59 @@ async function showAch(id) {
 }
 
 /* ---------- الطالبات ---------- */
+/* ---------- إضافة طالبات دفعة واحدة ---------- */
+let NB = { text: '', cls: 1, res: null, busy: false };
+const dig = s => String(s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+function nextNum() {
+  let m = 0; D.students.forEach(s => { const n = parseInt(dig(s.num), 10); if (n > m) m = n; });
+  const used = new Set(D.students.map(s => String(s.num))); let n = m + 1; while (used.has(String(n))) n++; return String(n);
+}
+function nbParse(text) {
+  const seen = new Set(), out = [];
+  String(text || '').split(/\r?\n/).forEach(l => {
+    const n = l.replace(/^[\s‎‏]*[\d٠-٩]+\s*[-.)٫:،]*\s*/, '').replace(/\s+/g, ' ').trim();
+    if (n.length < 3) return; const k = nrm(n).replace(/ /g, ''); if (seen.has(k)) return; seen.add(k); out.push(n);
+  });
+  return out;
+}
+function nbPreview() {
+  const t = $('nbt'), c = $('nbc'); if (t) NB.text = t.value; if (c) NB.cls = +c.value;
+  const ex = new Map(D.students.map(s => [nrm(s.name).replace(/ /g, ''), s]));
+  const two = new Map(D.students.map(s => [nrm(s.name).split(' ').slice(0, 2).join(' '), s]));
+  NB.res = nbParse(NB.text).map(n => { const d = ex.get(nrm(n).replace(/ /g, '')) || null; const w = !d ? two.get(nrm(n).split(' ').slice(0, 2).join(' ')) : null; return { name: n, dup: d, warn: w || null }; });
+  if (!NB.res.length) alert('اكتبي اسمًا واحدًا على الأقل (اسم في كل سطر)');
+  app();
+}
+function nbCard() {
+  const r = NB.res, nw = r ? r.filter(x => !x.dup).length : 0;
+  return `<div class="card"><h2>➕ إضافة طالبات دفعة واحدة</h2><p class="mu">اكتبي أو الصقي الأسماء، اسمًا في كل سطر (يُتجاهل الترقيم في بدايته). تُعطى كل طالبة رقمًا تلقائيًا، وكلمة مرورها الأولى 1111.</p>
+<div class="row"><b>الفصل:</b><select id="nbc" onchange="NB.cls=+this.value">${CL.map(c => `<option value="${c}" ${NB.cls === c ? 'selected' : ''}>${CN[c]}</option>`).join('')}</select></div>
+<textarea id="nbt" rows="6" style="width:100%" placeholder="مثال:&#10;نورة محمد عبدالله الحربي&#10;ريم أحمد سعيد القرشي" oninput="NB.text=this.value">${esc(NB.text)}</textarea>
+<div class="row"><button onclick="nbPreview()">👁 معاينة</button>${nw ? `<button onclick="nbAdd()">✅ إضافة ${nw} طالبة إلى ${CN[NB.cls]}</button>` : ''}${r ? '<button class="g" onclick="NB.res=null;app()">إلغاء المعاينة</button>' : ''}</div>
+${r && r.length ? `<div class="sc"><table><tr><th>م</th><th>الاسم</th><th>الحالة</th></tr>${r.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.name)}</td><td>${x.dup ? '<span class="t-bad">موجودة مسبقًا (' + esc(CN[x.dup.cls]) + ') — لن تُضاف</span>' : x.warn ? '<span class="t-wa">⚠ يشبه «' + esc(x.warn.name) + '» — ستُضاف، لكن اكتبي الاسم كاملًا عند الدخول</span>' : '<span class="t-ok">جديدة ✓</span>'}</td></tr>`).join('')}</table></div>` : ''}</div>`;
+}
+async function nbAdd() {
+  if (NB.busy) return; const L = (NB.res || []).filter(x => !x.dup); if (!L.length) return alert('لا توجد أسماء جديدة');
+  NB.busy = true;
+  const used = new Set(D.students.map(s => String(s.num))); let n = parseInt(nextNum(), 10);
+  const rows = L.map(x => { while (used.has(String(n))) n++; used.add(String(n)); return { name: x.name, num: String(n++), cls: NB.cls }; });
+  let added = 0;
+  for (let i = 0; i < rows.length; i += 50) {
+    const r = await sb.from('students').insert(rows.slice(i, i + 50)).select('id,num,name,cls');
+    if (r.error) { alert('تعذّرت إضافة بعض الأسماء. أُضيفت ' + added + ' من ' + rows.length + '. أعيدي المعاينة لمعرفة المتبقي.'); break; }
+    r.data.forEach(s => D.students.push(s)); added += r.data.length;
+  }
+  D.students.sort((a, b) => a.cls - b.cls || a.num.localeCompare(b.num, undefined, { numeric: true }));
+  NB.busy = false; if (added === rows.length) { NB.text = ''; NB.res = null; } else NB.res = null;
+  app(); if (added) toast('أُضيفت ' + added + ' طالبة إلى ' + CN[NB.cls] + ' ✓');
+}
 function studentsTab() {
-  return `<div class="card"><h2>الطالبات</h2>${clsSel()}<div class="row"><input id="ns" placeholder="اسم الطالبة"><input id="ni" placeholder="رقم الطالبة"><select id="nc">${CL.map(c => `<option value="${c}">${CN[c]}</option>`).join('')}</select><button onclick="addS()">إضافة</button></div>
+  return nbCard() + `<div class="card"><h2>الطالبات</h2>${clsSel()}<div class="row"><input id="ns" placeholder="اسم الطالبة"><input id="ni" placeholder="رقم الطالبة (اختياري)"><select id="nc">${CL.map(c => `<option value="${c}">${CN[c]}</option>`).join('')}</select><button onclick="addS()">إضافة</button></div>
 <div class="sc"><table><tr><th>م</th><th>الرقم</th><th>الاسم</th><th>الفصل</th><th></th></tr>${fs().map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.num)}</td><td>${nmLink(s)} <span style="cursor:pointer" title="ملف الطالبة" onclick="showAch('${s.id}')">📂</span></td><td>${CN[s.cls]}</td><td><button class="g" title="إعادة كلمة المرور إلى 1111" onclick="resetPw('${s.id}')">🔑 إعادة</button> <button class="d" onclick="delS('${s.id}')">حذف</button></td></tr>`).join('')}</table></div></div>`;
 }
 async function addS() {
-  const name = $('ns').value.trim(), num = $('ni').value.trim(), cls = +$('nc').value;
-  if (!name || !num) return alert('أدخلي اسماً ورقماً غير مكرر');
+  const name = $('ns').value.trim(), num = $('ni').value.trim() || nextNum(), cls = +$('nc').value;
+  if (!name) return alert('أدخلي اسم الطالبة');
   const r = await sb.from('students').insert({ name, num, cls }).select('id,num,name,cls').single();
   if (r.error) return alert('تعذّرت الإضافة، قد يكون الرقم مكرراً');
   D.students.push(r.data); D.students.sort((a, b) => a.cls - b.cls || a.num.localeCompare(b.num)); app();
@@ -1215,7 +1281,7 @@ function resetPw(id) {
   });
 }
 function delS(id) {
-  dlg('حذف الطالبة وكل درجاتها؟', null, async () => {
+  dlg('حذف «' + ((D.students.find(x => x.id === id) || {}).name || 'الطالبة') + '» وكل درجاتها ومنجزاتها نهائيًا؟', null, async () => {
     const r = await sb.from('students').delete().eq('id', id);
     if (r.error) return alert('تعذّر الحذف');
     D.students = D.students.filter(s => s.id !== id); Object.keys(GM).forEach(k => { if (k.startsWith(id + '|')) delete GM[k]; }); app();
@@ -1305,7 +1371,7 @@ function exp() {
 
 /* ---------- الإعلانات ---------- */
 function annTab() {
-  return `<div class="card"><h2>إعلان جديد</h2><div class="row"><input id="at" placeholder="نص الإعلان" style="flex:1"><button onclick="addA()">نشر</button></div>${D.ann.map(a => `<div class="an">${annBody(a.body, false)}<div class="mu">${dt(a.created_at)} <a style="cursor:pointer;color:var(--bad)" onclick="delA(${a.id})">حذف</a></div></div>`).join('') || '<p class="mu">لا توجد إعلانات</p>'}</div>`;
+  return `<div class="card"><h2>إعلان جديد</h2><div class="row"><input id="at" placeholder="نص الإعلان" style="flex:1"><button onclick="addA()">نشر</button></div>${D.ann.map(a => `<div class="an">${esc(a.body)}<div class="mu">${dt(a.created_at)} <a style="cursor:pointer;color:var(--bad)" onclick="delA(${a.id})">حذف</a></div></div>`).join('') || '<p class="mu">لا توجد إعلانات</p>'}</div>`;
 }
 async function addA() {
   const t = $('at').value.trim(); if (!t) return;
