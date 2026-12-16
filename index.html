@@ -203,6 +203,7 @@ let tm_ = roleGet();          // وضع دخول المعلمة
 let msg = '', booting = true, busy = false;
 let SV = null;            // بيانات الطالبة {home, chat, ach}
 let D = null, GM = {}, TM = [];   // بيانات المعلمة
+const APP_VER = '٢٠٢٦.١٢.١٦-ش';
 let tab = 'chat', fc = 'all', cs = 4, fo = false;
 
 /* ---------- نوافذ الحوار والتنبيه ---------- */
@@ -396,7 +397,7 @@ function loginV() {
 <div class="row"><input id="u" type="text" readonly onfocus="this.removeAttribute('readonly')" name="sname" placeholder="اسم الطالبة بالعربية" style="width:100%" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other"></div>
 <div class="row"><div class="eyew"><input id="pwS" type="text" readonly onfocus="this.removeAttribute('readonly')" name="spw" placeholder="كلمة المرور" onkeydown="if(event.key==='Enter')loginS()" style="width:100%;-webkit-text-security:disc;text-security:disc" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other"><button type="button" class="eyeb" tabindex="-1" aria-label="إظهار" onclick="eyeT('pwS',this)">${EYE_H}</button></div></div>
 <button onclick="loginS()" style="width:100%" ${busy ? 'disabled' : ''}>دخول</button><p class="t-bad">${esc(msg)}</p>
-<button class="g" onclick="tm_=true;roleSet(true);msg='';app()">👩‍🏫 دخول المعلمة</button>`}</div><p class="mu" style="text-align:center;font-size:.7rem;opacity:.6">إصدار ٢٠٢٦.١٢.١٦-ق</p>` + img;
+<button class="g" onclick="tm_=true;roleSet(true);msg='';app()">👩‍🏫 دخول المعلمة</button>`}</div><p class="mu" style="text-align:center;font-size:.7rem;opacity:.6">إصدار ${APP_VER}</p>` + img;
 }
 async function loginS() {
   const u = ($('u').value || '').trim(), p = ($('pwS').value || '').trim(); if (!u || busy) return;
@@ -769,7 +770,7 @@ function visitsTab() {
 function teacherV() {
   const T = [['chat', '💬 الدردشة'], ['grades', 'رصد الدرجات'], ['students', 'الطالبات'], ['works', 'الأعمال'], ['reports', 'التقارير'], ['board', '🏆 المتصدرات'], ['awards', '🎖️ الشهادات'], ['ann', 'الإعلانات'], ['visits', '📊 الزيارات']];
   return `<div class="top"><h1>لوحة المعلمة</h1><div>${TG} <button class="g" onclick="chpw()">تغيير كلمة المرور</button> <button class="g" onclick="out()">خروج</button></div></div>
-<div class="tabs">${T.map(t => `<button class="${tab === t[0] ? '' : 'g'}" onclick="goTab('${t[0]}')">${t[1]}</button>`).join('')}<a href="tests.html" target="_blank" rel="noopener" style="text-decoration:none"><button class="g" title="فتح صفحة الاختبارات">📝 الاختبارات ↗</button></a></div>${tabV()}`;
+<div class="tabs">${T.map(t => `<button class="${tab === t[0] ? '' : 'g'}" onclick="goTab('${t[0]}')">${t[1]}</button>${t[0] === 'grades' ? '<a href="tests.html" target="_blank" rel="noopener" style="text-decoration:none"><button class="g" title="فتح صفحة الاختبارات">📝 الاختبارات ↗</button></a>' : ''}`).join('')}</div>${tabV()}<p class="mu" style="text-align:center;font-size:.72rem;opacity:.7;margin-top:14px">إصدار ${APP_VER}</p>`;
 }
 async function goTab(t) { tab = t; if (t === 'chat') { await loadTeacherChat(); } if (t === 'awards') { await loadAwards(); } if (t === 'visits') { await loadVisits(); } app(); }
 function tabV() {
