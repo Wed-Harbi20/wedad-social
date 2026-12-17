@@ -203,7 +203,7 @@ let tm_ = roleGet();          // وضع دخول المعلمة
 let msg = '', booting = true, busy = false;
 let SV = null;            // بيانات الطالبة {home, chat, ach}
 let D = null, GM = {}, TM = [];   // بيانات المعلمة
-const APP_VER = '٢٠٢٦.١٢.١٦-ش';
+const APP_VER = '٢٠٢٦.١٢.١٧-ت';
 let tab = 'chat', fc = 'all', cs = 4, fo = false;
 
 /* ---------- نوافذ الحوار والتنبيه ---------- */
@@ -574,7 +574,7 @@ function padletCard() {
 function studentV() {
   const h = SV.home;
   const pr = h.done ? h.progress + '%' : '—';
-  return `<div class="top"><h1>${esc(greetS(h.name))} <span class="tag">${esc(CN[h.cls] || '')}</span></h1><div>${TG} <button class="g" onclick="chpwS()">🔑 كلمة المرور</button> <button class="g" onclick="out()">خروج</button></div></div>
+  return `<div class="top"><h1>${esc(greetS(h.name))} <span class="tag">${esc(CN[h.cls] || '')}</span></h1><div>${TG} <a href="test-grade${stageOf(h.cls)}.html" style="text-decoration:none"><button class="g">📝 الاختبارات</button></a> <button class="g" onclick="chpwS()">🔑 كلمة المرور</button> <button class="g" onclick="out()">خروج</button></div></div>
 <div class="stats"><div class="st" style="grid-column:1/-1"><span>نسبة تقدمك</span><b>${pr}</b><div style="height:10px;background:var(--bd);border-radius:99px;overflow:hidden;margin-top:6px"><div style="width:${h.done ? h.progress : 0}%;height:100%;background:var(--pr)"></div></div>${h.done ? '' : '<span>لم تُرصد أعمال بعد</span>'}</div><div class="stx"><b>${h.done}</b><span>أعمال مصحّحة</span></div><div class="st"><b>${h.left}</b><span>متبقية</span></div></div>
 ${badgesHtml(h.works)}
 ${gradCard()}
