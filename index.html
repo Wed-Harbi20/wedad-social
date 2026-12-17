@@ -167,6 +167,7 @@ body{overflow-x:hidden}.card{background:rgba(255,253,247,.96)}
 })();
 </script><div id="bg"></div><div class="w" id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="tests-config.js?v=20261215m"></script>
 <script>
 /* ============================================================
    منصة مادة الدراسات الاجتماعية - الواجهة (متصلة بـ Supabase)
@@ -203,7 +204,7 @@ let tm_ = roleGet();          // وضع دخول المعلمة
 let msg = '', booting = true, busy = false;
 let SV = null;            // بيانات الطالبة {home, chat, ach}
 let D = null, GM = {}, TM = [];   // بيانات المعلمة
-const APP_VER = '٢٠٢٦.١٢.١٧-ت';
+const APP_VER = '٢٠٢٦.١٢.١٧-خ';
 let tab = 'chat', fc = 'all', cs = 4, fo = false;
 
 /* ---------- نوافذ الحوار والتنبيه ---------- */
@@ -478,6 +479,7 @@ async function loadStudent() {
     sb.rpc('awards_list', { p_token: me.token }),
     sb.rpc('leaderboard', { p_token: me.token })]);
   if (h.error || !h.data || h.data.error) { localStorage.removeItem('stu'); return false; }
+  try { await loadQuizS(); } catch (e) { QZ = { done: [], rem: [] }; }
   SV = { home: h.data, chat: (c.data && !c.data.error) ? c.data : null, ach: (a.data && !a.data.error) ? a.data : [], awards: (aw && Array.isArray(aw.data)) ? aw.data : [], lb: (lb && lb.data && !lb.data.error) ? lb.data : null };
   return true;
 }
@@ -571,18 +573,34 @@ const PADLET = 'https://padlet.com/doodym_n_k/padlet-s0253r8d0cpridgoj77e';
 function padletCard() {
   return `<div class="card"><h2>📌 لوحة بادلت لرفع أعمالك</h2><p class="mu">ارفعي هنا ملخصك أو حلّ ورقة العمل، وسترصد معلمتك درجة المشاركة وأوراق العمل لمن رفعت.</p><a href="${PADLET}" target="_blank" rel="noopener" style="text-decoration:none"><button style="width:100%">فتح لوحة بادلت ↗</button></a></div>`;
 }
+/* ---------- الاختبارات الإلكترونية (صفحة الطالبة) ---------- */
+let QZ = { done: [], rem: [] };
+async function loadQuizS() {
+  const [d, r] = await Promise.all([sb.rpc('quiz_status', { p_sid: String(me.sid) }), sb.rpc('get_remedial', { p_sid: String(me.sid) })]);
+  QZ = { done: (d && Array.isArray(d.data)) ? d.data : [], rem: (r && Array.isArray(r.data)) ? r.data : [] };
+}
+function testsCardS() {
+  const C = window.TESTS_CONFIG; if (!C || !me || me.t) return '';
+  const L = C.quizzes.filter(q => QZ.done.some(x => x.quiz_id === q.id && (x.can_take || x.submitted)));
+  const R = QZ.rem.filter(x => x.status === 'sent');
+  if (!L.length && !R.length) return '';
+  return `<div class="card"><h2>📝 اختباراتي</h2>${L.map(q => { const d = QZ.done.find(x => x.quiz_id === q.id);
+    return `<div class="an" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><b>${esc(q.title)}</b>${d.can_take ? `<div class="mu">⏱ ${d.duration_min} دقيقة${d.until ? ' · متاح حتى ' + new Date(d.until).toLocaleString('ar-SA', { weekday: 'long', hour: 'numeric', minute: '2-digit' }) : ''}</div>` : ''}</div>${d.can_take ? `<a href="${esc(q.file)}" style="text-decoration:none"><button>ابدئي الاختبار ✏️</button></a>` : d.published ? `<span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="tag t-ok">رُصدت درجتك ✔</span><a href="${esc(q.file)}" style="text-decoration:none"><button>📄 اعرضي ورقتي</button></a></span>` : `<span class="tag t-wa">سُلّم ✔ بانتظار اعتماد المعلمة</span>`}</div>`; }).join('')}
+${R.map(x => `<div class="an" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border:2px dashed var(--pr)"><div><b>🌱 ورقة عمل علاجية: ${esc(((window.TESTS_CONFIG.quizzes.find(q => q.id === x.quiz_id) || {}).title) || x.quiz_title || '')}</b><div class="mu">جمعت لكِ معلمتك المهارات التي تحتاجين إلى تقويتها، وحلّها يُحسّن درجة اختبارك ✨</div></div><a href="remedial.html?q=${encodeURIComponent(x.quiz_id)}" style="text-decoration:none"><button>حلّي ورقة العمل ✏️</button></a></div>`).join('')}</div>`;
+}
 function studentV() {
   const h = SV.home;
   const pr = h.done ? h.progress + '%' : '—';
-  return `<div class="top"><h1>${esc(greetS(h.name))} <span class="tag">${esc(CN[h.cls] || '')}</span></h1><div>${TG} <a href="test-grade${stageOf(h.cls)}.html" style="text-decoration:none"><button class="g">📝 الاختبارات</button></a> <button class="g" onclick="chpwS()">🔑 كلمة المرور</button> <button class="g" onclick="out()">خروج</button></div></div>
+  return `<div class="top"><h1>${esc(greetS(h.name))} <span class="tag">${esc(CN[h.cls] || '')}</span></h1><div>${TG} <button class="g" onclick="chpwS()">🔑 كلمة المرور</button> <button class="g" onclick="out()">خروج</button></div></div>
 <div class="stats"><div class="st" style="grid-column:1/-1"><span>نسبة تقدمك</span><b>${pr}</b><div style="height:10px;background:var(--bd);border-radius:99px;overflow:hidden;margin-top:6px"><div style="width:${h.done ? h.progress : 0}%;height:100%;background:var(--pr)"></div></div>${h.done ? '' : '<span>لم تُرصد أعمال بعد</span>'}</div><div class="stx"><b>${h.done}</b><span>أعمال مصحّحة</span></div><div class="st"><b>${h.left}</b><span>متبقية</span></div></div>
+${testsCardS()}
 ${badgesHtml(h.works)}
 ${gradCard()}
 ${padletCard()}
 ${boardCard()}
 ${awardsCard()}
 ${chatBoxS()}
-<div class="card"><h2>إعلانات</h2>${h.announcements.map(a => `<div class="an">${esc(a.body)}<div class="mu">${dt(a.at)}</div></div>`).join('') || '<p class="mu">لا توجد إعلانات</p>'}</div>
+<div class="card"><h2>إعلانات</h2>${h.announcements.filter(a => annFor(a.body, h.cls)).map(a => `<div class="an">${annBody(a.body, true)}<div class="mu">${dt(a.at)}</div></div>`).join('') || '<p class="mu">لا توجد إعلانات</p>'}</div>
 <div class="card reg"><div class="rh"><span>﷽</span><h2>سجل متابعتي</h2><span>${esc(CN[h.cls] || '')}</span></div><div class="rb"><div class="sc"><table><tr><th>العمل</th><th>الدرجة</th><th>الحالة</th><th>ملاحظة المعلمة</th></tr>
 ${h.works.map(w => `<tr><td>${esc(w.title)}</td><td>${w.max}</td><td class="${w.rating ? rcls(w.rating) : ''}">${w.rating ? esc(w.rating) : ''}</td><td>${esc(w.note || '')}</td></tr>`).join('')}</table></div></div></div>
 <div class="card"><h2>🏆 إنجازاتي</h2><p class="mu">اختاري نوع العمل ثم ارفعي صورته (الصور فقط) لتُرصد لكِ الدرجات تلقائيًا.</p><div class="row"><select id="ak" style="min-width:130px"><option value="">نوع العمل…</option><option value="ws">📄 ورقة عمل</option><option value="pt">🎯 مهمة أدائية</option></select><input id="at2" placeholder="عنوان العمل (اختياري)" maxlength="60" style="flex:1"><label style="cursor:pointer;padding:8px 14px;border-radius:10px;background:var(--pr);color:#fff">⬆ رفع صورة<input type="file" accept="image/*" multiple hidden onchange="addAch(this)"></label></div>
@@ -914,6 +932,17 @@ function delAward(id) {
 
 /* ---------- لوحة المتصدرات ---------- */
 const stageOf = c => +c <= 2 ? 4 : +c <= 5 ? 5 : 6;
+// إعلانات خاصة بصف: استبيان قياس الأثر [[impact:رقم:الصف]] · ملخص للمراجعة [[sum:الملف:الصف]]
+const IMPACT_RE = /\[\[impact:(\d+):(\d)\]\]/, SUM_RE = /\[\[sum:([^:\]]+):(\d)\]\]/;
+function annFor(body, cls) { const m = String(body).match(IMPACT_RE) || String(body).match(SUM_RE); return !m || +m[2] === stageOf(cls); }
+function annBody(body, student) {
+  const b = String(body), m = b.match(IMPACT_RE), sm = b.match(SUM_RE);
+  const txt = esc(b.replace(IMPACT_RE, '').replace(SUM_RE, '').trim()).replace(/\n/g, '<br>');
+  const btn = (href, label) => `<div style="margin-top:10px"><a href="${href}" target="_blank" rel="noopener" style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font-weight:800;padding:10px 20px;border-radius:14px;text-decoration:none">${label}</a></div>`;
+  if (m) return txt + (student ? btn('survey.html?id=' + m[1], '📊 ابدئي الاستبيان') : `<div class="mu" style="margin-top:4px">📊 استبيان قياس أثر (يظهر لطالبات الصف المعني فقط)</div>`);
+  if (sm) return txt + (student ? btn(encodeURI(sm[1]), '📚 افتحي الملخص') : `<div class="mu" style="margin-top:4px">📚 ملخص للمراجعة (يظهر لطالبات الصف ${sm[2] == 4 ? 'الرابع' : sm[2] == 5 ? 'الخامس' : 'السادس'} فقط)</div>`);
+  return txt;
+}
 const MEDAL = r => r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : '';
 const fmtN = n => { n = Math.round((+n || 0) * 10) / 10; return String(n); };
 function lbRow(rk, nm, pts, mx, me) {
@@ -1372,7 +1401,7 @@ function exp() {
 
 /* ---------- الإعلانات ---------- */
 function annTab() {
-  return `<div class="card"><h2>إعلان جديد</h2><div class="row"><input id="at" placeholder="نص الإعلان" style="flex:1"><button onclick="addA()">نشر</button></div>${D.ann.map(a => `<div class="an">${esc(a.body)}<div class="mu">${dt(a.created_at)} <a style="cursor:pointer;color:var(--bad)" onclick="delA(${a.id})">حذف</a></div></div>`).join('') || '<p class="mu">لا توجد إعلانات</p>'}</div>`;
+  return `<div class="card"><h2>إعلان جديد</h2><div class="row"><input id="at" placeholder="نص الإعلان" style="flex:1"><button onclick="addA()">نشر</button></div>${D.ann.map(a => `<div class="an">${annBody(a.body, false)}<div class="mu">${dt(a.created_at)} <a style="cursor:pointer;color:var(--bad)" onclick="delA(${a.id})">حذف</a></div></div>`).join('') || '<p class="mu">لا توجد إعلانات</p>'}</div>`;
 }
 async function addA() {
   const t = $('at').value.trim(); if (!t) return;
