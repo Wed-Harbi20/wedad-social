@@ -204,7 +204,7 @@ let tm_ = roleGet();          // وضع دخول المعلمة
 let msg = '', booting = true, busy = false;
 let SV = null;            // بيانات الطالبة {home, chat, ach}
 let D = null, GM = {}, TM = [];   // بيانات المعلمة
-const APP_VER = '٢٠٢٦.١٢.١٧-د';
+const APP_VER = '٢٠٢٦.١٢.١٧-ذ';
 let tab = 'chat', fc = 'all', cs = 4, fo = false;
 
 /* ---------- نوافذ الحوار والتنبيه ---------- */
@@ -1108,11 +1108,20 @@ function qaOpen() {
     app(); toast('أُضيفت «' + name + '» إلى ' + CN[cls] + ' ✓');
   };
 }
+function exportGrades() {
+  const L = fs(), W = D.works, q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const rows = [['الفصل', 'م', 'الاسم'].concat(W.map(w => w.title + ' (من ' + w.max_score + ')'))];
+  L.forEach(s => rows.push([CN[s.cls] || s.cls, s.num, s.name].concat(W.map(w => { const g = G(s.id, w.id).score; return g == null ? '' : g; }))));
+  const csv = '\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'درجات-' + clsLabel() + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+  toast('✔ نُزّل ملف الدرجات (' + L.length + ' طالبة)');
+}
 function gradesTab() {
 
   const L = fs();
   return `<div class="card reg"><div class="rh"><span>﷽</span><h2>سجل المتابعة</h2><span>${clsLabel()}</span></div><div class="rb">${clsSel()}
-<p><button onclick="bulkOpen()">📥 رصد جماعي من قائمة أسماء</button> <button onclick="qaOpen()">➕ إضافة طالبة</button> <a href="${PADLET}" target="_blank" rel="noopener" style="text-decoration:none"><button class="g">📌 فتح بادلت ↗</button></a></p><p class="mu">اكتبي الدرجات ثم اضغطي «💾 حفظ الدرجات» عند الانتهاء من الفصل (إن غادرتِ قبل الحفظ سأسألكِ). لتعبئة عمود كامل: اكتبي الدرجة في «للكل» ثم اضغطي ⬇ (أو اتركيها فارغة لنسخ درجة أول طالبة). الدرجة المكتوبة تُضاف إلى درجة كل طالبة (ولا تتجاوز درجة العمل)، ومن بلغت الدرجة العظمى تبقى كما هي. <label><input type="checkbox" ${fo ? 'checked' : ''} onchange="fo=this.checked"> استبدال بدل الإضافة</label></p>
+<p><button onclick="bulkOpen()">📥 رصد جماعي من قائمة أسماء</button> <button onclick="qaOpen()">➕ إضافة طالبة</button> <button class="g" onclick="exportGrades()">⬇ تصدير الدرجات (Excel)</button> <a href="${PADLET}" target="_blank" rel="noopener" style="text-decoration:none"><button class="g">📌 فتح بادلت ↗</button></a></p><p class="mu">اكتبي الدرجات ثم اضغطي «💾 حفظ الدرجات» عند الانتهاء من الفصل (إن غادرتِ قبل الحفظ سأسألكِ). لتعبئة عمود كامل: اكتبي الدرجة في «للكل» ثم اضغطي ⬇ (أو اتركيها فارغة لنسخ درجة أول طالبة). الدرجة المكتوبة تُضاف إلى درجة كل طالبة (ولا تتجاوز درجة العمل)، ومن بلغت الدرجة العظمى تبقى كما هي. <label><input type="checkbox" ${fo ? 'checked' : ''} onchange="fo=this.checked"> استبدال بدل الإضافة</label></p>
 <div class="sc"><table><tr><th>م</th><th>الطالبة</th>${D.works.map(w => `<th>${esc(w.title)}<br><span class="mu">من ${w.max_score}</span></th>`).join('')}</tr>
 <tr><td></td><td></td>${D.works.map(w => `<td><input class="gi" id="f_${w.id}" placeholder="للكل"> <button onclick="fillCol('${w.id}')">⬇</button> <button class="d" title="حذف درجات العمود" onclick="clearCol('${w.id}')">🗑</button> <button class="g" title="عبارات تعزيز تلقائية حسب الدرجة" onclick="autoNotes('${w.id}')">💬</button></td>`).join('')}</tr>
 ${L.map((s, i) => `<tr><td>${i + 1}</td><td>${nmLink(s)} <span style="cursor:pointer" title="ملف الطالبة" onclick="showAch('${s.id}')">📂</span> <span style="cursor:pointer" title="حذف الطالبة" onclick="delS('${s.id}')">🗑</span></td>${D.works.map(w => { const g = G(s.id, w.id); return `<td><input class="gi" type="number" min="0" max="${w.max_score}" step="0.5" value="${PEND[s.id + '|' + w.id] ? (PEND[s.id + '|' + w.id].score ?? '') : (g.score ?? '')}" ${PEND[s.id + '|' + w.id] ? 'style="background:#fff3c4"' : ''} onchange="setG('${s.id}','${w.id}',this)"> <span onclick="noteDlg('${s.id}','${w.id}')" style="cursor:pointer" title="${esc(g.note || '')}">${g.note ? '📝' : '✏️'}</span></td>`; }).join('')}</tr>`).join('')}</table></div></div></div>`;
