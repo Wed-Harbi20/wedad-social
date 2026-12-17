@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="20261217170000">
+<meta name="build" content="20261217165000">
 <title>كشوف رصد درجات الدراسات الاجتماعية – الفترة الثانية</title>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
@@ -26,7 +26,7 @@ td.n{text-align:right}
   <div class="card">
     <h1>📋 كشوف رصد درجات الدراسات الاجتماعية – الفترة الثانية</h1>
     <div>تُؤخذ أسماء الطالبات من المنصة (لوحة التعزيز)، لكل فصل جدول مستقل في صفحة مستقلة:
-      <b>م</b> · <b>اسم الطالبة</b> · <b>التقويمات التحريرية (٦٠)</b> · <b>المهام الأدائية والمشاركة والتفاعل (٤٠)</b></div>
+      <b>م</b> · <b>اسم الطالبة</b> · <b>التقويمات التحريرية (٦٠)</b> · <b>المهام الأدائية والمشاركة والتفاعل (٤٠)</b> · <b>المجموع (١٠٠)</b></div>
     <div class="chk" id="chk"></div>
     <button id="dl" onclick="download()" disabled>⬇️ تحميل ملف وورد</button>
     <button class="g" onclick="location.href='tests.html'">↩ صفحة الاختبارات</button>
@@ -63,7 +63,7 @@ async function init(){
 }
 const picked=()=>[...document.querySelectorAll("#chk input:checked")].map(i=>+i.value);
 function prev(){
-  $("prev").innerHTML=picked().map(c=>`<div class="card"><h2>${title(c)}</h2><table><tr><th style="width:44px">م</th><th>اسم الطالبة</th><th>التقويمات التحريرية<br>(٦٠)</th><th>المهام الأدائية والمشاركة والتفاعل<br>(٤٠)</th></tr>${S[c].map((n,i)=>`<tr><td>${AR(i+1)}</td><td class="n">${esc(n)}</td><td></td><td></td></tr>`).join("")}</table></div>`).join("");
+  $("prev").innerHTML=picked().map(c=>`<div class="card"><h2>${title(c)}</h2><table><tr><th style="width:44px">م</th><th>اسم الطالبة</th><th>التقويمات التحريرية<br>(٦٠)</th><th>المهام الأدائية والمشاركة والتفاعل<br>(٤٠)</th><th>المجموع<br>(١٠٠)</th></tr>${S[c].map((n,i)=>`<tr><td>${AR(i+1)}</td><td class="n">${esc(n)}</td><td></td><td></td><td></td></tr>`).join("")}</table></div>`).join("");
 }
 
 /* ===== إنشاء ملف وورد (docx) داخل المتصفح ===== */
@@ -71,11 +71,11 @@ const xe=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt
 const FONT='<w:rFonts w:ascii="Sakkal Majalla" w:hAnsi="Sakkal Majalla" w:cs="Sakkal Majalla"/>';
 function run(t,o={}){return `<w:r><w:rPr>${FONT}${o.b?"<w:b/><w:bCs/>":""}${o.color?`<w:color w:val="${o.color}"/>`:""}<w:sz w:val="${o.sz||28}"/><w:szCs w:val="${o.sz||28}"/><w:rtl/></w:rPr><w:t xml:space="preserve">${xe(t)}</w:t></w:r>`;}
 function para(t,o={}){return `<w:p><w:pPr><w:bidi/><w:jc w:val="${o.jc||"center"}"/><w:spacing w:before="0" w:after="${o.after??0}"/>${o.pb?'<w:pageBreakBefore/>':""}</w:pPr>${t?run(t,o):""}</w:p>`;}
-function cell(t,w,o={}){return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/><w:vAlign w:val="center"/>${o.fill?`<w:shd w:val="clear" w:color="auto" w:fill="${o.fill}"/>`:""}</w:tcPr>${para(t,{jc:o.jc||"center",b:o.b,sz:o.sz||26,color:o.color})}</w:tc>`;}
+function cell(t,w,o={}){return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/><w:vAlign w:val="center"/>${o.fill?`<w:shd w:val="clear" w:color="auto" w:fill="${o.fill}"/>`:""}</w:tcPr>${String(t).split("\n").map(x=>para(x,{jc:o.jc||"center",b:o.b,sz:o.sz||26,color:o.color})).join("")}</w:tc>`;}
 function table(c){
-  const W=[700,4300,2100,2800],B='w:val="single" w:sz="8" w:space="0" w:color="555555"';
-  const hdr=`<w:tr><w:trPr><w:tblHeader/><w:trHeight w:val="700"/></w:trPr>${cell("م",W[0],{b:1,fill:"1D6F78",color:"FFFFFF"})}${cell("اسم الطالبة",W[1],{b:1,fill:"1D6F78",color:"FFFFFF"})}${cell("التقويمات التحريرية (٦٠)",W[2],{b:1,fill:"1D6F78",color:"FFFFFF"})}${cell("المهام الأدائية والمشاركة والتفاعل (٤٠)",W[3],{b:1,fill:"1D6F78",color:"FFFFFF"})}</w:tr>`;
-  const rows=S[c].map((n,i)=>`<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="440"/></w:trPr>${cell(AR(i+1),W[0],{fill:i%2?"F5EFE3":"FFFFFF"})}${cell(n,W[1],{jc:"right",fill:i%2?"F5EFE3":"FFFFFF"})}${cell("",W[2],{fill:i%2?"F5EFE3":"FFFFFF"})}${cell("",W[3],{fill:i%2?"F5EFE3":"FFFFFF"})}</w:tr>`).join("");
+  const W=[650,3750,1900,2350,1250],B='w:val="single" w:sz="8" w:space="0" w:color="555555"';
+  const hdr=`<w:tr><w:trPr><w:tblHeader/><w:trHeight w:val="700"/></w:trPr>${cell("م",W[0],{b:1,fill:"1D6F78",color:"FFFFFF"})}${cell("اسم الطالبة",W[1],{b:1,fill:"1D6F78",color:"FFFFFF"})}${cell("التقويمات التحريرية\n(٦٠)",W[2],{b:1,fill:"1D6F78",color:"FFFFFF"})}${cell("المهام الأدائية والمشاركة والتفاعل\n(٤٠)",W[3],{b:1,fill:"1D6F78",color:"FFFFFF"})}${cell("المجموع\n(١٠٠)",W[4],{b:1,fill:"1D6F78",color:"FFFFFF"})}</w:tr>`;
+  const rows=S[c].map((n,i)=>`<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="440"/></w:trPr>${cell(AR(i+1),W[0],{fill:i%2?"F5EFE3":"FFFFFF"})}${cell(n,W[1],{jc:"right",fill:i%2?"F5EFE3":"FFFFFF"})}${cell("",W[2],{fill:i%2?"F5EFE3":"FFFFFF"})}${cell("",W[3],{fill:i%2?"F5EFE3":"FFFFFF"})}${cell("",W[4],{fill:i%2?"F5EFE3":"FFFFFF"})}</w:tr>`).join("");
   return `<w:tbl><w:tblPr><w:bidiVisual/><w:tblW w:w="9900" w:type="dxa"/><w:jc w:val="center"/><w:tblBorders><w:top ${B}/><w:left ${B}/><w:bottom ${B}/><w:right ${B}/><w:insideH ${B}/><w:insideV ${B}/></w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${W.map(w=>`<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>${hdr}${rows}</w:tbl>`;
 }
 function docXml(cs){
