@@ -204,7 +204,7 @@ let tm_ = roleGet();          // وضع دخول المعلمة
 let msg = '', booting = true, busy = false;
 let SV = null;            // بيانات الطالبة {home, chat, ach}
 let D = null, GM = {}, TM = [];   // بيانات المعلمة
-const APP_VER = '٢٠٢٦.١٢.١٧-خ';
+const APP_VER = '٢٠٢٦.١٢.١٧-د';
 let tab = 'chat', fc = 'all', cs = 4, fo = false;
 
 /* ---------- نوافذ الحوار والتنبيه ---------- */
@@ -736,7 +736,7 @@ async function loadTeacherChat() {
 }
 const G = (s, w) => GM[s + '|' + w] || {};
 const fs = () => fc === 'all' ? D.students : D.students.filter(s => String(s.cls) === String(fc));
-const clsSel = () => `<div class="row"><b>الفصل:</b><select onchange="fc=this.value;app()"><option value="all">الكل</option>${CL.map(c => `<option value="${c}" ${String(fc) === String(c) ? 'selected' : ''}>${CN[c]}</option>`).join('')}</select></div>`;
+const clsSel = () => `<div class="row"><b>الفصل:</b><select onchange="const v=this.value;guard(()=>{fc=v;app()})"><option value="all">الكل</option>${CL.map(c => `<option value="${c}" ${String(fc) === String(c) ? 'selected' : ''}>${CN[c]}</option>`).join('')}</select></div>`;
 const clsLabel = () => fc === 'all' ? 'جميع الفصول' : CN[fc];
 function sum(sid) {
   let sc = 0, mx = 0, wn = 0, wd = 0, done = 0;
@@ -790,7 +790,8 @@ function teacherV() {
   return `<div class="top"><h1>لوحة المعلمة</h1><div>${TG} <button class="g" onclick="chpw()">تغيير كلمة المرور</button> <button class="g" onclick="out()">خروج</button></div></div>
 <div class="tabs">${T.map(t => `<button class="${tab === t[0] ? '' : 'g'}" onclick="goTab('${t[0]}')">${t[1]}</button>${t[0] === 'grades' ? '<a href="tests.html" target="_blank" rel="noopener" style="text-decoration:none"><button class="g" title="فتح صفحة الاختبارات">📝 الاختبارات ↗</button></a>' : ''}`).join('')}</div>${tabV()}<p class="mu" style="text-align:center;font-size:.72rem;opacity:.7;margin-top:14px">إصدار ${APP_VER}</p>`;
 }
-async function goTab(t) { tab = t; if (t === 'chat') { await loadTeacherChat(); } if (t === 'awards') { await loadAwards(); } if (t === 'visits') { await loadVisits(); } app(); }
+function goTab(t) { guard(() => goTab2(t)); }
+async function goTab2(t) { tab = t; if (t === 'chat') { await loadTeacherChat(); } if (t === 'awards') { await loadAwards(); } if (t === 'visits') { await loadVisits(); } app(); }
 function tabV() {
   if (tab === 'chat') return chatTab();
   if (tab === 'grades') return gradesTab();
@@ -1111,10 +1112,10 @@ function gradesTab() {
 
   const L = fs();
   return `<div class="card reg"><div class="rh"><span>﷽</span><h2>سجل المتابعة</h2><span>${clsLabel()}</span></div><div class="rb">${clsSel()}
-<p><button onclick="bulkOpen()">📥 رصد جماعي من قائمة أسماء</button> <button onclick="qaOpen()">➕ إضافة طالبة</button> <a href="${PADLET}" target="_blank" rel="noopener" style="text-decoration:none"><button class="g">📌 فتح بادلت ↗</button></a></p><p class="mu">اكتبي الدرجة وتُحفظ تلقائياً. لتعبئة عمود كامل: اكتبي الدرجة في «للكل» ثم اضغطي ⬇ (أو اتركيها فارغة لنسخ درجة أول طالبة). الدرجة المكتوبة تُضاف إلى درجة كل طالبة (ولا تتجاوز درجة العمل)، ومن بلغت الدرجة العظمى تبقى كما هي. <label><input type="checkbox" ${fo ? 'checked' : ''} onchange="fo=this.checked"> استبدال بدل الإضافة</label></p>
+<p><button onclick="bulkOpen()">📥 رصد جماعي من قائمة أسماء</button> <button onclick="qaOpen()">➕ إضافة طالبة</button> <a href="${PADLET}" target="_blank" rel="noopener" style="text-decoration:none"><button class="g">📌 فتح بادلت ↗</button></a></p><p class="mu">اكتبي الدرجات ثم اضغطي «💾 حفظ الدرجات» عند الانتهاء من الفصل (إن غادرتِ قبل الحفظ سأسألكِ). لتعبئة عمود كامل: اكتبي الدرجة في «للكل» ثم اضغطي ⬇ (أو اتركيها فارغة لنسخ درجة أول طالبة). الدرجة المكتوبة تُضاف إلى درجة كل طالبة (ولا تتجاوز درجة العمل)، ومن بلغت الدرجة العظمى تبقى كما هي. <label><input type="checkbox" ${fo ? 'checked' : ''} onchange="fo=this.checked"> استبدال بدل الإضافة</label></p>
 <div class="sc"><table><tr><th>م</th><th>الطالبة</th>${D.works.map(w => `<th>${esc(w.title)}<br><span class="mu">من ${w.max_score}</span></th>`).join('')}</tr>
 <tr><td></td><td></td>${D.works.map(w => `<td><input class="gi" id="f_${w.id}" placeholder="للكل"> <button onclick="fillCol('${w.id}')">⬇</button> <button class="d" title="حذف درجات العمود" onclick="clearCol('${w.id}')">🗑</button> <button class="g" title="عبارات تعزيز تلقائية حسب الدرجة" onclick="autoNotes('${w.id}')">💬</button></td>`).join('')}</tr>
-${L.map((s, i) => `<tr><td>${i + 1}</td><td>${nmLink(s)} <span style="cursor:pointer" title="ملف الطالبة" onclick="showAch('${s.id}')">📂</span> <span style="cursor:pointer" title="حذف الطالبة" onclick="delS('${s.id}')">🗑</span></td>${D.works.map(w => { const g = G(s.id, w.id); return `<td><input class="gi" type="number" min="0" max="${w.max_score}" step="0.5" value="${g.score ?? ''}" onchange="setG('${s.id}','${w.id}',this)"> <span onclick="noteDlg('${s.id}','${w.id}')" style="cursor:pointer" title="${esc(g.note || '')}">${g.note ? '📝' : '✏️'}</span></td>`; }).join('')}</tr>`).join('')}</table></div></div></div>`;
+${L.map((s, i) => `<tr><td>${i + 1}</td><td>${nmLink(s)} <span style="cursor:pointer" title="ملف الطالبة" onclick="showAch('${s.id}')">📂</span> <span style="cursor:pointer" title="حذف الطالبة" onclick="delS('${s.id}')">🗑</span></td>${D.works.map(w => { const g = G(s.id, w.id); return `<td><input class="gi" type="number" min="0" max="${w.max_score}" step="0.5" value="${PEND[s.id + '|' + w.id] ? (PEND[s.id + '|' + w.id].score ?? '') : (g.score ?? '')}" ${PEND[s.id + '|' + w.id] ? 'style="background:#fff3c4"' : ''} onchange="setG('${s.id}','${w.id}',this)"> <span onclick="noteDlg('${s.id}','${w.id}')" style="cursor:pointer" title="${esc(g.note || '')}">${g.note ? '📝' : '✏️'}</span></td>`; }).join('')}</tr>`).join('')}</table></div></div></div>`;
 }
 async function saveRows(rows) {
   const r = await sb.from('grades').upsert(rows, { onConflict: 'student_id,work_id' });
@@ -1130,14 +1131,46 @@ function autoNoteFor(sid, wid, score, max) {
   return a[h % a.length];
 }
 function noteIsAuto(sid, wid) { const n = G(sid, wid).note; return !n || ALLPH.has(n); }
-async function setG(sid, wid, el) {
+/* ---- الرصد المؤجَّل: تُجمَع الدرجات ولا تُحفظ إلا بزر «حفظ» أو عند تأكيد المغادرة ---- */
+const PEND = {};
+const pendN = () => Object.keys(PEND).length;
+function pendBar() {
+  let b = $('pbar'); const n = pendN();
+  if (!n) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('div'); b.id = 'pbar'; b.style.cssText = 'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:8;background:#fff8e1;border:2px solid #e0b43c;border-radius:16px;padding:10px 16px;box-shadow:0 8px 24px #0003;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:94vw'; document.body.appendChild(b); }
+  b.innerHTML = '<b>✏️ ' + n + ' درجة لم تُحفظ بعد</b><button onclick="savePend()">💾 حفظ الدرجات</button><button class="g" onclick="discardPend()">تجاهل</button>';
+}
+function setG(sid, wid, el) {
   const W = D.works.find(x => x.id === wid); let v = el.value;
   const score = v === '' ? null : Math.max(0, Math.min(+W.max_score, +v));
   if (score !== null) el.value = score;
-  const row = { student_id: sid, work_id: wid, score };
-  if (noteIsAuto(sid, wid)) row.note = autoNoteFor(sid, wid, score, +W.max_score);
-  if (await saveRows([row])) { toast('تم الحفظ ✓'); app(); }
+  const cur = G(sid, wid).score, k = sid + '|' + wid;
+  if ((cur ?? null) === score) delete PEND[k]; else PEND[k] = { sid, wid, score };
+  el.style.background = PEND[k] ? '#fff3c4' : ''; pendBar();
 }
+async function savePend() {
+  const rows = Object.values(PEND).map(p => {
+    const W = D.works.find(x => x.id === p.wid), row = { student_id: p.sid, work_id: p.wid, score: p.score };
+    if (noteIsAuto(p.sid, p.wid)) row.note = autoNoteFor(p.sid, p.wid, p.score, +W.max_score);
+    return row;
+  });
+  if (!rows.length) return true;
+  if (!(await saveRows(rows))) return false;
+  const n = rows.length; Object.keys(PEND).forEach(k => delete PEND[k]); pendBar(); toast('تم حفظ ' + n + ' درجة ✓'); app(); return true;
+}
+function discardPend() { Object.keys(PEND).forEach(k => delete PEND[k]); pendBar(); app(); }
+/* قبل المغادرة (تغيير الفصل أو التبويب): إن وُجدت درجات غير محفوظة اسألي */
+function guard(next) {
+  if (!pendN()) return next();
+  const o = document.createElement('div');
+  o.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:12;padding:16px';
+  o.innerHTML = '<div class="card" style="max-width:380px;width:100%;margin:0;text-align:center"><p><b>لديكِ ' + pendN() + ' درجة لم تُحفظ.</b><br>هل تريدين حفظها قبل المغادرة؟</p><div class="row" style="justify-content:center"><button id="gy">💾 نعم، احفظي</button><button class="g" id="gn">لا، تجاهلي</button><button class="g" id="gc">البقاء هنا</button></div></div>';
+  document.body.appendChild(o);
+  $('gy').onclick = async () => { o.remove(); if (await savePend()) next(); };
+  $('gn').onclick = () => { o.remove(); Object.keys(PEND).forEach(k => delete PEND[k]); pendBar(); next(); };
+  $('gc').onclick = () => { o.remove(); app(); };
+}
+window.addEventListener('beforeunload', e => { if (pendN()) { e.preventDefault(); e.returnValue = ''; } });
 async function fillCol(wid) {
   const W = D.works.find(x => x.id === wid), L = fs(), mxs = +W.max_score; let v = $('f_' + wid).value;
   const typed = v !== '';
