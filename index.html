@@ -577,7 +577,21 @@ function padletCard() {
 let QZ = { done: [], rem: [] };
 async function loadQuizS() {
   const [d, r] = await Promise.all([sb.rpc('quiz_status', { p_sid: String(me.sid) }), sb.rpc('get_remedial', { p_sid: String(me.sid) })]);
-  QZ = { done: (d && Array.isArray(d.data)) ? d.data : [], rem: (r && Array.isArray(r.data)) ? r.data : [] };
+  QZ = { done: (d && Array.isArray(d.data)) ? d.data : [], rem: (r && Array.isArray(r.data)) ? r.data : [], paper: {} };
+  await Promise.all(QZ.done.filter(x => x.submitted && x.published).map(async x => {
+    try { const p = await sb.rpc('quiz_my_paper', { p_sid: String(me.sid), p_quiz: x.quiz_id }); if (p && !p.error && p.data && p.data[0]) QZ.paper[x.quiz_id] = p.data[0]; } catch (e) {}
+  }));
+}
+function paperBox(q, p) {
+  const f = n => (+n).toLocaleString('ar-SA', { maximumFractionDigits: 1 }), sc = p.improved_score != null ? +p.improved_score : +p.score, pc = sc / (+p.total || 1);
+  const A = Array.isArray(p.answers) ? p.answers : [], ok = A.filter(x => x.correct).length;
+  return `<div style="background:#fff;border:3px solid #1f6f4a;border-radius:18px;padding:16px;margin-top:10px;text-align:center">
+  <div style="font-size:1.15rem;font-weight:800">📄 ورقتي في الاختبار</div>
+  <div style="font-size:2rem;font-weight:900;color:#1f6f4a;margin:4px 0">${f(sc)} / ${f(p.total)}</div>
+  ${p.improved_score != null ? `<div class="mu">🌱 تحسّنت درجتك بعد ورقة العمل العلاجية (كانت ${f(p.score)})</div>` : ''}
+  <div style="margin:4px 0">${pc >= .9 ? 'ممتازة! أداء رائع 🌟' : pc >= .8 ? 'أحسنتِ! أداء متميز 👏' : pc >= .65 ? 'جيد، واصلي التقدم 💪' : 'راجعي الدروس وستتقدمين بإذن الله 🌱'}</div>
+  ${A.length ? `<div class="mu">أجبتِ إجابة صحيحة عن ${f(ok)} من ${f(A.length)} فقرة</div>` : ''}
+  <a href="${esc(q.file)}" style="text-decoration:none"><button style="margin-top:10px">📄 اعرضي ورقة الاختبار</button></a></div>`;
 }
 function testsCardS() {
   const C = window.TESTS_CONFIG; if (!C || !me || me.t) return '';
@@ -585,7 +599,7 @@ function testsCardS() {
   const R = QZ.rem.filter(x => x.status === 'sent');
   if (!L.length && !R.length) return '';
   return `<div class="card"><h2>📝 اختباراتي</h2>${L.map(q => { const d = QZ.done.find(x => x.quiz_id === q.id);
-    return `<div class="an" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><b>${esc(q.title)}</b>${d.can_take ? `<div class="mu">⏱ ${d.duration_min} دقيقة${d.until ? ' · متاح حتى ' + new Date(d.until).toLocaleString('ar-SA', { weekday: 'long', hour: 'numeric', minute: '2-digit' }) : ''}</div>` : ''}</div>${d.can_take ? `<a href="${esc(q.file)}" style="text-decoration:none"><button>ابدئي الاختبار ✏️</button></a>` : d.published ? `<span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="tag t-ok">رُصدت درجتك ✔</span><a href="${esc(q.file)}" style="text-decoration:none"><button>📄 اعرضي ورقتي</button></a></span>` : `<span class="tag t-wa">سُلّم ✔ بانتظار اعتماد المعلمة</span>`}</div>`; }).join('')}
+    return `<div class="an" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><b>${esc(q.title)}</b>${d.can_take ? `<div class="mu">⏱ ${d.duration_min} دقيقة${d.until ? ' · متاح حتى ' + new Date(d.until).toLocaleString('ar-SA', { weekday: 'long', hour: 'numeric', minute: '2-digit' }) : ''}</div>` : ''}</div>${d.can_take ? `<a href="${esc(q.file)}" style="text-decoration:none"><button>ابدئي الاختبار ✏️</button></a>` : d.published ? (QZ.paper[q.id] ? `<span class="tag t-ok">رُصدت درجتك ✔</span>` : `<span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="tag t-ok">رُصدت درجتك ✔</span><a href="${esc(q.file)}" style="text-decoration:none"><button>📄 اعرضي ورقتي</button></a></span>`) : `<span class="tag t-wa">سُلّم ✔ بانتظار اعتماد المعلمة</span>`}${d.published && QZ.paper[q.id] ? `<div style="flex-basis:100%">${paperBox(q, QZ.paper[q.id])}</div>` : ''}</div>`; }).join('')}
 ${R.map(x => `<div class="an" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border:2px dashed var(--pr)"><div><b>🌱 ورقة عمل علاجية: ${esc(((window.TESTS_CONFIG.quizzes.find(q => q.id === x.quiz_id) || {}).title) || x.quiz_title || '')}</b><div class="mu">جمعت لكِ معلمتك المهارات التي تحتاجين إلى تقويتها، وحلّها يُحسّن درجة اختبارك ✨</div></div><a href="remedial.html?q=${encodeURIComponent(x.quiz_id)}" style="text-decoration:none"><button>حلّي ورقة العمل ✏️</button></a></div>`).join('')}</div>`;
 }
 function studentV() {
