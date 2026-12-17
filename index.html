@@ -582,6 +582,11 @@ async function loadQuizS() {
     try { const p = await sb.rpc('quiz_my_paper', { p_sid: String(me.sid), p_quiz: x.quiz_id }); if (p && !p.error && p.data && p.data[0]) QZ.paper[x.quiz_id] = p.data[0]; } catch (e) {}
   }));
 }
+function paperCardS() {
+  const C = window.TESTS_CONFIG; if (!C || !me || me.t || !QZ.paper) return '';
+  const L = C.quizzes.filter(q => QZ.paper[q.id]);
+  return L.map(q => `<div class="card" style="padding-top:12px"><div style="font-weight:800;color:var(--pr);margin-bottom:-4px">${esc(q.title)}</div>${paperBox(q, QZ.paper[q.id])}</div>`).join('');
+}
 function paperBox(q, p) {
   const f = n => (+n).toLocaleString('ar-SA', { maximumFractionDigits: 1 }), sc = p.improved_score != null ? +p.improved_score : +p.score, pc = sc / (+p.total || 1);
   const A = Array.isArray(p.answers) ? p.answers : [], ok = A.filter(x => x.correct).length;
@@ -599,13 +604,14 @@ function testsCardS() {
   const R = QZ.rem.filter(x => x.status === 'sent');
   if (!L.length && !R.length) return '';
   return `<div class="card"><h2>📝 اختباراتي</h2>${L.map(q => { const d = QZ.done.find(x => x.quiz_id === q.id);
-    return `<div class="an" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><b>${esc(q.title)}</b>${d.can_take ? `<div class="mu">⏱ ${d.duration_min} دقيقة${d.until ? ' · متاح حتى ' + new Date(d.until).toLocaleString('ar-SA', { weekday: 'long', hour: 'numeric', minute: '2-digit' }) : ''}</div>` : ''}</div>${d.can_take ? `<a href="${esc(q.file)}" style="text-decoration:none"><button>ابدئي الاختبار ✏️</button></a>` : d.published ? (QZ.paper[q.id] ? `<span class="tag t-ok">رُصدت درجتك ✔</span>` : `<span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="tag t-ok">رُصدت درجتك ✔</span><a href="${esc(q.file)}" style="text-decoration:none"><button>📄 اعرضي ورقتي</button></a></span>`) : `<span class="tag t-wa">سُلّم ✔ بانتظار اعتماد المعلمة</span>`}${d.published && QZ.paper[q.id] ? `<div style="flex-basis:100%">${paperBox(q, QZ.paper[q.id])}</div>` : ''}</div>`; }).join('')}
+    return `<div class="an" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><b>${esc(q.title)}</b>${d.can_take ? `<div class="mu">⏱ ${d.duration_min} دقيقة${d.until ? ' · متاح حتى ' + new Date(d.until).toLocaleString('ar-SA', { weekday: 'long', hour: 'numeric', minute: '2-digit' }) : ''}</div>` : ''}</div>${d.can_take ? `<a href="${esc(q.file)}" style="text-decoration:none"><button>ابدئي الاختبار ✏️</button></a>` : d.published ? (`<span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="tag t-ok">رُصدت درجتك ✔</span><a href="${esc(q.file)}" style="text-decoration:none"><button>📄 اعرضي ورقتي</button></a></span>`) : `<span class="tag t-wa">سُلّم ✔ بانتظار اعتماد المعلمة</span>`}</div>`; }).join('')}
 ${R.map(x => `<div class="an" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border:2px dashed var(--pr)"><div><b>🌱 ورقة عمل علاجية: ${esc(((window.TESTS_CONFIG.quizzes.find(q => q.id === x.quiz_id) || {}).title) || x.quiz_title || '')}</b><div class="mu">جمعت لكِ معلمتك المهارات التي تحتاجين إلى تقويتها، وحلّها يُحسّن درجة اختبارك ✨</div></div><a href="remedial.html?q=${encodeURIComponent(x.quiz_id)}" style="text-decoration:none"><button>حلّي ورقة العمل ✏️</button></a></div>`).join('')}</div>`;
 }
 function studentV() {
   const h = SV.home;
   const pr = h.done ? h.progress + '%' : '—';
   return `<div class="top"><h1>${esc(greetS(h.name))} <span class="tag">${esc(CN[h.cls] || '')}</span></h1><div>${TG} <button class="g" onclick="chpwS()">🔑 كلمة المرور</button> <button class="g" onclick="out()">خروج</button></div></div>
+${paperCardS()}
 <div class="stats"><div class="st" style="grid-column:1/-1"><span>نسبة تقدمك</span><b>${pr}</b><div style="height:10px;background:var(--bd);border-radius:99px;overflow:hidden;margin-top:6px"><div style="width:${h.done ? h.progress : 0}%;height:100%;background:var(--pr)"></div></div>${h.done ? '' : '<span>لم تُرصد أعمال بعد</span>'}</div><div class="stx"><b>${h.done}</b><span>أعمال مصحّحة</span></div><div class="st"><b>${h.left}</b><span>متبقية</span></div></div>
 ${testsCardS()}
 ${badgesHtml(h.works)}
