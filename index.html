@@ -204,7 +204,7 @@ let tm_ = roleGet();          // وضع دخول المعلمة
 let msg = '', booting = true, busy = false;
 let SV = null;            // بيانات الطالبة {home, chat, ach}
 let D = null, GM = {}, TM = [];   // بيانات المعلمة
-const APP_VER = '٢٠٢٦.١٢.١٧-ز';
+const APP_VER = '٢٠٢٦.١٢.١٧-س';
 let tab = 'chat', fc = 'all', cs = 4, fo = false;
 
 /* ---------- نوافذ الحوار والتنبيه ---------- */
@@ -1133,7 +1133,7 @@ function exportGrades() {
 function gradesTab() {
 
   const L = fs();
-  return `<style>.w{max-width:99vw!important;padding:8px!important}.reg{overflow:visible!important}.reg .sc{max-height:none!important;overflow:visible!important}.reg th{top:0}.reg td,.reg th{padding:6px 5px}.reg td .gi{width:58px}.reg tr:nth-child(2) td{white-space:normal;text-align:center;min-width:120px}.reg tr:nth-child(2) td .gi{width:56px}.reg td:nth-child(2){min-width:190px;max-width:260px;white-space:normal}</style><div class="card reg"><div class="rh"><span>﷽</span><h2>سجل المتابعة</h2><span>${clsLabel()}</span></div><div class="rb">${clsSel()}
+  return `<style>.w{max-width:99vw!important;padding:8px!important}.reg{overflow:visible!important}.reg .sc{max-height:none!important;overflow:visible!important}.reg th{top:0}.reg td,.reg th{padding:6px 5px}.reg td .gi{width:58px}.reg tr:nth-child(2) td{white-space:normal;text-align:center;min-width:120px}.reg tr:nth-child(2) td .gi{width:56px}.reg td:first-child,.reg th:first-child{width:1%;min-width:0;padding:6px 7px;text-align:center}.reg td:nth-child(2){min-width:320px;width:36%;max-width:none;white-space:normal}.reg th:nth-child(2){width:36%}</style><div class="card reg"><div class="rh"><span>﷽</span><h2>سجل المتابعة</h2><span>${clsLabel()}</span></div><div class="rb">${clsSel()}
 <p><button onclick="bulkOpen()">📥 رصد جماعي من قائمة أسماء</button> <button onclick="qaOpen()">➕ إضافة طالبة</button> <button class="g" onclick="exportGrades()">⬇ تصدير الدرجات (Excel)</button> <a href="${PADLET}" target="_blank" rel="noopener" style="text-decoration:none"><button class="g">📌 فتح بادلت ↗</button></a></p><p class="mu">اكتبي الدرجات ثم اضغطي «💾 حفظ الدرجات» عند الانتهاء من الفصل (إن غادرتِ قبل الحفظ سأسألكِ). لتعبئة عمود كامل: اكتبي الدرجة في «للكل» ثم اضغطي ⬇ (أو اتركيها فارغة لنسخ درجة أول طالبة). الدرجة المكتوبة تُضاف إلى درجة كل طالبة (ولا تتجاوز درجة العمل)، ومن بلغت الدرجة العظمى تبقى كما هي. <label><input type="checkbox" ${fo ? 'checked' : ''} onchange="fo=this.checked"> استبدال بدل الإضافة</label></p>
 <div class="sc"><table><tr><th>م</th><th>الطالبة</th>${D.works.map(w => `<th>${esc(w.title)}<br><span class="mu">من ${w.max_score}</span></th>`).join('')}</tr>
 <tr><td></td><td></td>${D.works.map(w => `<td><input class="gi" id="f_${w.id}" placeholder="للكل"> <button onclick="fillCol('${w.id}')">⬇</button> <button class="g" title="رفع الدرجات الأقل إلى حد أدنى" onclick="minCol('${w.id}')">⬆</button> <button class="d" title="حذف درجات العمود" onclick="clearCol('${w.id}')">🗑</button> <button class="g" title="عبارات تعزيز تلقائية حسب الدرجة" onclick="autoNotes('${w.id}')">💬</button></td>`).join('')}</tr>
