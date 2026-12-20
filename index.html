@@ -204,7 +204,7 @@ let tm_ = roleGet();          // وضع دخول المعلمة
 let msg = '', booting = true, busy = false;
 let SV = null;            // بيانات الطالبة {home, chat, ach}
 let D = null, GM = {}, TM = [];   // بيانات المعلمة
-const APP_VER = '٢٠٢٦.١٢.٢٠-ظ';
+const APP_VER = '٢٠٢٦.١٢.٢٠-ع';
 let tab = 'chat', fc = 'all', cs = 4, fo = false;
 
 /* ---------- نوافذ الحوار والتنبيه ---------- */
@@ -233,6 +233,11 @@ function zoom(u) {
 }
 
 /* ---------- ضغط الصور (JPEG فقط، أقل من 600 كيلوبايت) ---------- */
+/* آخر موعد لرفع الأعمال: منتصف ليل الإثنين ٢١ ديسمبر ٢٠٢٦ (بتوقيت الرياض) */
+const ACH_CLOSE = Date.parse('2026-12-22T00:00:00+03:00');
+function achClosed() { return Date.now() >= ACH_CLOSE; }
+let _achWas = achClosed();
+setInterval(() => { const c = achClosed(); if (c !== _achWas) { _achWas = c; try { if (typeof me !== 'undefined' && me && !me.t) app(); } catch (e) { } } }, 30000);
 function isImg(f) {
   if (f.type && f.type.startsWith('image/')) return true;
   return /\.(jpe?g|png|gif|webp|bmp|heic|heif|avif)$/i.test(f.name || '');
@@ -620,7 +625,7 @@ ${chatBoxS()}
 <div class="card"><h2>إعلانات</h2>${h.announcements.filter(a => annFor(a.body, h.cls)).map(a => `<div class="an">${annBody(a.body, true)}<div class="mu">${dt(a.at)}</div></div>`).join('') || '<p class="mu">لا توجد إعلانات</p>'}</div>
 <div class="card reg"><div class="rh"><span>﷽</span><h2>سجل متابعتي</h2><span>${esc(CN[h.cls] || '')}</span></div><div class="rb"><div class="sc"><table><tr><th>العمل</th><th>الدرجة</th><th>الحالة</th><th>ملاحظة المعلمة</th></tr>
 ${h.works.map(w => `<tr><td>${esc(w.title)}</td><td>${w.max}</td><td class="${w.rating ? rcls(w.rating) : ''}">${w.rating ? esc(w.rating) : ''}</td><td>${esc(w.note || '')}</td></tr>`).join('')}</table></div></div></div>
-<div class="card"><h2>🏆 إنجازاتي</h2><p class="mu">اختاري نوع العمل ثم ارفعي صورته (الصور فقط) لتُرصد لكِ الدرجات تلقائيًا.</p><div class="row"><select id="ak" style="min-width:130px"><option value="">نوع العمل…</option><option value="ws">📄 ورقة عمل</option><option value="pt">🎯 مهمة أدائية</option></select><input id="at2" placeholder="عنوان العمل (اختياري)" maxlength="60" style="flex:1"><label style="cursor:pointer;padding:8px 14px;border-radius:10px;background:var(--pr);color:#fff">⬆ رفع صورة<input type="file" accept="image/*" multiple hidden onchange="addAch(this)"></label></div>
+<div class="card"><h2>🏆 إنجازاتي</h2><p class="mu">اختاري نوع العمل ثم ارفعي صورته (الصور فقط) لتُرصد لكِ الدرجات تلقائيًا.</p><div class="row"><select id="ak" style="min-width:130px"><option value="">نوع العمل…</option><option value="ws">📄 ورقة عمل</option><option value="pt">🎯 مهمة أدائية</option></select><input id="at2" placeholder="عنوان العمل (اختياري)" maxlength="60" style="flex:1"><label style="${achClosed() ? 'cursor:not-allowed;opacity:.4;filter:grayscale(.6);pointer-events:none' : 'cursor:pointer'};padding:8px 14px;border-radius:10px;background:var(--pr);color:#fff">⬆ رفع صورة<input type="file" accept="image/*" multiple hidden ${achClosed() ? 'disabled' : ''} onchange="addAch(this)"></label></div>
 <div class="ag">${SV.ach.map(a => `<div class="ai"><img src="${pub('achievements', a.path)}" loading="lazy" onclick="zoom(this.src)"><div class="mu">${esc(a.title || '')}${a.title ? ' · ' : ''}${dt(a.at)}</div><button class="d" onclick="delAch('${a.id}')">حذف</button></div>`).join('') || '<p class="mu">لم تُرفعي أي إنجاز بعد</p>'}</div></div>
 <div class="card"><h2>القادم</h2>${h.upcoming.map(w => `<div class="an"><b>${esc(w.title)}</b> · الموعد ${esc(w.hijri || w.due || '')}</div>`).join('') || '<p class="mu">لا يوجد أعمال قادمة</p>'}</div>`;
 }
@@ -662,6 +667,7 @@ async function sendS() {
 }
 async function addAch(el) {
   const files = [...el.files]; el.value = ''; if (!files.length) return;
+  if (achClosed()) return;
   const kind = ($('ak') || {}).value || ''; if (!kind) return alert('اختاري نوع العمل أولًا (ورقة عمل أو مهمة أدائية)');
   const title = ($('at2').value || '').trim().slice(0, 60);
   let added = 0; const wks = new Set();
