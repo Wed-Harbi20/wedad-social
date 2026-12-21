@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="20261209084108">
+<meta name="build" content="20261221090000">
 <script>/* auto-update: open the newest published version without a manual refresh */
 (function(){function chk(){try{var b=(document.querySelector('meta[name=build]')||{}).content;if(!b||window.__started||window.__noAutoUpdate)return;
 fetch(location.pathname+'?nocache='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);
@@ -1992,7 +1992,7 @@ function qzStart(k){
   const L = QBANK[QZ.g];
   const src = k < 0 ? L.flatMap(l => l.q.map(q => ({q, l}))) : L[k].q.map(q => ({q, l:L[k]}));
   QZ.les = k < 0 ? { t:'كل الدروس', n:'مراجعة شاملة', e:'🎲' } : L[k];
-  QZ.list = shuffle(src); QZ.parts = new Set(); QZ.pos = 0; QZ.used = new Set(); QZ.hits = {}; QZ.tries = 0; QZ.right = 0; QZ.who = null;
+  QZ.list = shuffle(src); QZ.parts = new Set(); QZ.pos = 0; QZ.used = new Set(); QZ.hits = {}; QZ.tries = 0; QZ.right = 0; QZ.who = null; QZ.keepWho = null;
   $('qzBack').style.display = '';
   qzShow();
 }
@@ -2025,10 +2025,12 @@ function qzShow(){
         <div class="verdict" id="qzVer"></div>
         <div class="qctl" id="qzCtl">
           <button class="qbtn" onclick="qzReveal()">👁️ إظهار الإجابة</button>
-          <button class="qbtn" onclick="qzNext()">⏭️ تخطي السؤال</button>
+          <button class="qbtn" onclick="qzSkip()">⏭️ تخطي السؤال</button>
         </div>
       </div>
     </div>`;
+  const k = QZ.keepWho; QZ.keepWho = null;
+  if (k != null && L()[k]) { QZ.who = k; $('qzAv').innerHTML = avHTML(L()[k].name); $('qzName').textContent = L()[k].name; $('qzPick').innerHTML = '🔄 طالبة أخرى'; }
   qzTimer();
 }
 function qzTimer(){
@@ -2081,7 +2083,7 @@ function qzAnswer(i){
   $('qzCtl').innerHTML = `${!ok ? '<button class="qbtn" onclick="qzRetry()">🙋‍♀️ طالبة أخرى تجاوب</button>' : ''}<button class="qbtn w big" onclick="qzNext()">${QZ.pos + 1 >= QZ.list.length ? '🏁 النتيجة' : 'السؤال التالي ⬅'}</button>`;
 }
 function qzReveal(){
-  if (QZ.answered) return; QZ.answered = true; qzStop();
+  if (QZ.answered) return; QZ.answered = true; qzStop(); QZ.keepWho = QZ.who;
   const o = $('qzOpts'); o.classList.add('done'); o.children[QZ.cur.ans].classList.add('right');
   $('qzVer').textContent = 'الإجابة الصحيحة: ' + QZ.cur.opts[QZ.cur.ans];
   $('qzCtl').innerHTML = `<button class="qbtn w big" onclick="qzNext()">${QZ.pos + 1 >= QZ.list.length ? '🏁 النتيجة' : 'السؤال التالي ⬅'}</button>`;
@@ -2092,6 +2094,8 @@ function qzRedraw(){
   $('qzOpts').innerHTML = c.opts.map((o,i) => `<button class="opt ${c.tf ? (i ? 'tf-f' : 'tf-t') : 'c' + i}" onclick="qzAnswer(${i})"><span class="k">${c.tf ? (i ? '✗' : '✓') : KEYS[i]}</span><span>${esc(o)}</span></button>`).join('');
 }
 function qzNext(){ QZ.pos++; qzShow(); }
+/* تخطي السؤال أو إظهار الإجابة: تبقى الطالبة المختارة نفسها للسؤال التالي */
+function qzSkip(){ QZ.keepWho = QZ.answered ? QZ.keepWho : QZ.who; QZ.pos++; qzShow(); }
 function qzEnd(){
   qzStop();
   const top = Object.entries(QZ.hits).sort((a,b) => b[1] - a[1]).slice(0,5);
