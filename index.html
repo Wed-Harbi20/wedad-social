@@ -204,7 +204,7 @@ let tm_ = roleGet();          // وضع دخول المعلمة
 let msg = '', booting = true, busy = false;
 let SV = null;            // بيانات الطالبة {home, chat, ach}
 let D = null, GM = {}, TM = [];   // بيانات المعلمة
-const APP_VER = '٢٠٢٦.١٢.٢٠-ع';
+const APP_VER = '٢٠٢٦.١٢.٢١-غ';
 let tab = 'chat', fc = 'all', cs = 4, fo = false;
 
 /* ---------- نوافذ الحوار والتنبيه ---------- */
@@ -432,7 +432,7 @@ async function loginS() {
     if (r.error || !d) msg = 'تعذّر الاتصال، حاولي مرة أخرى';
     else if (d.error === 'ambiguous') msg = 'يوجد أكثر من طالبة بهذا الاسم، أضيفي بقية اسمك كما في كشف الفصل';
     else if (d.error === 'bad_password') msg = 'كلمة المرور غير صحيحة';
-    else if (d.error === 'closed_year') msg = 'انتهى العام الدراسي وأُغلقت الحسابات 🌷 إجازة سعيدة، وسنلتقي في العام القادم بإذن الله';
+    else if (d.error === 'closed_year') msg = 'حسابات الطالبات مغلقة حاليًا 🌷 تواصلي مع المعلمة، وسنلتقي قريبًا بإذن الله';
     else if (d.error === 'locked') msg = 'تكرّر الخطأ، حاولي بعد 10 دقائق أو اطلبي من معلمتك إعادة كلمة المرور';
     else if (d.error) msg = /[A-Za-z]/.test(u) ? 'اكتبي اسمك بالعربية فقط، كما في كشف الفصل' : 'لم أجد هذا الاسم، اكتبي اسمك كما في كشف الفصل';
     else {
